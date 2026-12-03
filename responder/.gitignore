@@ -1,0 +1,2 @@
+# Runtime state of a running responder: salts and unacknowledged shares. Never commit.
+.state/
