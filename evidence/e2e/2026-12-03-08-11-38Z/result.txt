@@ -1,4 +1,4 @@
-recorded 12/3/2026, 02:06:11 CT (folder name is UTC), commit fcd2dae
+recorded 12/3/2026, 02:11:38 CT (folder name is UTC), commit 4d4427e
 
 # Common Cause end-to-end [scripts/start-all.mjs]
 PASS  origin.asker           asker origin serves its page (GET /)
