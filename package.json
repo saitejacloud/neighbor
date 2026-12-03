@@ -24,6 +24,8 @@
     "e2e:stub": "node scripts/e2e/run.mjs --stub",
     "e2e:record": "node scripts/e2e/run.mjs --record",
     "conformance": "node kit/test-kit/cc-conformance.mjs",
+    "conformance:all": "node scripts/e2e/conformance-all.mjs",
+    "test:isolated": "unshare -rn sh -c 'ip link set lo up && npm test'",
     "test:site": "node --test \"kit/site/test/*.test.mjs\"",
     "sites:check": "node kit/site/generate.mjs --check",
     "start": "node scripts/start-all.mjs",
