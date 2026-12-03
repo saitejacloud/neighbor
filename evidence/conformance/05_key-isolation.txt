@@ -1,6 +1,6 @@
 # 05 The second site never receives the key and cannot change the router
 # Spec: §6 bullet 5; §4 router-only disclosure (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
-# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-conformance.mjs on repo 492f105; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
 # Result: PASS
 Spec §6: "When a user key is active, show that the second site never receives it and cannot change the caller's router."
 
@@ -35,11 +35,11 @@ Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
    2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
    3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
-   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T08:00:43Z\"}"}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T08:12:29Z\"}"}
    5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
    6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
 
-Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T08:00:43Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-12\"}}","presentation":null,"source":{
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T08:12:29Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-12\"}}","presentation":null,"source":{
 PASS  the key (Authorization) went only to the caller's router (6 requests), never to a site
 PASS  no request went to the router the peer's manifest named
 PASS  the vendor's agents ran on the caller's router and key

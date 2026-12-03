@@ -1,0 +1,177 @@
+# C08 Real Chrome: Common Cause flow through the spec runtime (direct MCP, partner-cap decision)
+# Spec: §2.1, §3.2, §4 (product flow; supports §6 bullet 3) (spec repo d6d15911)
+# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Result: PASS
+Not a separate spec §6 bullet: this runs the product's own flow on the asker's published network to show the partner-cap decision works in the spec runtime. The asker's cohort_agent calls the tallies' and responders' MCP tools directly (name_prefix tools, one discovery card per origin, a call card per write), never a responder network.
+The scripted model passes the page-built query unchanged (the model never writes a query).
+
+Query (built by code, kit/test-kit makeQuery): {"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot.5m","field":"notional","deviation":"unit_shift","since":"2026-12-15T02:00:00Z","baseline_hours":72,"issued_at":"2026-12-15T09:14:27Z","asker":"http://asker.cc.localhost:8700"}
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - mcp/discover tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=7; request: (discover available tools)
+  - mcp/discover tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=13; request: (discover available tools)
+  - mcp/discover r1.cc.localhost:8711 "Destination service" -> allow; requestsBefore=19; request: (discover available tools)
+  - mcp/discover r2.cc.localhost:8712 "Destination service" -> allow; requestsBefore=25; request: (discover available tools)
+  - mcp/discover r3.cc.localhost:8713 "Destination service" -> allow; requestsBefore=31; request: (discover available tools)
+  - mcp/discover r4.cc.localhost:8714 "Destination service" -> allow; requestsBefore=37; request: (discover available tools)
+  - mcp/discover r5.cc.localhost:8715 "Destination service" -> allow; requestsBefore=43; request: (discover available tools)
+  - mcp/discover r6.cc.localhost:8716 "Destination service" -> allow; requestsBefore=49; request: (discover available tools)
+  - mcp/discover r7.cc.localhost:8717 "Destination service" -> allow; requestsBefore=55; request: (discover available tools)
+  - mcp/discover vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=61; request: (discover available tools)
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=69; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=71; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r1.cc.localhost:8711 "Destination service" -> allow; requestsBefore=75; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r2.cc.localhost:8712 "Destination service" -> allow; requestsBefore=77; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r3.cc.localhost:8713 "Destination service" -> allow; requestsBefore=79; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r4.cc.localhost:8714 "Destination service" -> allow; requestsBefore=81; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r5.cc.localhost:8715 "Destination service" -> allow; requestsBefore=83; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r6.cc.localhost:8716 "Destination service" -> allow; requestsBefore=85; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call r7.cc.localhost:8717 "Destination service" -> allow; requestsBefore=87; request: {"query":{"schema":"common-cause-query/0.1","query_id":"47ca324a-3b66-449b-a466-24d5026a7597","feed_id":"quillon.fx_spot
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=91; request: {"query_id":"47ca324a-3b66-449b-a466-24d5026a7597"}
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=93; request: {"query_id":"47ca324a-3b66-449b-a466-24d5026a7597"}
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=97; request: {"query_id":"47ca324a-3b66-449b-a466-24d5026a7597"}
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=99; request: {"query_id":"47ca324a-3b66-449b-a466-24d5026a7597"}
+
+Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
+  (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://127.0.0.1:42193/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
+   6 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+   7 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+   8 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+   9 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  10 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  11 POST http://tally-a.cc.localhost:8731/mcp -> 202 network error: net::ERR_ABORTED
+  12 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  13 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  14 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  15 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  16 POST http://tally-b.cc.localhost:8732/mcp -> 202 network error: net::ERR_ABORTED
+  17 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  18 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  19 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  20 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  21 OPTIONS http://r1.cc.localhost:8711/mcp -> 204 CORS preflight answered 204
+  22 POST http://r1.cc.localhost:8711/mcp -> 202 network error: net::ERR_ABORTED
+  23 OPTIONS http://r1.cc.localhost:8711/mcp -> 204 CORS preflight answered 204
+  24 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  25 OPTIONS http://r1.cc.localhost:8711/mcp -> 204 CORS preflight answered 204
+  26 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  27 OPTIONS http://r2.cc.localhost:8712/mcp -> 204 CORS preflight answered 204
+  28 POST http://r2.cc.localhost:8712/mcp -> 202 network error: net::ERR_ABORTED
+  29 OPTIONS http://r2.cc.localhost:8712/mcp -> 204 CORS preflight answered 204
+  30 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  31 OPTIONS http://r2.cc.localhost:8712/mcp -> 204 CORS preflight answered 204
+  32 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  33 OPTIONS http://r3.cc.localhost:8713/mcp -> 204 CORS preflight answered 204
+  34 POST http://r3.cc.localhost:8713/mcp -> 202 network error: net::ERR_ABORTED
+  35 OPTIONS http://r3.cc.localhost:8713/mcp -> 204 CORS preflight answered 204
+  36 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  37 OPTIONS http://r3.cc.localhost:8713/mcp -> 204 CORS preflight answered 204
+  38 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  39 OPTIONS http://r4.cc.localhost:8714/mcp -> 204 CORS preflight answered 204
+  40 POST http://r4.cc.localhost:8714/mcp -> 202 network error: net::ERR_ABORTED
+  41 OPTIONS http://r4.cc.localhost:8714/mcp -> 204 CORS preflight answered 204
+  42 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  43 OPTIONS http://r4.cc.localhost:8714/mcp -> 204 CORS preflight answered 204
+  44 OPTIONS http://r5.cc.localhost:8715/mcp -> 204 CORS preflight answered 204
+  45 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  46 POST http://r5.cc.localhost:8715/mcp -> 202 network error: net::ERR_ABORTED
+  47 OPTIONS http://r5.cc.localhost:8715/mcp -> 204 CORS preflight answered 204
+  48 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  49 OPTIONS http://r5.cc.localhost:8715/mcp -> 204 CORS preflight answered 204
+  50 OPTIONS http://r6.cc.localhost:8716/mcp -> 204 CORS preflight answered 204
+  51 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  52 POST http://r6.cc.localhost:8716/mcp -> 202 network error: net::ERR_ABORTED
+  53 OPTIONS http://r6.cc.localhost:8716/mcp -> 204 CORS preflight answered 204
+  54 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  55 OPTIONS http://r6.cc.localhost:8716/mcp -> 204 CORS preflight answered 204
+  56 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  57 OPTIONS http://r7.cc.localhost:8717/mcp -> 204 CORS preflight answered 204
+  58 POST http://r7.cc.localhost:8717/mcp -> 202 network error: net::ERR_ABORTED
+  59 OPTIONS http://r7.cc.localhost:8717/mcp -> 204 CORS preflight answered 204
+  60 OPTIONS http://r7.cc.localhost:8717/mcp -> 204 CORS preflight answered 204
+  61 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  62 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  63 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
+  64 POST http://vendor.cc.localhost:8720/mcp -> 202 network error: net::ERR_ABORTED
+  65 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
+  66 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  67 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
+  68 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  69 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+  70 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  71 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  72 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  73 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  74 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+  75 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  76 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  77 OPTIONS http://r1.cc.localhost:8711/mcp -> 204 CORS preflight answered 204
+  78 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  79 OPTIONS http://r2.cc.localhost:8712/mcp -> 204 CORS preflight answered 204
+  80 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  81 OPTIONS http://r3.cc.localhost:8713/mcp -> 204 CORS preflight answered 204
+  82 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  83 OPTIONS http://r4.cc.localhost:8714/mcp -> 204 CORS preflight answered 204
+  84 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  85 OPTIONS http://r5.cc.localhost:8715/mcp -> 204 CORS preflight answered 204
+  86 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  87 OPTIONS http://r6.cc.localhost:8716/mcp -> 204 CORS preflight answered 204
+  88 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  89 OPTIONS http://r7.cc.localhost:8717/mcp -> 204 CORS preflight answered 204
+  90 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+  91 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  92 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  93 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  94 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  95 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  96 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  97 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+  98 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  99 OPTIONS http://tally-a.cc.localhost:8731/mcp -> 204 CORS preflight answered 204
+  100 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  101 OPTIONS http://tally-b.cc.localhost:8732/mcp -> 204 CORS preflight answered 204
+  102 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  103 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+  104 OPTIONS http://127.0.0.1:42193/v1/chat/completions -> 204 CORS preflight answered 204
+  105 POST http://127.0.0.1:42193/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["cohort_agent"]}
+   2 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links] -> {"calls":["mcp_tally_a_cc_open_query","mcp_tally_b_cc_open_query"]}
+   3 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links] -> {"calls":["mcp_r1_cc_answer_query","mcp_r2_cc_answer_query","mcp_r3_cc_answer_query","mcp_r4_cc_answer_query","mcp_r5_cc_answer_query","mcp_r6_cc_answer_query",
+   4 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links] -> {"calls":["mcp_tally_a_cc_get_result","mcp_tally_b_cc_get_result"]}
+   5 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links] -> {"calls":["mcp_tally_a_cc_get_result","mcp_tally_b_cc_get_result"]}
+   6 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links] -> {"text":"COHORT_FINAL: {\"ok\":true,\"status\":\"released\",\"submitted\":7,\"rejected\":0,\"agg_share\":\"cc0fa4df0ac5991a\",\"agg_param\":null,\"query_hash\":
+   7 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"COHORT_FINAL: {\\\"ok\\\":true,\\\"status\\\":\\\"released\\\",\\\"submitted\\\":7,\\\"rejected\\\":0,\\\"agg_shar
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"COHORT_FINAL: {\"ok\":true,\"status\":\"released\",\"submitted\":7,\"rejected\":0,\"agg_share\":\"cc0fa4df0ac5991a\",\"agg_param\":null,\"query_hash\":\"1fe563d18f81d5d8cd486138eeb561bb43224fc5752e4fbf0e867ab5152ff4c7\",\"tally\":\"tally-a\",\"sig\":\"Nqt8Kppl5b2TDGdVw7nuc0f3s8rKCoVQRaF6J8gmAKntB2GO-7LQNtADcs7SHjpy5o7GygQQj6jLcAaaljXcBQ\"} | {\"ok\":true,\"status\":
+PASS  the turn completed
+
+cohort_agent polled cc_get_result 2 time(s) (0.5 s apart) until both tallies settled
+
+Tool offered to cohort_agent: [mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident, website_get_partner_links]
+Open: [{"ok":true,"query_id":"47ca324a-3b66-449b-a466-24d5026a7597","closes_at":"2026-12-03T08:15:44Z","n_min":5,"k":3,"cohort_size":7},{"ok":true,"query_id":"47ca324a-3b66-449b-a466-24d5026a7597","closes_at":"2026-12-03T08:15:44Z","n_min":5,"k":3,"cohort_size":7}]
+Receipts (status only): [{"responder_id":"r1","status":"submitted","ok":true},{"responder_id":"r2","status":"submitted","ok":true},{"responder_id":"r3","status":"submitted","ok":true},{"responder_id":"r4","status":"submitted","ok":true},{"responder_id":"r5","status":"submitted","ok":true},{"responder_id":"r6","status":"submitted","ok":true},{"responder_id":"r7","status":"submitted","ok":true}]
+Results: [{"ok":true,"status":"released","submitted":7,"rejected":0,"agg_share":"cc0fa4df0ac5991a","agg_param":null,"query_hash":"1fe563d18f81d5d8cd486138eeb561bb43224fc5752e4fbf0e867ab5152ff4c7","tally":"tally-a","sig":"Nqt8Kppl5b2TDGdVw7nuc0f3s8rKCoVQRaF6J8gmAKntB2GO-7LQNtADcs7SHjpy5o7GygQQj6jLcAaaljXcBQ"},{"ok":true,"status":"released","submitted":7,"rejected":0,"agg_share":"39f05b20f43a66e5","agg_param":null,"query_hash":"1fe563d18f81d5d8cd486138eeb561bb43224fc5752e4fbf0e867ab5152ff4c7","tally":"tally-b","sig":"05eaqi9PYU0nFAslFSP_lJx-cs_xonPCbe6o6_yncOpG99arYHm3WzDNveYc0YA0XXssMQYbvUKp3Z9-cCajBg"}]
+PASS  cohort_agent was offered exactly the allowed tools (2 per tally, cc_answer_query per responder, 2 vendor tools); no cc_submit_share
+PASS  cc_submit_share (server-to-server only) was never offered to the model
+PASS  both tallies opened the query
+PASS  every responder returned a receipt with status submitted (both tallies acknowledged)
+PASS  no receipt carries a bit, salt, share or monitor field (forbidden keys found: [])
+PASS  both tallies released, with all 7 submitted
+PASS  tally-a's result signature verifies against its published key
+PASS  tally-b's result signature verifies against its published key
+Asker code unshards: count = (aggA + aggB) mod p = 4
+PASS  the count is 4 (the synthetic data's ground truth for this query)
+PASS  neither tally's share alone looks like a count
+Site actions: trace action_catalog {"count":1,"issues":[]}; asker_front tools: [cohort_agent, quillon_feed_desk, website_get_partner_links]
+PASS  the page's site-actions.js module loaded in Chrome and registered its one read action (action_catalog count 1, no issues)
+PASS  the front agent was offered website_get_partner_links (the read action the partner rules point to)
+Consent cards: 10 discovery, 13 call (all approved by the scripted visitor)
+PASS  the page never touched a tally's /internal/ prep endpoints
+PASS  no bit or salt appears in any model request

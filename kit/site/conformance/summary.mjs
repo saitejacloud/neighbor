@@ -56,7 +56,7 @@ user namespace). Chrome loads each site's \`/assistant.html\`, runs the spec run
 \`/runtime/\` with the visitor's router and a fake key set in the tab's sessionStorage,
 enforces CORS and CSP itself, and the runtime's own consent cards are clicked in the DOM.
 Staged files are served through DevTools Fetch interception. Network facts come from
-Chrome's own network events. C8 runs the asker's \`/assistant.html\` through the chat box
+Chrome's own network events. C08 runs the asker's \`/assistant.html\` through the chat box
 and Send button (screenshot: \`${chrome.screenshot || "n/a"}\`).
 
 ${table(chrome)}

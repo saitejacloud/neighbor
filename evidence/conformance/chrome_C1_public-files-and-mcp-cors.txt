@@ -1,0 +1,77 @@
+# C1 Real Chrome: public files, MCP CORS, Mcp-Session-Id exposure, unlisted origin refused
+# Spec: §3.3; §6 bullets 1, 3, 7 (denied origin) (spec repo d6d15911)
+# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Result: PASS
+Spec §3.3 / §6 bullets 1 and 3 as a browser sees them: the public agent files are readable cross-origin, and each MCP endpoint answers the asker origin, exposes Mcp-Session-Id, and refuses a page from another origin.
+
+== A. From a page on the asker origin (real fetch, real CORS): public files of every origin
+  tally-a http://tally-a.cc.localhost:8731  -> network tally_a_desk (2 agents), network.json 200, links.json 200
+PASS  tally-a: manifest, network and links.json readable from another origin; two or more agents
+  tally-b http://tally-b.cc.localhost:8732  -> network tally_b_desk (2 agents), network.json 200, links.json 200
+PASS  tally-b: manifest, network and links.json readable from another origin; two or more agents
+  vendor  http://vendor.cc.localhost:8720  -> network quillon_feed_desk (2 agents), network.json 200, links.json 200
+PASS  vendor: manifest, network and links.json readable from another origin; two or more agents
+  r1      http://r1.cc.localhost:8711  -> network brackenridge_grocers (2 agents), network.json 200, links.json 200
+PASS  r1: manifest, network and links.json readable from another origin; two or more agents
+  r2      http://r2.cc.localhost:8712  -> network cindervale_foods (2 agents), network.json 200, links.json 200
+PASS  r2: manifest, network and links.json readable from another origin; two or more agents
+  r3      http://r3.cc.localhost:8713  -> network duskmere_freight (2 agents), network.json 200, links.json 200
+PASS  r3: manifest, network and links.json readable from another origin; two or more agents
+  r4      http://r4.cc.localhost:8714  -> network emberlow_home (2 agents), network.json 200, links.json 200
+PASS  r4: manifest, network and links.json readable from another origin; two or more agents
+  r5      http://r5.cc.localhost:8715  -> network fallowfield_travel (2 agents), network.json 200, links.json 200
+PASS  r5: manifest, network and links.json readable from another origin; two or more agents
+  r6      http://r6.cc.localhost:8716  -> network gorsebrook_energy (2 agents), network.json 200, links.json 200
+PASS  r6: manifest, network and links.json readable from another origin; two or more agents
+  r7      http://r7.cc.localhost:8717  -> network hollinshaw_pay (2 agents), network.json 200, links.json 200
+PASS  r7: manifest, network and links.json readable from another origin; two or more agents
+  asker   http://asker.cc.localhost:8700  -> network ashgrove_data_desk (2 agents), network.json 200, links.json 200
+PASS  asker: manifest, network and links.json readable from another origin; two or more agents
+
+Asker's own page (http://asker.cc.localhost:8700/, stream S5's UI) links to the spec-runtime assistant: yes, <a href="/assistant.html">
+PASS  the asker's own UI links to /assistant.html (the spec-runtime path)
+
+== B. From the asker origin: MCP initialize on every MCP origin (Mcp-Session-Id must be readable by the page)
+  tally-a status=200 Mcp-Session-Id readable=true tools=[cc_open_query, cc_get_result]
+PASS  tally-a: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  tally-b status=200 Mcp-Session-Id readable=true tools=[cc_open_query, cc_get_result]
+PASS  tally-b: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  vendor  status=200 Mcp-Session-Id readable=true tools=[vendor_status, vendor_read_changelog, file_joint_incident]
+PASS  vendor: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r1      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r1: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r2      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r2: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r3      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r3: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r4      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r4: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r5      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r5: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r6      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r6: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+  r7      status=200 Mcp-Session-Id readable=true tools=[cc_describe, cc_answer_query]
+PASS  r7: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools
+PASS  cc_submit_share is not listed to a browser on any origin (server-to-server only)
+PASS  no CSP violations, CORS console errors or exceptions in the asker page (0)
+
+== C. From a page on an origin no one allowed (http://intruder.cc.localhost:8798): the same MCP calls
+  tally-a -> status 200, session readable=true
+  tally-b -> status 200, session readable=true
+  vendor  -> status 200, session readable=true
+  r1      -> refused by the browser (Failed to fetch)
+  r2      -> refused by the browser (Failed to fetch)
+  r3      -> refused by the browser (Failed to fetch)
+  r4      -> refused by the browser (Failed to fetch)
+  r5      -> refused by the browser (Failed to fetch)
+  r6      -> refused by the browser (Failed to fetch)
+  r7      -> refused by the browser (Failed to fetch)
+PASS  Chrome blocked all 7 responder MCP endpoints for the unlisted origin (CORS preflight refused; no data readable)
+
+Tallies and the vendor answer any origin at the CORS layer by design (contract §2: tallies serve any asker site, the vendor's read tools are public). Their writes are guarded by the application checks below, which run from the same unlisted page:
+  tally-a cc_open_query(query.asker=http://asker.cc.localhost:8700) from http://intruder.cc.localhost:8798 -> {"ok":false,"code":"ASKER_ORIGIN_MISMATCH","reason":"A browser may only open a query whose asker is its own origin."}
+PASS  tally refuses to open a query in another site's name (ASKER_ORIGIN_MISMATCH)
+  vendor file_joint_incident from http://intruder.cc.localhost:8798 -> {"ok":false,"reason":"Only the asking site may file an incident.","code":"ORIGIN_NOT_ALLOWED"}
+PASS  vendor refuses the irreversible write from an unlisted origin (ORIGIN_NOT_ALLOWED)
+  (public files stay readable to anyone by design: vendor manifest from the intruder page -> network quillon_feed_desk)
+PASS  public files are readable cross-origin by design (spec 3.3: Access-Control-Allow-Origin *)

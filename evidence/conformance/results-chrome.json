@@ -1,0 +1,143 @@
+{
+  "stamp": "Dec 3, 2026, 2:12 AM",
+  "head": "492f105",
+  "browser": "Chrome/156.0.8078.47",
+  "screenshot": "chrome_C08_asker-assistant.png",
+  "results": [
+    {
+      "id": "C1",
+      "title": "Real Chrome: public files, MCP CORS, Mcp-Session-Id exposure, unlisted origin refused",
+      "spec": "§3.3; §6 bullets 1, 3, 7 (denied origin)",
+      "pass": true,
+      "file": "chrome_C1_public-files-and-mcp-cors.txt"
+    },
+    {
+      "id": "C02",
+      "title": "Real Chrome: Load and run a network in the browser runtime: BYOK path and default-router path",
+      "spec": "§6 bullet 2; §4",
+      "pass": true,
+      "file": "chrome_C02_run-in-browser.txt"
+    },
+    {
+      "id": "C03",
+      "title": "Real Chrome: Internal agent + grounded MCP capability",
+      "spec": "§6 bullet 3",
+      "pass": true,
+      "file": "chrome_C03_internal-agent-mcp.txt"
+    },
+    {
+      "id": "C04",
+      "title": "Real Chrome: Approved load of an exact named network from a second origin, run locally",
+      "spec": "§6 bullet 4; §3.2",
+      "pass": true,
+      "file": "chrome_C04_second-origin-network.txt"
+    },
+    {
+      "id": "C05",
+      "title": "Real Chrome: The second site never receives the key and cannot change the router",
+      "spec": "§6 bullet 5; §4 router-only disclosure",
+      "pass": true,
+      "file": "chrome_C05_key-isolation.txt"
+    },
+    {
+      "id": "C06",
+      "title": "Real Chrome: Private context (sly_data) absent at the peer unless a field is named",
+      "spec": "§6 bullet 6; §5 private context by exception",
+      "pass": true,
+      "file": "chrome_C06_private-context.txt"
+    },
+    {
+      "id": "C07",
+      "title": "Real Chrome: Invalid network, cycle, over-budget and denied origin all stop with visible errors",
+      "spec": "§6 bullet 7; §3.1 bound execution; §5 fail closed",
+      "pass": true,
+      "file": "chrome_C07_stops-with-visible-errors.txt"
+    },
+    {
+      "id": "C08",
+      "title": "Real Chrome: Common Cause flow through the spec runtime (direct MCP, partner-cap decision)",
+      "spec": "§2.1, §3.2, §4 (product flow; supports §6 bullet 3)",
+      "pass": true,
+      "file": "chrome_C08_cohort-through-runtime.txt"
+    }
+  ],
+  "origins": [
+    {
+      "id": "tally-a",
+      "origin": "http://tally-a.cc.localhost:8731",
+      "entry": "tally/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "tally-b",
+      "origin": "http://tally-b.cc.localhost:8732",
+      "entry": "tally/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "vendor",
+      "origin": "http://vendor.cc.localhost:8720",
+      "entry": "vendor/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r1",
+      "origin": "http://r1.cc.localhost:8711",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r2",
+      "origin": "http://r2.cc.localhost:8712",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r3",
+      "origin": "http://r3.cc.localhost:8713",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r4",
+      "origin": "http://r4.cc.localhost:8714",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r5",
+      "origin": "http://r5.cc.localhost:8715",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r6",
+      "origin": "http://r6.cc.localhost:8716",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "r7",
+      "origin": "http://r7.cc.localhost:8717",
+      "entry": "responder/server.mjs",
+      "ok": true,
+      "mcp": "ok"
+    },
+    {
+      "id": "asker",
+      "origin": "http://asker.cc.localhost:8700",
+      "entry": "asker/server.mjs",
+      "ok": true,
+      "mcp": "n/a"
+    }
+  ]
+}
