@@ -64,3 +64,12 @@ author on earlier commits or keep them as-is with this note.
   rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
   CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
   picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).
+- 2026-12-03 01:50 CT (S3 tally stream) — Built `tally/`: Tally A (leader) and Tally B
+  (helper) from one codebase. MCP `cc_open_query`/`cc_submit_share`/`cc_get_result`,
+  leader-helper VDAF prep over `/internal/*`, signed acks and results, N_MIN withholding,
+  duplicate/replay refusal, query budget, restart-safe state, and a browser-safe result
+  verifier for the asker and vendor. Risk R1 closed: `cc-share-json/0` decodes and
+  round-trips through prepare/aggregate, with every field element re-derived from the wire
+  bytes. 17 tally tests (including single-tally privacy tests and interop with the
+  responder stream's report code). Contract v0.1.4 adds section 2.2.1 (additive).
+  Sai directing, AI-assisted (Grok Bot executor, stream S3).
