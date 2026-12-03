@@ -73,10 +73,16 @@ function json(status, value) {
   return new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 }
 
-function sse(model, reply, nextId = () => 0) {
+// What the scripted router reports as the responding model, whatever model name the page asked for.
+// The assistant page recognises this id and labels the run "scripted model (test)", so no
+// screenshot of a scripted run can read as a real LLM.
+export const SCRIPTED_MODEL_ID = "scripted-model-test";
+
+function sse(_requestedModel, reply, nextId = () => 0) {
   const delta = reply.calls
     ? { role: "assistant", tool_calls: reply.calls.map((c, index) => ({ index, id: `call_${nextId()}`, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) } })) }
     : { role: "assistant", content: reply.text };
+  const model = SCRIPTED_MODEL_ID;
   const chunk = { id: "chatcmpl-scripted", object: "chat.completion.chunk", model, choices: [{ index: 0, delta, finish_reason: reply.calls ? "tool_calls" : "stop" }] };
   const usage = { id: "chatcmpl-scripted", object: "chat.completion.chunk", model, choices: [], usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } };
   return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: ${JSON.stringify(usage)}\n\ndata: [DONE]\n\n`, { status: 200, headers: { "content-type": "text/event-stream" } });

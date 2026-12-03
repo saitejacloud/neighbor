@@ -206,7 +206,15 @@ $("agent-mode").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(msg); $("agent-copied").textContent = "Copied. Paste it into the assistant's chat."; }
   catch { $("agent-copied").textContent = "Copy the message above, then paste it into the assistant's chat."; }
 });
-$("agent-open").addEventListener("click", () => { window.open("/assistant.html", "_blank", "noopener"); });
+$("agent-open").addEventListener("click", () => {
+  // One click: leave the message for /assistant.html (same origin) to prefill its chat box. A tab
+  // opened by window.open without noopener starts with a copy of this tab's sessionStorage.
+  // The assistant only fills the box; the visitor presses Send with their own key.
+  const msg = $("agent-message").textContent;
+  try { sessionStorage.setItem("cc-handoff-message", msg); } catch { /* storage blocked: the message is still copied above */ }
+  window.open("/assistant.html", "_blank");
+  state.agentOpened = true;
+});
 
 $("ask").addEventListener("click", async () => {
   $("ask").disabled = true; $("agent-mode").disabled = true;
