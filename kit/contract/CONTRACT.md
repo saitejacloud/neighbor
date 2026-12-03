@@ -1,7 +1,8 @@
-# Common Cause shared contract v0.1.1
+# Common Cause shared contract v0.1.2
 
-Version note: v0.1.1 (2026-12-03, S6) adds section 5.1 only (test-harness environment
-knobs). No existing text changed.
+Version note: v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
+object, and the `/.well-known/common-cause.json` shape) and the vendor refusal codes in
+section 2.3. Additive: no existing text changed. v0.1.1 (S6) added section 5.1.
 
 Status: **frozen for the parallel build streams** as of 2026-12-03 (CT). Change it only
 by a commit on `main` that edits this file and bumps the version line; tell every stream.
@@ -155,6 +156,20 @@ The asker browser never auto-retries; on timeout it shows "unknown outcome — c
 vendor's incident page" and offers a manual re-send with the **same** key.
 The incident carries the count only, never which responders said yes.
 
+Vendor details (additive, v0.1.2). Refusal `code`s, all `ok:false` with nothing stored:
+`BAD_ARGS` (shape, bad key format, `contact_origin` not equal to `query.asker`),
+`BAD_QUERY` (fails `query.schema.json`), `UNKNOWN_FEED`, `UNKNOWN_VERSION`
+(`likely_cause_version` not in the changelog), `BAD_EVIDENCE` (not exactly one released
+result per tally, `query_hash` mismatch, bad signature, `submitted < n_min`, different
+`submitted`, share out of range or count > submitted), `TALLY_KEY_UNAVAILABLE`,
+`BELOW_THRESHOLD`, `ALREADY_FILED` (this `query_id` already has an incident under another
+key; response carries `incident_id`), `IDEMPOTENCY_CONFLICT`, `ORIGIN_NOT_ALLOWED` (browser
+`Origin` is not the asker). Replay is checked first, so a retry with the same key and args
+works even if a tally is down. `vendor_read_changelog` refuses `BAD_RANGE`, `SPAN_TOO_LONG`;
+`until` defaults to `since` + 7 days (the clock never hides an entry). Incidents are public
+at `GET /incidents` (HTML) and `GET /incidents.json`; the asker looks there after an
+"outcome unknown" (match on `query_id`).
+
 ## 3. Message formats
 
 All binary values are base64url without padding unless stated. All times UTC
@@ -162,6 +177,22 @@ All binary values are base64url without padding unless stated. All times UTC
 Signatures: Ed25519 over the canonical JSON of the object without its `sig` field.
 Keys are generated at first start into `<service>/.keys/` (gitignored, never committed or
 printed); public keys are published in `/.well-known/common-cause.json`.
+
+### 3.5 Verifying a signed object, and the well-known file (additive, v0.1.2)
+
+A verifier (the vendor checking tally results, the asker checking receipts) rebuilds the
+signed bytes from the object it **received**: parse the JSON, delete `sig`, serialise with
+`JSON.stringify` (insertion order, no whitespace). So a signer MUST serialise the object in
+the same key order it signs, and MUST NOT put a non-JSON value in it. The signed object
+includes `ok` and every other field except `sig`.
+
+`GET /.well-known/common-cause.json` on every service (public, `Access-Control-Allow-Origin: *`):
+```json
+{"schema":"common-cause-wellknown/0.1","id":"tally-a","role":"tally","origin":"http://tally-a.cc.localhost:8731",
+ "signing_key":"<ed25519 public key, base64url raw 32 bytes>"}
+```
+`id` is the cohort id; `role` is `responder`, `tally`, `vendor` or `asker`. Server-to-server
+verifiers fetch it from `http://127.0.0.1:<port>` (ports from `cohort.json`).
 
 ### 3.1 Receipt (responder → asker browser)
 ```json
