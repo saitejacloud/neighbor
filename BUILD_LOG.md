@@ -60,3 +60,7 @@ author on earlier commits or keep them as-is with this note.
   shown as "outcome unknown"; disclosure ledger with exact bytes. Contract stubs in
   `asker/dev/` until the real services land. 18 Node tests + a headless-Chrome run
   (screenshots in `evidence/s5/`). AI-assisted (Grok Bot S5 executor), Sai directing.
+- 2026-12-03 CT (S2 responder stream) — Added the optional onboarding helper (`responder/bin/onboard.mjs`,
+  rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
+  CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
+  picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).

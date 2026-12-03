@@ -148,6 +148,20 @@ test("/.well-known/common-cause.json publishes the public key and no private dat
   } finally { await s.close(); }
 });
 
+test("landing page: company name, no script, strict CSP, and no private data", async () => {
+  const s = await boot("r4", {});
+  try {
+    const r = await fetch(`${s.base}/`);
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get("content-type"), /text\/html/);
+    assert.match(r.headers.get("content-security-policy"), /default-src 'none'/);
+    const html = await r.text();
+    assert.match(html, /Emberlow Home/);
+    assert.ok(!/<script/i.test(html));
+    for (const word of ["m-notional-unit", "fired_at", "observed", "salt"]) assert.ok(!html.includes(word));
+  } finally { await s.close(); }
+});
+
 test("binds only to 127.0.0.1", async () => {
   const s = await boot("r1", {});
   try {
