@@ -31,3 +31,10 @@ author on earlier commits or keep them as-is with this note.
   parameters, synthetic feed with the v2.3 unit change), `query.schema.json` with 3 valid and
   10 invalid examples, `cohort.json`, and 19 passing Node tests (including checks of
   `@divviup/prio3` 0.8.0 facts the contract relies on). AI-assisted, Sai directing.
+- 2026-12-03 CT (S4 vendor stream) — Contract v0.1.2: section 3.5 (how a verifier rebuilds signed
+  bytes, shape of `/.well-known/common-cause.json`) and the vendor refusal codes. Built
+  `vendor/`: Quillon Market Data server with a green status page, raw changelog (v2.3.0 at
+  02:05Z plus older synthetic entries), `file_joint_incident` (tally-signature checks,
+  idempotent replay, conflict, never stored on refusal), incidents page, a seeded synthetic
+  feed with the ×1000 notional change, and a test-only fault mode for "outcome unknown".
+  29 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).

@@ -32,3 +32,4 @@ td.num { font-variant-numeric: tabular-nums; }
 .note { margin-top:26px; color:var(--muted); font-size:14px; }
 .testmode { background:#fff4e5; border:1px solid #f1d3a5; color:var(--amber); border-radius:8px; padding:8px 12px; margin:0 0 16px; font-size:14px; }
 code { font:14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.entry .meta .tag { margin-left: 8px; }
