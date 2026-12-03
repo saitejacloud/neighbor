@@ -1,0 +1,28 @@
+{
+  "responder_id": "r1",
+  "monitors": [
+    {
+      "monitor_id": "m-notional-unit",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "notional",
+      "deviation": "unit_shift",
+      "baseline_hours": 72,
+      "rule": "median ratio of notional > 100 (or < 0.01) vs baseline",
+      "alerts": [
+        {
+          "fired_at": "2026-12-15T02:10:00Z",
+          "observed_ratio": 786
+        }
+      ]
+    },
+    {
+      "monitor_id": "m-rate-precision",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "rate",
+      "deviation": "precision_loss",
+      "baseline_hours": 24,
+      "rule": "median decimals of rate more than 1 below baseline",
+      "alerts": []
+    }
+  ]
+}

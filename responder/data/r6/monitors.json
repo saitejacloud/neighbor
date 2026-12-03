@@ -1,0 +1,23 @@
+{
+  "responder_id": "r6",
+  "monitors": [
+    {
+      "monitor_id": "m-rate-precision",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "rate",
+      "deviation": "precision_loss",
+      "baseline_hours": 24,
+      "rule": "median decimals of rate more than 1 below baseline",
+      "alerts": []
+    },
+    {
+      "monitor_id": "m-rate-distribution",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "rate",
+      "deviation": "distribution_shift",
+      "baseline_hours": 72,
+      "rule": "mean log rate more than 4 sigma from baseline",
+      "alerts": []
+    }
+  ]
+}

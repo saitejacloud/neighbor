@@ -31,6 +31,26 @@ author on earlier commits or keep them as-is with this note.
   parameters, synthetic feed with the v2.3 unit change), `query.schema.json` with 3 valid and
   10 invalid examples, `cohort.json`, and 19 passing Node tests (including checks of
   `@divviup/prio3` 0.8.0 facts the contract relies on). AI-assisted, Sai directing.
+- 2026-12-03 CT (S4 vendor stream) — Contract v0.1.2: section 3.5 (how a verifier rebuilds signed
+  bytes, shape of `/.well-known/common-cause.json`) and the vendor refusal codes. Built
+  `vendor/`: Quillon Market Data server with a green status page, raw changelog (v2.3.0 at
+  02:05Z plus older synthetic entries), `file_joint_incident` (tally-signature checks,
+  idempotent replay, conflict, never stored on refusal), incidents page, a seeded synthetic
+  feed with the ×1000 notional change, and a test-only fault mode for "outcome unknown".
+  31 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).
+- 01:46 CT — S2 (responder): first working responder in `responder/`. One template serves r1–r7 from
+  `cohort.json`; seeded synthetic feed + monitor data (v2.3.0 unit change at 02:05, alerts at
+  02:10/02:15/02:10/02:25 for r1–r4, none for r5–r7); `cc_describe` and `cc_answer_query` over MCP HTTP;
+  deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
+  `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
+  including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
+- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
+  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
+  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
+  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
+  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
+  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
+  Sai directing, AI-assisted (Grok Bot executor, stream S6).
 - 01:46 CT — **S5 asker (Ashgrove Outfitters), first clickable version** on branch
   `stream/s5-asker`: page + static server on 127.0.0.1:8700; no-key symptom picker and
   keyword matcher that only propose enum values; query built and validated in code

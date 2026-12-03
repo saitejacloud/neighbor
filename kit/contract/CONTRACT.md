@@ -1,4 +1,10 @@
-# Common Cause shared contract v0.1
+# Common Cause shared contract v0.1.3
+
+Version note: v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
+result (vendor Ed25519 key, published as `signing_key` in the vendor's well-known file); no
+other change. v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
+object, and the `/.well-known/common-cause.json` shape) and the vendor refusal codes in
+section 2.3. Additive: no existing text changed. v0.1.1 (S6) added section 5.1.
 
 Status: **frozen for the parallel build streams** as of 2026-12-03 (CT). Change it only
 by a commit on `main` that edits this file and bumps the version line; tell every stream.
@@ -147,10 +153,25 @@ arguments and asks before running) **[SPEC]**. Input:
 Vendor checks both tally signatures, recombines the count, refuses `count < k`
 (`code: "BELOW_THRESHOLD"`). Same key + same canonical args → returns the original
 incident (`"replayed": true`). Same key + different args → `code: "IDEMPOTENCY_CONFLICT"`.
-Returns `{"ok":true,"incident_id":"QMD-INC-0001","affected_count":4,"cohort_size":7,"status":"open","replayed":false}`.
+Returns `{"ok":true,"incident_id":"QMD-INC-0001","affected_count":4,"cohort_size":7,"status":"open","replayed":false,"sig":"<vendor Ed25519, b64url, over the result without sig>"}`
+(signed again on a replay, with `"replayed":true`).
 The asker browser never auto-retries; on timeout it shows "unknown outcome — check the
 vendor's incident page" and offers a manual re-send with the **same** key.
 The incident carries the count only, never which responders said yes.
+
+Vendor details (additive, v0.1.2). Refusal `code`s, all `ok:false` with nothing stored:
+`BAD_ARGS` (shape, bad key format, `contact_origin` not equal to `query.asker`),
+`BAD_QUERY` (fails `query.schema.json`), `UNKNOWN_FEED`, `UNKNOWN_VERSION`
+(`likely_cause_version` not in the changelog), `BAD_EVIDENCE` (not exactly one released
+result per tally, `query_hash` mismatch, bad signature, `submitted < n_min`, different
+`submitted`, share out of range or count > submitted), `TALLY_KEY_UNAVAILABLE`,
+`BELOW_THRESHOLD`, `ALREADY_FILED` (this `query_id` already has an incident under another
+key; response carries `incident_id`), `IDEMPOTENCY_CONFLICT`, `ORIGIN_NOT_ALLOWED` (browser
+`Origin` is not the asker). Replay is checked first, so a retry with the same key and args
+works even if a tally is down. `vendor_read_changelog` refuses `BAD_RANGE`, `SPAN_TOO_LONG`;
+`until` defaults to `since` + 7 days (the clock never hides an entry). Incidents are public
+at `GET /incidents` (HTML) and `GET /incidents.json`; the asker looks there after an
+"outcome unknown" (match on `query_id`).
 
 ## 3. Message formats
 
@@ -159,6 +180,22 @@ All binary values are base64url without padding unless stated. All times UTC
 Signatures: Ed25519 over the canonical JSON of the object without its `sig` field.
 Keys are generated at first start into `<service>/.keys/` (gitignored, never committed or
 printed); public keys are published in `/.well-known/common-cause.json`.
+
+### 3.5 Verifying a signed object, and the well-known file (additive, v0.1.2)
+
+A verifier (the vendor checking tally results, the asker checking receipts) rebuilds the
+signed bytes from the object it **received**: parse the JSON, delete `sig`, serialise with
+`JSON.stringify` (insertion order, no whitespace). So a signer MUST serialise the object in
+the same key order it signs, and MUST NOT put a non-JSON value in it. The signed object
+includes `ok` and every other field except `sig`.
+
+`GET /.well-known/common-cause.json` on every service (public, `Access-Control-Allow-Origin: *`):
+```json
+{"schema":"common-cause-wellknown/0.1","id":"tally-a","role":"tally","origin":"http://tally-a.cc.localhost:8731",
+ "signing_key":"<ed25519 public key, base64url raw 32 bytes>"}
+```
+`id` is the cohort id; `role` is `responder`, `tally`, `vendor` or `asker`. Server-to-server
+verifiers fetch it from `http://127.0.0.1:<port>` (ports from `cohort.json`).
 
 ### 3.1 Receipt (responder → asker browser)
 ```json
@@ -259,6 +296,25 @@ responders' and tallies' MCP tools **directly** from a dedicated "cohort" agent 
 partner network, which gives the spec §6 "load a named network from a second origin"
 check. Alternative if direct MCP proves awkward: patch `maxRemoteCalls` in our runtime
 copy (allowed: the runtime is the site owner's to change) and disclose it. **[OPEN]**
+
+### 5.1 Test-harness environment knobs (additive, v0.1.1)
+
+Every service (`responder`, `tally`, `vendor`, `asker`) honours these, with the defaults
+shown, so a headless end-to-end run is repeatable and fast. They are for tests and the
+local harness; none of them may weaken a check in a hosted deployment.
+
+| Env | Default | Meaning |
+|---|---|---|
+| `CC_ID` | none (required) | Which cohort entry this process is: `r1`..`r7`, `tally-a`, `tally-b`, `vendor`, `asker`. |
+| `CC_PORT` | port from `cohort.json` | Listen port (always on 127.0.0.1). |
+| `CC_STATE_DIR` | `<service>/.state` (gitignored) | Where mutable state lives: used query ids, query budget, incident store, received reports. The harness sets a fresh temp dir per run, so the 24 h query budget never blocks a re-run. Keys stay in `<service>/.keys/` unless `CC_KEY_DIR` is set. |
+| `CC_KEY_DIR` | `<service>/.keys` | Where Ed25519 keys and shared local tokens live. The harness may point every service at one temp dir so tally-a and tally-b share `vdaf-verify-key` and `tally-link-token`. |
+| `CC_QUERY_WINDOW_SECONDS` | `180` | Tally query window from `cc_open_query` (wall clock), also the early-close rule is unchanged. The harness sets `3` to test "timeout = withheld/unknown" quickly. |
+| `CC_NOW` | unset | Optional fixed "now" (UTC ISO) for deterministic evaluation; services that need a clock use it when set. |
+
+Entry point convention: `node <dir>/server.mjs` with `CC_ID` set (`responder/server.mjs`
+serves any of r1..r7). The one-command launcher is `scripts/start-all.mjs` (stream S1);
+`npm run e2e` uses it when present and otherwise falls back to the convention above.
 
 ## 6. Synthetic feed `quillon.fx_spot.5m`
 
