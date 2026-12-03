@@ -1,4 +1,5 @@
 :root { --bg:#f6f4ef; --ink:#1d2421; --muted:#5d6762; --line:#d9d4c7; --card:#fff; --accent:#2f5d50; --warn:#a4462b; --ok:#2e7d4f; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+[hidden] { display:none !important; }
 * { box-sizing: border-box; }
 body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
 .top { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:#22302b; color:#f3efe4; }

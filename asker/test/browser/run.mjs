@@ -183,6 +183,8 @@ try {
   check("every ledger entry has a consent value", led.every((e) => e.c && e.c.startsWith("approved")));
   check("ledger panel rendered all entries", (await evaluate("document.querySelectorAll('#ledger li').length")) === led.length);
   const csp = consoleLines.filter((l) => /Content Security Policy|EXCEPTION/.test(l));
+  check("consent modal is really invisible when closed", await evaluate("getComputedStyle(document.getElementById('consent')).display === 'none'"));
+  check("LLM checkbox not shown without a server key", await evaluate("getComputedStyle(document.getElementById('llm-toggle')).display === 'none'"));
   check("no CSP violations or page exceptions", csp.length === 0, csp.join(" | "));
   await evaluate(`window.scrollTo(0,0); true`);
   await shot("07-ledger.png");

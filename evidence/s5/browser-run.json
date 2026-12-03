@@ -1,10 +1,15 @@
 {
-  "started": "2026-12-03T07:49:48.456Z",
+  "started": "2026-12-03T08:10:05.061Z",
   "mode": "contract stubs",
   "checks": [
     {
       "name": "query preview built from enums",
       "ok": true
+    },
+    {
+      "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
     },
     {
       "name": "flow reached the filing step",
@@ -14,7 +19,7 @@
     {
       "name": "count is 4 of 7 and filing allowed",
       "ok": true,
-      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true}"
+      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true,\"signatures_verified\":true}"
     },
     {
       "name": "all 7 receipts show both tallies acknowledged and no answer",
@@ -41,7 +46,7 @@
     {
       "name": "ledger lists every request the other origins received (bytes hash match)",
       "ok": true,
-      "detail": "43 ledger entries, 43 received"
+      "detail": "45 ledger entries, 45 received, 0 missing, 0 unexplained"
     },
     {
       "name": "every request carried the asker origin header",
@@ -56,11 +61,19 @@
       "ok": true
     },
     {
+      "name": "consent modal is really invisible when closed",
+      "ok": true
+    },
+    {
+      "name": "LLM checkbox not shown without a server key",
+      "ok": true
+    },
+    {
       "name": "no CSP violations or page exceptions",
       "ok": true,
       "detail": ""
     }
   ],
   "console": [],
-  "finished": "2026-12-03T07:49:51.128Z"
+  "finished": "2026-12-03T08:10:07.361Z"
 }
