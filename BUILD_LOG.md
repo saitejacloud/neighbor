@@ -129,14 +129,14 @@ author on earlier commits or keep them as-is with this note.
   origins (S5's driver) all checks passed. Real-origin runs execute in a private network namespace so shared
   ports never clash. Recorded under `evidence/e2e/`. Contract v0.1.4 (S6) pinned two response shapes the first
   real run found underspecified. Sai directing, AI-assisted (Grok Bot executor, stream S6).
-- 03:50 CT — S5 follow-up: root cause of the aborted discovery request found and fixed. A Chrome trace of
+- 03:35 CT — S5 follow-up: root cause of the aborted discovery request found and fixed. A Chrome trace of
   five failing runs shows every abort lands within about 1 ms of the end of the managed-extension install
   (`crx_installer` finishing: two preinstalled extensions, one with `<all_urls>`) that a fresh headless
   profile performs ~0.5 s after start; the browser then pushes new URL-loader factories to the renderer
   (`TrackedChildURLLoaderFactoryBundle::NotifyUpdate`) and the request being issued is cancelled before
   it reaches the network (no URL request, no preflight, no abort() call, no navigation). Ruled out with
-  evidence: keep-alive/idle-socket reuse and the front proxy (aborts also hit direct, no-socket-reuse
-  timing and never show server-side), AbortController/timeout, page navigation, CORS preflight cache,
+  evidence: keep-alive/idle-socket reuse and the front proxy (the aborted request never appears in Chrome's
+  net-log or at any server; 3,150 plain fetches through the front without the install race: 0 aborts), AbortController/timeout, page navigation, CORS preflight cache,
   per-host socket pool, the DevTools Network domain, the harness click method, scroll and focus. The
   harness now starts Chrome with `--disable-extensions` (S1's Chrome harness already did). Proof: 40
   consecutive real headless runs with 0 aborts and 0 re-sent reads, plus 40 in-page-click runs (a
