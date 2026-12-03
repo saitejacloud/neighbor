@@ -1,0 +1,16 @@
+{
+  "note": "Synthetic. Ashgrove Outfitters' own monitors on the vendor feed. Stays in the asker's browser; never sent anywhere.",
+  "responder_id": "asker",
+  "monitors": [
+    {
+      "monitor_id": "m-notional-unit",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "notional",
+      "deviation": "unit_shift",
+      "baseline_hours": 72,
+      "rule": "median ratio > 100 vs baseline",
+      "alerts": [ { "fired_at": "2026-12-15T02:10:00Z", "observed_ratio": 1000.0 } ]
+    }
+  ],
+  "demo_clock_start": "2026-12-15T09:14:00Z"
+}

@@ -31,3 +31,12 @@ author on earlier commits or keep them as-is with this note.
   parameters, synthetic feed with the v2.3 unit change), `query.schema.json` with 3 valid and
   10 invalid examples, `cohort.json`, and 19 passing Node tests (including checks of
   `@divviup/prio3` 0.8.0 facts the contract relies on). AI-assisted, Sai directing.
+- 01:46 CT — **S5 asker (Ashgrove Outfitters), first clickable version** on branch
+  `stream/s5-asker`: page + static server on 127.0.0.1:8700; no-key symptom picker and
+  keyword matcher that only propose enum values; query built and validated in code
+  (validator proven equal to ajv on the contract examples and mutations); per-origin consent
+  cards; direct-MCP fan-out to r1–r7 with receipt checks; BigInt unshard mod p; changelog
+  correlation in code; irreversible filing card with idempotency key, single send, timeout
+  shown as "outcome unknown"; disclosure ledger with exact bytes. Contract stubs in
+  `asker/dev/` until the real services land. 18 Node tests + a headless-Chrome run
+  (screenshots in `evidence/s5/`). AI-assisted (Grok Bot S5 executor), Sai directing.
