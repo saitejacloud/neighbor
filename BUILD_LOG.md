@@ -44,3 +44,23 @@ author on earlier commits or keep them as-is with this note.
   deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
   `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
   including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
+- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
+  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
+  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
+  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
+  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
+  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
+  Sai directing, AI-assisted (Grok Bot executor, stream S6).
+- 01:46 CT — **S5 asker (Ashgrove Outfitters), first clickable version** on branch
+  `stream/s5-asker`: page + static server on 127.0.0.1:8700; no-key symptom picker and
+  keyword matcher that only propose enum values; query built and validated in code
+  (validator proven equal to ajv on the contract examples and mutations); per-origin consent
+  cards; direct-MCP fan-out to r1–r7 with receipt checks; BigInt unshard mod p; changelog
+  correlation in code; irreversible filing card with idempotency key, single send, timeout
+  shown as "outcome unknown"; disclosure ledger with exact bytes. Contract stubs in
+  `asker/dev/` until the real services land. 18 Node tests + a headless-Chrome run
+  (screenshots in `evidence/s5/`). AI-assisted (Grok Bot S5 executor), Sai directing.
+- 2026-12-03 CT (S2 responder stream) — Added the optional onboarding helper (`responder/bin/onboard.mjs`,
+  rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
+  CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
+  picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).

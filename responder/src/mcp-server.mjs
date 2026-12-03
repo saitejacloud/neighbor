@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { loadQuerySchema } from "./config.mjs";
+import { landingPage } from "./landing.mjs";
 
 const PROTOCOL = "2025-06-18";
 const MAX_BODY = 64 * 1024;
@@ -135,6 +136,10 @@ export function startResponderServer(responder, { host = "127.0.0.1", port = res
         if (existsSync(file) && statSync(file).isFile()) {
           return send(200, req.method === "HEAD" ? undefined : readFileSync(file), {}, MIME[extname(file)] || "application/octet-stream");
         }
+      }
+      if (url.pathname === "/" || url.pathname === "/index.html") {
+        const page = landingPage(responder.describe(), cfg.origin);
+        return send(200, req.method === "HEAD" ? undefined : page, { "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" }, "text/html; charset=utf-8");
       }
       return send(404, { ok: false, reason: "Not found.", code: "NOT_FOUND" });
     } catch {

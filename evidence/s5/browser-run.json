@@ -1,0 +1,61 @@
+{
+  "started": "2026-12-03T07:46:07.100Z",
+  "mode": "contract stubs",
+  "checks": [
+    {
+      "name": "query preview built from enums",
+      "ok": true
+    },
+    {
+      "name": "flow reached the filing step",
+      "ok": true,
+      "detail": "10 consent cards clicked; error: none"
+    },
+    {
+      "name": "count is 4 of 7 and filing allowed",
+      "ok": true,
+      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true}"
+    },
+    {
+      "name": "count text shown",
+      "ok": true
+    },
+    {
+      "name": "changelog flags v2.3.0",
+      "ok": true
+    },
+    {
+      "name": "irreversible card shows destination, key and arguments",
+      "ok": true
+    },
+    {
+      "name": "incident filed",
+      "ok": true,
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false}}"
+    },
+    {
+      "name": "ledger lists every request the other origins received (bytes hash match)",
+      "ok": true,
+      "detail": "43 ledger entries, 43 received"
+    },
+    {
+      "name": "every request carried the asker origin header",
+      "ok": true
+    },
+    {
+      "name": "every ledger entry has a consent value",
+      "ok": true
+    },
+    {
+      "name": "ledger panel rendered all entries",
+      "ok": true
+    },
+    {
+      "name": "no CSP violations or page exceptions",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console": [],
+  "finished": "2026-12-03T07:46:09.062Z"
+}
