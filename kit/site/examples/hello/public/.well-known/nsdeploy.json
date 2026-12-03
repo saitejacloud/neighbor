@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hello_common_cause",
+      "front_man": "hello_assistant",
+      "aliases": [
+        "hello_common_cause",
+        "hello_assistant"
+      ],
+      "url": "hello_common_cause"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

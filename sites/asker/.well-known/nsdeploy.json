@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ashgrove_data_desk",
+      "front_man": "ashgrove_assistant",
+      "aliases": [
+        "ashgrove_data_desk",
+        "ashgrove_assistant"
+      ],
+      "url": "ashgrove_data_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

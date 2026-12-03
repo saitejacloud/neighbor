@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "fallowfield_travel",
+      "front_man": "fallowfield_travel_desk",
+      "aliases": [
+        "fallowfield_travel",
+        "fallowfield_travel_desk"
+      ],
+      "url": "fallowfield_travel"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

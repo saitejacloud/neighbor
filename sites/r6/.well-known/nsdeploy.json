@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "gorsebrook_energy",
+      "front_man": "gorsebrook_energy_desk",
+      "aliases": [
+        "gorsebrook_energy",
+        "gorsebrook_energy_desk"
+      ],
+      "url": "gorsebrook_energy"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
