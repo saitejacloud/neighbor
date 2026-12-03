@@ -1,6 +1,6 @@
 # Spec §6 conformance runs
 
-Recorded Dec 3, 2026, 1:57 AM CT on repo commit `2dde317` with `scripts/record-conformance.mjs`
+Recorded Dec 3, 2026, 1:58 AM CT on repo commit `dd68cbc` with `scripts/record-conformance.mjs`
 (spec repo pinned at `d6d15911048b46b74f7e5a212ebc55b3daf97951`). Command:
 
 ```shell
@@ -28,8 +28,8 @@ Origins during the run:
 
 | id | origin | server | state | MCP |
 |---|---|---|---|---|
-| tally-a | http://tally-a.cc.localhost:8731 | kit/site/serve-bundle.mjs | up | ok |
-| tally-b | http://tally-b.cc.localhost:8732 | kit/site/serve-bundle.mjs | up | ok |
+| tally-a | http://tally-a.cc.localhost:8731 | tally/server.mjs | up | ok |
+| tally-b | http://tally-b.cc.localhost:8732 | tally/server.mjs | up | ok |
 | vendor | http://vendor.cc.localhost:8720 | vendor/server.mjs | up | ok |
 | r1 | http://r1.cc.localhost:8711 | responder/server.mjs | up | ok |
 | r2 | http://r2.cc.localhost:8712 | responder/server.mjs | up | ok |

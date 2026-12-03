@@ -1,6 +1,6 @@
 # 06 Private context (sly_data) absent at the peer unless a field is named
 # Spec: §6 bullet 6; §5 private context by exception (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
-# Recorded Dec 3, 2026, 1:57 AM CT by scripts/record-conformance.mjs on repo 2dde317; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Recorded Dec 3, 2026, 1:58 AM CT by scripts/record-conformance.mjs on repo dd68cbc; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
 # Result: PASS
 Spec §6: "Show that private context is absent at the peer unless a named field is explicitly allowed."
 
@@ -36,11 +36,11 @@ Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
    2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
    3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
-   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T07:57:08Z\"}"}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T07:58:17Z\"}"}
    5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
    6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
 
-Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T07:57:08Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-15\"}}","presentation":null,"source":{
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T07:58:17Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-15\"}}","presentation":null,"source":{
 remote_call trace payloads: [{},{}]
 PASS  the vendor network received empty sly_data
 PASS  the private value appears in no model request (caller's or peer's)
