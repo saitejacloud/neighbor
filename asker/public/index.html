@@ -30,6 +30,7 @@
           <input id="symptom" type="text" autocomplete="off" placeholder="e.g. trade notionals look 1000x too big since this morning">
           <button id="suggest" class="ghost">Suggest fields</button>
         </div>
+        <label class="llm-toggle small" id="llm-toggle" hidden><input type="checkbox" id="use-llm"> Use the site's model to pick values (<span id="llm-host"></span>)</label>
         <div class="presets" id="presets" aria-label="Common symptoms"></div>
         <div class="grid4">
           <label>Field<select id="f-field"></select></label>

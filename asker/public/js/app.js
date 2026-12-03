@@ -22,10 +22,10 @@ const LABEL = {
 const state = { phase: "idle", events: [] };
 window.__cc = state; // read-only view for headless checks
 
-const [cohort, own] = await Promise.all([fetch("/contract/cohort.json").then((r) => r.json()), fetch("/data/own-monitors.json").then((r) => r.json())]);
+const [cohort, own, config] = await Promise.all(["/contract/cohort.json", "/data/own-monitors.json", "/config.json"].map((u) => fetch(u).then((r) => r.json())));
 const ownMonitor = own.monitors[0];
 const firstAnomalyAt = ownMonitor.alerts[0].fired_at;
-const clockStart = Date.parse(own.demo_clock_start);
+const clockStart = Date.parse(config.scenario_now || own.demo_clock_start);
 const loadedAt = Date.now();
 const now = () => new Date(clockStart + (Date.now() - loadedAt));
 const tick = () => { $("clock").textContent = "scenario clock " + utcSeconds(now()).replace("T", " ").replace("Z", " UTC"); };
@@ -54,8 +54,30 @@ function applyProposal(p) {
   $("f-field").value = ok.field; $("f-deviation").value = ok.deviation; $("f-baseline").value = String(ok.baseline_hours);
   renderQuery();
 }
-$("suggest").addEventListener("click", () => applyProposal(proposeFromText($("symptom").value)));
-$("symptom").addEventListener("keydown", (e) => { if (e.key === "Enter") applyProposal(proposeFromText($("symptom").value)); });
+async function suggest() {
+  const text = $("symptom").value;
+  if (!config.llm || !$("use-llm").checked) return applyProposal(proposeFromText(text));
+  // LLM mode: the text goes to our own server, which forwards it to the model provider.
+  // Recorded in the ledger like any other request that carries visitor data off the page.
+  const body = JSON.stringify({ text });
+  try {
+    const { resp, entry } = await ledger.send({ url: location.origin + "/api/propose", headers: { "Content-Type": "application/json" }, body, purpose: `symptom text to LLM (forwarded to ${config.llm.provider_host})`, consent: "approved-once (LLM mode on)" });
+    const out = await resp.json();
+    ledger.summarize(entry, out.ok ? `proposal ${out.proposal.field}/${out.proposal.deviation}/${out.proposal.baseline_hours}h` : `no proposal: ${out.reason}`);
+    if (out.ok) applyProposal(out.proposal); else { $("mode-note").textContent = out.reason; applyProposal(proposeFromText(text)); }
+  } catch (err) { $("mode-note").textContent = "The model could not be reached; used the no-key matcher instead."; applyProposal(proposeFromText(text)); }
+}
+$("suggest").addEventListener("click", suggest);
+$("symptom").addEventListener("keydown", (e) => { if (e.key === "Enter") suggest(); });
+if (config.llm) {
+  $("llm-toggle").hidden = false;
+  $("llm-host").textContent = `${config.llm.model} via ${config.llm.provider_host}`;
+  $("use-llm").addEventListener("change", () => {
+    $("mode-note").textContent = $("use-llm").checked
+      ? `LLM mode: your text is sent to ${config.llm.provider_host} only to pick the dropdown values below. The question itself is still built by code from the schema.`
+      : "No-key mode: what you type stays in this browser. Code turns your choice into one fixed yes/no question built from the published schema.";
+  });
+}
 for (const id of ["f-field", "f-deviation", "f-baseline", "f-since"]) $(id).addEventListener("change", () => renderQuery());
 
 function choice() {
@@ -144,10 +166,17 @@ const flow = new AskerFlow({
     state.events.push({ type: ev.type });
     if (ev.type === "responder-consent") setPeer(ev.responder, ev.declined ? "declined" : "", ev.declined ? "declined: nothing sent" : "asking…");
     if (ev.type === "receipt") {
-      const extra = ev.status === "submitted" || ev.status === "partial"
-        ? `receipt ${ev.status}${ev.hash_ok ? "" : " (hash mismatch!)"}${ev.leaks && ev.leaks.length ? " · LEAK: " + ev.leaks.join(",") : " · no answer in it"}`
-        : ev.status === "declined" ? "declined: nothing sent" : `${ev.status}: ${ev.error || ""}`;
-      setPeer(ev.responder, ev.status, extra);
+      let extra;
+      if (["submitted", "partial", "failed"].includes(ev.status)) {
+        const what = ev.status === "submitted" ? "receipt: both tallies got a share"
+          : ev.status === "partial" ? `receipt partial: only ${ev.acked.join(", ") || "one tally"} acknowledged`
+          : "receipt failed: no tally acknowledged, so this answer is not counted";
+        extra = `${what}${ev.replayed ? " (already answered; original receipt)" : ""}${ev.hash_ok ? "" : " · hash mismatch!"}${ev.leaks && ev.leaks.length ? " · LEAK: " + ev.leaks.join(",") : " · no answer in it"}`;
+      } else if (ev.status === "declined") extra = "declined: nothing sent";
+      else if (ev.status === "refused") extra = `refused (${ev.code}): ${ev.error}`;
+      else if (ev.status === "unknown") extra = "no answer: outcome unknown (not re-sent)";
+      else extra = `error: ${ev.error || ""}`;
+      setPeer(ev.responder, ev.status === "failed" || ev.status === "refused" ? "error" : ev.status, extra);
     }
     if (ev.type === "poll") {
       $("tally-status").textContent = Object.entries(ev.results).map(([t, r]) => `${t}: ${r.status}, ${r.submitted} submitted`).join(" · ");
@@ -245,11 +274,23 @@ $("file").addEventListener("click", async () => {
   const res = await flow.fileIncident();
   state.filing = res; state.phase = "filed:" + res.status;
   let box;
-  if (res.status === "filed") box = el("div", { class: "result ok" }, el("b", { text: `Filed ${res.result.incident_id}` }), document.createTextNode(` · status ${res.result.status} · affected ${res.result.affected_count} of ${res.result.cohort_size}${res.result.replayed ? " · the vendor already had this filing (same key), nothing new was created" : ""}`));
+  if (res.status === "filed") box = el("div", { class: "result ok" }, el("b", { text: `Filed ${res.result.incident_id}` }), document.createTextNode(` · status ${res.result.status} · affected ${res.result.affected_count} of ${res.result.cohort_size}${res.result.replayed ? " · the vendor already had this filing (same key), nothing new was created" : ""}${res.result.sig ? " · signed by the vendor" : ""}`));
   else if (res.status === "unknown") box = el("div", { class: "result unknown" }, el("b", { text: "Outcome unknown. " }), document.createTextNode("No answer came back, so we do not know whether the incident was created. Check the vendor's incident page. Nothing was re-sent. If you re-send, it uses the same idempotency key, so the vendor cannot file it twice."));
   else if (res.status === "cancelled") box = el("div", { class: "result bad", text: "Not filed. Nothing was sent." });
   else box = el("div", { class: "result bad", text: `Refused${res.code ? " (" + res.code + ")" : ""}: ${res.reason}` });
   $("filing").replaceChildren(box);
+  if (res.status === "unknown") {
+    const chk = el("button", { class: "ghost", type: "button", text: "Check the vendor's incident page" });
+    chk.addEventListener("click", async () => {
+      chk.disabled = true;
+      const r = await flow.checkIncidentPage().catch((err) => ({ error: err.message }));
+      const line = r.error ? `Could not read the incident page: ${r.error}` : r.found ? `The vendor lists ${r.found.incident_id} for this query (status ${r.found.status}). It was filed; do not re-send.` : "The vendor's incident page lists no incident for this query yet.";
+      box.append(el("div", { class: "small", text: line }));
+      state.incidentCheck = r;
+      chk.disabled = false;
+    });
+    box.append(el("div", { class: "row" }, chk));
+  }
   if (res.status !== "filed") { $("file").disabled = false; $("file").textContent = res.status === "unknown" ? "Re-send with the same key…" : "Review and file…"; }
 });
 state.phase = "ready";

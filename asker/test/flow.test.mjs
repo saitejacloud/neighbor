@@ -142,3 +142,36 @@ test("declining the irreversible card sends nothing", async () => {
     assert.equal(ledger.entries.filter((e) => e.purpose === "file_joint_incident").length, 0);
   } finally { await stubs.close(); }
 });
+
+test("partial, failed and already-answered receipts are reported as such", async () => {
+  const { stubs, ledger, flow, query } = await setup({ tallyDown: { r6: ["tally-a", "tally-b"], r7: ["tally-b"] }, closeMs: 300 });
+  try {
+    await flow.openQuery(query);
+    const first = await flow.askResponders();
+    const by = Object.fromEntries(first.map((r) => [r.responder, r]));
+    assert.equal(by.r6.status, "failed");
+    assert.equal(by.r7.status, "partial");
+    assert.deepEqual(by.r7.acked, ["tally-a"]);
+    assert.equal(by.r1.status, "submitted");
+    assert.match(ledger.entries.find((e) => e.origin === flow.cohort.responders[5].origin && e.purpose === "cc_answer_query").response_summary, /failed \(no tally acknowledged\)/);
+    // Asking again with the same query_id: every responder returns its original receipt.
+    const second = await flow.askResponders();
+    for (const r of second) { assert.equal(r.replayed, true); assert.equal(r.status, by[r.responder].status); assert.deepEqual(r.leaks, []); }
+    assert.ok(ledger.entries.some((e) => /already answered; original receipt returned/.test(e.response_summary)));
+  } finally { await stubs.close(); }
+});
+
+test("after an unknown outcome the vendor's incident page is read through the ledger", async () => {
+  const { stubs, ledger, flow, query } = await setup({ vendorDrop: true });
+  try {
+    await flow.openQuery(query); await flow.askResponders(); await flow.getCount();
+    await flow.readChangelog({ firstAnomalyAt: "2026-12-15T02:10:00Z" });
+    flow.draftFiling();
+    assert.equal((await flow.fileIncident()).status, "unknown");
+    const chk = await flow.checkIncidentPage();
+    assert.match(chk.found.incident_id, /^QMD-INC-/);
+    const e = ledger.last();
+    assert.equal(e.method, "GET"); assert.equal(e.body, ""); assert.match(e.url, /incidents\.json\?query_id=/);
+    assert.equal(ledger.entries.length, stubs.log.length);
+  } finally { await stubs.close(); }
+});

@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T07:46:07.100Z",
+  "started": "2026-12-03T07:49:48.456Z",
   "mode": "contract stubs",
   "checks": [
     {
@@ -15,6 +15,11 @@
       "name": "count is 4 of 7 and filing allowed",
       "ok": true,
       "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true}"
+    },
+    {
+      "name": "all 7 receipts show both tallies acknowledged and no answer",
+      "ok": true,
+      "detail": "receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it"
     },
     {
       "name": "count text shown",
@@ -57,5 +62,5 @@
     }
   ],
   "console": [],
-  "finished": "2026-12-03T07:46:09.062Z"
+  "finished": "2026-12-03T07:49:51.128Z"
 }

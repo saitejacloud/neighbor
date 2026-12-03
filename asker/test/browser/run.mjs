@@ -30,14 +30,30 @@ else {
     x.port = x.port - 8700 + base; x.origin = x.origin.replace(/:\d+$/, ":" + x.port);
   }
 }
+// --real: start the 11 real origins on the contract ports with S6's launcher (fresh temp
+// state and keys). Run it in a private network namespace if other work holds those ports:
+//   unshare -rn sh -c 'ip link set lo up && node asker/test/browser/run.mjs --real'
+let launched = null, asker = null;
 const stubs = real ? null : await startStubs({ cohort, vendorDelayMs: slowWrite ? 30000 : 0 });
-const asker = createAskerServer({ cohort });
-await new Promise((r) => asker.listen(cohort.asker.port, "127.0.0.1", r));
+if (real) {
+  const { launchOrigins } = await import("../../../scripts/e2e/launch.mjs");
+  if (slowWrite) process.env.CC_VENDOR_TEST_MODE = "1";
+  launched = await launchOrigins({ windowSeconds: 60 });
+  if (launched.missing.length || launched.notUp.length) console.log("launcher:", JSON.stringify({ missing: launched.missing, notUp: launched.notUp, logs: launched.logDir }));
+  if (slowWrite) {
+    // Ask the vendor's test-only fault mode to delay the next filing past the asker's 20 s timeout.
+    const r = await fetch(`http://127.0.0.1:${cohort.vendor.port}/_test/fault`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "delay", delay_ms: 30000 }) }).catch((e) => ({ ok: false, status: e.message }));
+    console.log("vendor fault mode:", r.status);
+  }
+} else {
+  asker = createAskerServer({ cohort });
+  await new Promise((r) => asker.listen(cohort.asker.port, "127.0.0.1", r));
+}
 
 const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
 const port = 9300 + Math.floor(Math.random() * 500);
 const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--window-size=1440,1000", "about:blank"], { stdio: "ignore" });
-const cleanup = async () => { proc.kill("SIGKILL"); asker.close(); if (stubs) await stubs.close(); };
+const cleanup = async () => { proc.kill("SIGKILL"); if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
 let ws, id = 0; const pending = new Map(); const consoleLines = [];
 async function cdp(method, params = {}) {
@@ -101,6 +117,8 @@ try {
   await shot("03-receipts-count.png");
   const count = await evaluate("JSON.stringify(window.__cc.flow.count)");
   check("count is 4 of 7 and filing allowed", /"count":4,"submitted":7/.test(count) && /"filing_allowed":true/.test(count), count);
+  const peers = await evaluate("[...document.querySelectorAll('#peers .peer .st')].map(e => e.textContent)");
+  check("all 7 receipts show both tallies acknowledged and no answer", peers.length === 7 && peers.every((t) => t.startsWith("receipt: both tallies") && t.includes("no answer in it")), peers.join(" | "));
   check("count text shown", (await evaluate("document.getElementById('count').textContent")).includes("4 of 7"));
   check("changelog flags v2.3.0", (await evaluate("document.getElementById('changelog').textContent")).includes("likely cause: 5 min"));
   await evaluate(`document.getElementById('step-4').scrollIntoView(); true`);
@@ -116,7 +134,7 @@ try {
   if (slowWrite) check("timeout shown as outcome unknown", filing.includes('"status":"unknown"') && (await evaluate("document.getElementById('filing').textContent")).includes("Outcome unknown"), filing);
   else check("incident filed", filing.includes('"status":"filed"') && filing.includes("QMD-INC-"), filing);
   await evaluate(`document.getElementById('step-5').scrollIntoView(); true`);
-  await shot(slowWrite ? "06-outcome-unknown.png" : "06-filed.png");
+  await shot(`${real ? "real-" : ""}${slowWrite ? "06-outcome-unknown" : "06-filed"}.png`);
   // Ledger completeness in the browser: compare with what the stub origins received.
   const led = JSON.parse(await evaluate("JSON.stringify(window.__cc.ledger.entries.map(e => ({o: e.origin, s: e.sha256, c: e.consent, p: e.purpose})))"));
   if (stubs) {
@@ -137,7 +155,7 @@ try {
 } finally {
   report.console = consoleLines;
   report.finished = new Date().toISOString();
-  writeFileSync(join(out, slowWrite ? "browser-run-timeout.json" : "browser-run.json"), JSON.stringify(report, null, 2));
+  writeFileSync(join(out, `browser-run${real ? "-real" : ""}${slowWrite ? "-timeout" : ""}.json`), JSON.stringify(report, null, 2));
   await cleanup();
   const failed = report.checks.filter((c) => !c.ok).length;
   console.log(failed ? `${failed} check(s) failed` : "all browser checks passed");
