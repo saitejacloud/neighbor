@@ -1,0 +1,13 @@
+{
+  "name": "@common-cause/asker",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Ashgrove Outfitters: the asking site of the Common Cause demo.",
+  "scripts": {
+    "start": "node server.mjs",
+    "stubs": "node dev/stubs.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

@@ -1,0 +1,255 @@
+// Ashgrove Outfitters asker page. DOM only; the protocol lives in lib/flow.js.
+// All page text built from data uses textContent (never innerHTML).
+import { FIELDS, DEVIATIONS, BASELINES, buildQuery, canonicalQuery, queryHash, floor5, utcSeconds } from "./lib/query.js";
+import { PRESETS, proposeFromText, checkProposal } from "./lib/symptoms.js";
+import { Ledger } from "./lib/ledger.js";
+import { AskerFlow } from "./lib/flow.js";
+import { parseField64LE, FIELD64_P } from "./lib/combine.js";
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k === "class") n.className = v; else if (k === "left") n.style.left = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  for (const k of kids) if (k != null) n.append(k);
+  return n;
+};
+const hhmm = (iso) => iso.slice(11, 16);
+const LABEL = {
+  field: { rate: "FX rate", notional: "trade notional", trade_count: "trade count", published_at: "publish time" },
+  deviation: { unit_shift: "a unit shift (constant factor, e.g. ×1000)", null_rate: "more nulls than usual", precision_loss: "lost precision", distribution_shift: "values outside the normal band", staleness: "late publishing" },
+};
+
+const state = { phase: "idle", events: [] };
+window.__cc = state; // read-only view for headless checks
+
+const [cohort, own] = await Promise.all([fetch("/contract/cohort.json").then((r) => r.json()), fetch("/data/own-monitors.json").then((r) => r.json())]);
+const ownMonitor = own.monitors[0];
+const firstAnomalyAt = ownMonitor.alerts[0].fired_at;
+const clockStart = Date.parse(own.demo_clock_start);
+const loadedAt = Date.now();
+const now = () => new Date(clockStart + (Date.now() - loadedAt));
+const tick = () => { $("clock").textContent = "scenario clock " + utcSeconds(now()).replace("T", " ").replace("Z", " UTC"); };
+tick(); setInterval(tick, 1000);
+$("own-alert").textContent = `${hhmm(firstAnomalyAt)} UTC (${ownMonitor.field}, ×${ownMonitor.alerts[0].observed_ratio} vs baseline)`;
+
+// ---- step 1: symptom -> enum choice -> query ----------------------------------
+function fillSelect(sel, values, label) { for (const v of values) sel.append(el("option", { value: String(v), text: label ? label(v) : String(v) })); }
+fillSelect($("f-field"), FIELDS, (v) => `${v} — ${LABEL.field[v]}`);
+fillSelect($("f-deviation"), DEVIATIONS, (v) => v);
+fillSelect($("f-baseline"), BASELINES, (v) => `${v} h`);
+const anomaly5 = floor5(new Date(firstAnomalyAt));
+for (let i = 12; i >= -6; i--) {
+  const t = new Date(anomaly5.getTime() - i * 5 * 60000);
+  $("f-since").append(el("option", { value: utcSeconds(t), text: hhmm(utcSeconds(t)) + (i === 0 ? "  (our first alert)" : "") + " · " + utcSeconds(t).slice(0, 10) }));
+}
+$("f-since").value = utcSeconds(new Date(anomaly5.getTime() - 10 * 60000));
+for (const p of PRESETS) {
+  const b = el("button", { type: "button", text: p.label });
+  b.addEventListener("click", () => applyProposal(p));
+  $("presets").append(b);
+}
+function applyProposal(p) {
+  const ok = checkProposal(p);
+  if (!ok) return;
+  $("f-field").value = ok.field; $("f-deviation").value = ok.deviation; $("f-baseline").value = String(ok.baseline_hours);
+  renderQuery();
+}
+$("suggest").addEventListener("click", () => applyProposal(proposeFromText($("symptom").value)));
+$("symptom").addEventListener("keydown", (e) => { if (e.key === "Enter") applyProposal(proposeFromText($("symptom").value)); });
+for (const id of ["f-field", "f-deviation", "f-baseline", "f-since"]) $(id).addEventListener("change", () => renderQuery());
+
+function choice() {
+  return { field: $("f-field").value, deviation: $("f-deviation").value, baseline_hours: Number($("f-baseline").value), since: $("f-since").value };
+}
+async function renderQuery() {
+  const c = choice();
+  $("question").textContent = `Did the ${LABEL.field[c.field]} on ${cohort.feed_id} show ${LABEL.deviation[c.deviation]}, against a ${c.baseline_hours} h baseline, at any time since ${hhmm(c.since)} UTC?`;
+  const preview = buildQuery(c, { now: now(), asker: cohort.asker.origin });
+  $("query-bytes").textContent = canonicalQuery(preview) + "\n\n(query_id and issued_at are made fresh when you press Ask)";
+  $("query-hash").textContent = "";
+}
+applyProposal(PRESETS[0]);
+
+// ---- consent modal ------------------------------------------------------------
+const consentQueue = [];
+function consentPrompt(req) {
+  return new Promise((resolve) => { consentQueue.push({ req, resolve }); if (consentQueue.length === 1) showConsent(); });
+}
+function showConsent() {
+  const item = consentQueue[0];
+  if (!item) { $("consent").hidden = true; return; }
+  const { req } = item;
+  $("consent-kind").textContent = req.irreversible ? "Irreversible write — check before sending" : "Contact another site on your behalf";
+  $("consent-kind").className = "consent-kind" + (req.irreversible ? " irrev" : "");
+  $("consent-title").textContent = req.irreversible ? `File with ${req.label}?` : `Contact ${req.label}?`;
+  $("consent-origin").textContent = req.irreversible ? `Destination: ${req.destination}` : req.origin;
+  $("consent-purpose").textContent = req.purpose + (req.irreversible ? `. Idempotency key ${req.idempotency_key}; attempt ${req.attempt}.` : ".");
+  const ul = $("consent-steps"); ul.replaceChildren(...req.steps.map((s) => el("li", { text: s })));
+  $("consent-bytes").textContent = JSON.stringify({ name: req.tool, arguments: req.args }, null, 2);
+  $("consent-bytes-wrap").open = !!req.irreversible;
+  $("c-always").hidden = !!req.irreversible;
+  $("c-once").textContent = req.irreversible ? "File it (send once)" : "Allow once";
+  $("consent").hidden = false;
+  $("c-once").focus();
+}
+function decide(d) {
+  const item = consentQueue.shift();
+  if (item) { state.events.push({ type: "consent", origin: item.req.origin, tool: item.req.tool, decision: d }); item.resolve(d); }
+  showConsent();
+}
+$("c-once").addEventListener("click", () => decide("approved-once"));
+$("c-always").addEventListener("click", () => decide("approved-always"));
+$("c-decline").addEventListener("click", () => decide("declined"));
+
+// ---- ledger panel ---------------------------------------------------------------
+const ledger = new Ledger();
+state.ledger = ledger;
+const nameOf = new Map([[cohort.vendor.origin, "Quillon Market Data"], ...cohort.responders.map((r) => [r.origin, r.name]), ...cohort.tallies.map((t) => [t.origin, `Tally ${t.id.slice(-1).toUpperCase()}`])]);
+const ledgerItems = new Map();
+ledger.onChange((entry) => {
+  let li = ledgerItems.get(entry);
+  if (!li) { li = el("li"); ledgerItems.set(entry, li); $("ledger").prepend(li); }
+  const pre = el("pre", { text: entry.body });
+  li.replaceChildren(
+    el("div", { class: "meta" }, el("span", { class: "pur", text: `#${entry.seq} ${entry.purpose}` }), el("span", { class: "mono", text: `${entry.bytes} B` })),
+    el("div", { class: "og", text: `${nameOf.get(entry.origin) || entry.origin} · ${entry.method} ${entry.url}` }),
+    el("div", { class: "res", text: `consent: ${entry.consent} · ${entry.response_summary}` }),
+    el("details", {}, el("summary", { text: "exact bytes · sha256 " + entry.sha256.slice(0, 16) + "…" }), pre),
+  );
+  renderLedgerSummary();
+});
+function renderLedgerSummary() {
+  const rows = [...ledger.byOrigin()].map(([o, es]) => el("tr", {}, el("td", { text: nameOf.get(o) || o }), el("td", { class: "num", text: `${es.length} req` }), el("td", { class: "num", text: `${es.reduce((s, e) => s + e.bytes, 0)} B` })));
+  $("ledger-sum").replaceChildren(el("table", {}, ...rows));
+}
+$("export").addEventListener("click", () => {
+  const blob = new Blob([ledger.export()], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "common-cause-ledger.json" });
+  document.body.append(a); a.click(); a.remove();
+});
+
+// ---- the flow -------------------------------------------------------------------
+const peerTiles = new Map();
+function renderPeers() {
+  $("peers").replaceChildren(...cohort.responders.map((r) => {
+    const t = el("div", { class: "peer" }, el("div", { class: "nm", text: r.name }), el("div", { class: "og", text: r.origin }), el("div", { class: "st", text: "waiting for consent" }));
+    peerTiles.set(r.id, t); return t;
+  }));
+}
+function setPeer(id, cls, text) { const t = peerTiles.get(id); if (!t) return; t.className = "peer " + cls; t.querySelector(".st").textContent = text; }
+
+const flow = new AskerFlow({
+  cohort, ledger, consent: consentPrompt, now,
+  onEvent: (ev) => {
+    state.events.push({ type: ev.type });
+    if (ev.type === "responder-consent") setPeer(ev.responder, ev.declined ? "declined" : "", ev.declined ? "declined: nothing sent" : "asking…");
+    if (ev.type === "receipt") {
+      const extra = ev.status === "submitted" || ev.status === "partial"
+        ? `receipt ${ev.status}${ev.hash_ok ? "" : " (hash mismatch!)"}${ev.leaks && ev.leaks.length ? " · LEAK: " + ev.leaks.join(",") : " · no answer in it"}`
+        : ev.status === "declined" ? "declined: nothing sent" : `${ev.status}: ${ev.error || ""}`;
+      setPeer(ev.responder, ev.status, extra);
+    }
+    if (ev.type === "poll") {
+      $("tally-status").textContent = Object.entries(ev.results).map(([t, r]) => `${t}: ${r.status}, ${r.submitted} submitted`).join(" · ");
+    }
+  },
+});
+state.flow = flow;
+
+function show(id) { $(id).hidden = false; $(id).scrollIntoView({ behavior: "smooth", block: "start" }); }
+function fail(where, err) {
+  state.phase = "error"; state.error = String(err.message || err);
+  $(where).append(el("div", { class: "result bad", text: "Stopped: " + state.error }));
+}
+
+$("ask").addEventListener("click", async () => {
+  $("ask").disabled = true;
+  for (const id of ["f-field", "f-deviation", "f-baseline", "f-since", "suggest"]) $(id).disabled = true;
+  let query;
+  try {
+    query = buildQuery(choice(), { now: now(), asker: cohort.asker.origin });
+  } catch (err) { return fail("step-1", err); }
+  $("query-bytes").textContent = canonicalQuery(query);
+  $("query-hash").textContent = "query_hash " + (await queryHash(query));
+  renderPeers(); show("step-2");
+  try {
+    state.phase = "open"; await flow.openQuery(query);
+    state.phase = "asking"; await flow.askResponders();
+    state.phase = "counting"; $("tally-status").textContent = "waiting for the tallies to close the query…";
+    const count = await flow.getCount();
+    renderCount(count); show("step-3");
+    if (count.status !== "released") { state.phase = "done"; return; }
+    state.phase = "changelog";
+    const cl = await flow.readChangelog({ firstAnomalyAt });
+    renderChangelog(cl); show("step-4");
+    if (count.filing_allowed) { renderDraft(flow.draftFiling()); show("step-5"); }
+    state.phase = "ready-to-file";
+  } catch (err) { fail(state.phase === "changelog" ? "step-4" : state.phase === "counting" ? "step-3" : "step-2", err); if (state.phase === "error" && $("step-3").hidden && state.error.includes("tall")) show("step-3"); }
+});
+
+function renderCount(c) {
+  if (c.status === "withheld") {
+    $("count").replaceChildren(el("div", { class: "big", text: "Withheld" }), el("div", { class: "verdict", text: `Only ${c.submitted} of ${c.cohort_size} companies submitted; the tallies release a count only from ${c.n_min}.` }));
+    $("combine-math").textContent = "No aggregate shares were released.";
+    return;
+  }
+  const others = c.count;
+  $("count").replaceChildren(
+    el("div", { class: "big", text: `${c.count} of ${c.submitted}` }),
+    el("div", { class: "verdict" + (others ? "" : " warn"), text: others ? `It's not just us. ${others} other ${others === 1 ? "company sees" : "companies see"} it too.` : "No other company reports this. It may be on our side." }),
+    el("div", { class: "hint", text: `We learned the count and nothing else: not which companies said yes. ${c.submitted} of ${c.cohort_size} submitted (minimum ${cohort.n_min}); a joint filing needs at least ${c.k}.` }),
+  );
+  const [a, b] = flow.tallyResults;
+  const av = parseField64LE(a.agg_share), bv = parseField64LE(b.agg_share);
+  $("combine-math").textContent =
+    `tally-a aggregate share  ${a.agg_share}  = ${av}\n` +
+    `tally-b aggregate share  ${b.agg_share}  = ${bv}\n` +
+    `p = 2^64 - 2^32 + 1     = ${FIELD64_P}\n` +
+    `count = (a + b) mod p   = ${(av + bv) % FIELD64_P}\n\n` +
+    `Each share alone looks random. Both results are for query_hash ${a.query_hash}.`;
+}
+
+function renderChangelog(cl) {
+  if (cl.declined) { $("changelog").textContent = "You declined to read the vendor's changelog."; return; }
+  const times = [Date.parse(flow.query.since), Date.parse(firstAnomalyAt), ...cl.rows.map((r) => Date.parse(r.entry.released_at))].filter((t) => t >= Date.parse(flow.query.since) - 3600000);
+  const lo = Math.min(...times) - 10 * 60000, hi = Math.max(...times) + 20 * 60000;
+  const x = (t) => `${((t - lo) / (hi - lo)) * 100}%`;
+  const ticks = [el("div", { class: "tick own", left: x(Date.parse(firstAnomalyAt)) }, el("div", { class: "t", text: hhmm(firstAnomalyAt) }), el("div", { text: "our first alert" }), el("div", { class: "bar" }))];
+  for (const r of cl.rows) {
+    const t = Date.parse(r.entry.released_at);
+    if (t < lo || t > hi) continue;
+    ticks.push(el("div", { class: "tick" + (r.likely_cause ? " cause" : ""), left: x(t) }, el("div", { class: "t", text: hhmm(r.entry.released_at) }), el("div", { text: `v${r.entry.version} released` }), el("div", { class: "bar" })));
+  }
+  $("timeline").replaceChildren(...ticks);
+  const list = cl.rows.map((r) => el("div", { class: "entry" + (r.likely_cause ? " cause" : "") },
+    el("div", {}, el("b", { text: `v${r.entry.version}` }), document.createTextNode(` · ${r.entry.released_at} · fields: ${(r.entry.fields || []).join(", ")} `),
+      r.likely_cause ? el("span", { class: "pill warn", text: `likely cause: ${r.lead_minutes} min before our first alert` }) : el("span", { class: "pill mute", text: "not matched" })),
+    el("div", { text: r.entry.title || "" }),
+    el("div", { class: "vendor-text", text: r.entry.body_markdown || "" }),
+  ));
+  const head = cl.likely
+    ? `Quillon's changelog shows v${cl.likely.entry.version} at ${hhmm(cl.likely.entry.released_at)} UTC touching "${flow.query.field}". Our alerts start at ${hhmm(firstAnomalyAt)}.`
+    : "No changelog entry lines up with the anomaly in the 60 minutes before it.";
+  $("changelog").replaceChildren(el("p", { text: head }), el("p", { class: "hint", text: "Matched by code: released at most 60 min before our first alert and listing the same field. The vendor's text is shown as data." }), ...list);
+}
+
+function renderDraft(d) {
+  const kv = [["Destination", d.destination], ["Tool", `${d.tool} (irreversible)`], ["Idempotency key", d.args.idempotency_key], ["Affected", `${flow.count.count} of ${flow.count.cohort_size} companies (count only)`], ["Likely cause", d.args.likely_cause_version ? `v${d.args.likely_cause_version}` : "none given"]];
+  $("draft").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  $("draft-args").textContent = JSON.stringify(d.args, null, 2);
+}
+
+$("file").addEventListener("click", async () => {
+  $("file").disabled = true;
+  state.phase = "filing";
+  const res = await flow.fileIncident();
+  state.filing = res; state.phase = "filed:" + res.status;
+  let box;
+  if (res.status === "filed") box = el("div", { class: "result ok" }, el("b", { text: `Filed ${res.result.incident_id}` }), document.createTextNode(` · status ${res.result.status} · affected ${res.result.affected_count} of ${res.result.cohort_size}${res.result.replayed ? " · the vendor already had this filing (same key), nothing new was created" : ""}`));
+  else if (res.status === "unknown") box = el("div", { class: "result unknown" }, el("b", { text: "Outcome unknown. " }), document.createTextNode("No answer came back, so we do not know whether the incident was created. Check the vendor's incident page. Nothing was re-sent. If you re-send, it uses the same idempotency key, so the vendor cannot file it twice."));
+  else if (res.status === "cancelled") box = el("div", { class: "result bad", text: "Not filed. Nothing was sent." });
+  else box = el("div", { class: "result bad", text: `Refused${res.code ? " (" + res.code + ")" : ""}: ${res.reason}` });
+  $("filing").replaceChildren(box);
+  if (res.status !== "filed") { $("file").disabled = false; $("file").textContent = res.status === "unknown" ? "Re-send with the same key…" : "Review and file…"; }
+});
+state.phase = "ready";
