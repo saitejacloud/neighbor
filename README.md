@@ -2,7 +2,7 @@
 
 > Status pages answer "is it down?" Common Cause answers "is it wrong?"
 
-**Status: work in progress (milestone 1 of 7). Not published, not deployed.**
+**Status: work in progress, local only. Not published, not deployed.** The whole thing runs on one machine; see `docs/e2e.md` for what is verified end to end today.
 An entry being built for the Cognizant Open Agentic Web Challenge, on the
 [Worldwide Agentic Web MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/d6d15911048b46b74f7e5a212ebc55b3daf97951/docs/worldwide_agentic_web_mvp_spec.md)
 (spec repo pinned at `d6d15911048b46b74f7e5a212ebc55b3daf97951`).
@@ -43,23 +43,28 @@ it asks the other customers' sites one fixed yes/no question:
 
 | Path | What |
 |---|---|
-| `kit/contract/` | **The shared contract**: `CONTRACT.md`, `query.schema.json`, `cohort.json`, examples, tests. |
+| `kit/contract/` | **The shared contract / query standard**: `CONTRACT.md`, `query.schema.json` (JSON Schema 2020-12), `cohort.json`, examples, tests. |
+| `kit/responder-helper/` | How another site becomes a responder. |
+| `kit/test-kit/` | `cc-conformance.mjs`: run it against any responder, tally or vendor. |
+| `asker/` | The company that asks: symptom to query, consent, count, disclosure ledger, filing. |
+| `responder/` | One template, served as 7 companies on separate host names. |
+| `tally/` | Tally server (Prio3Count), run as two origins. |
+| `vendor/` | The feed vendor: green status page, raw changelog over MCP, joint-incident write. |
 | `runtime/` | The spec skill's browser runtime, copied unchanged from the pinned commit. |
-| `asker/` | The company that asks (planned). |
-| `responder/` | One template, served as 7 responder companies on separate local host names (planned). |
-| `vendor/` | The feed vendor: status, raw changelog over MCP, joint-incident write (planned). |
-| `tally/` | Tally server, run as two origins (planned). |
-| `kit/responder-helper/`, `kit/test-kit/` | Reusable kit for other sites (planned). |
-| `docs/` | Design notes and the spec pin. |
-| `evidence/` | Recorded command output used as conformance evidence. |
+| `docs/` | `architecture.md` (diagrams), `e2e.md`, `demo-script.md`, spec pin. |
+| `scripts/e2e/` | The end-to-end harness (11 origins, full flow, negative paths). |
+| `evidence/` | Recorded runs used as conformance and end-to-end evidence. |
 
-## Running what exists today
+## How to run
 
 Needs Node.js 22+.
 
 ```shell
 npm install
-npm test        # contract tests: query schema examples, Prio3Count facts, cohort map
+npm test            # contract, conformance and e2e-harness tests (the harness runs against test-only stubs)
+npm run e2e         # start the real 11 origins on 127.0.0.1 and run the whole flow headlessly, green/red per step
+npm run e2e:record  # same, and record the run under evidence/e2e/
+node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711   # check one service against the contract
 ```
 
 The spec repo is expected at `../agentic-web-spec`, checked out at the pinned commit

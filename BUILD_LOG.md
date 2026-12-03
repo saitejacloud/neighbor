@@ -44,3 +44,10 @@ author on earlier commits or keep them as-is with this note.
   deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
   `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
   including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
+- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
+  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
+  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
+  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
+  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
+  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
+  Sai directing, AI-assisted (Grok Bot executor, stream S6).
