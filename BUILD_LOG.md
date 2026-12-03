@@ -37,4 +37,4 @@ author on earlier commits or keep them as-is with this note.
   02:05Z plus older synthetic entries), `file_joint_incident` (tally-signature checks,
   idempotent replay, conflict, never stored on refusal), incidents page, a seeded synthetic
   feed with the ×1000 notional change, and a test-only fault mode for "outcome unknown".
-  29 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).
+  31 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).

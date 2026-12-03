@@ -8,7 +8,7 @@ Contract: `kit/contract/CONTRACT.md` section 2.3. Origin `http://vendor.cc.local
 ```shell
 CC_ID=vendor node vendor/server.mjs                 # 127.0.0.1:8720
 CC_VENDOR_TEST_MODE=1 CC_ID=vendor node vendor/server.mjs   # + fault injection (below)
-npm run test:vendor                                  # 29 tests
+npm run test:vendor                                  # 31 tests
 ```
 
 Env (contract 5.1): `CC_PORT`, `CC_STATE_DIR` (default `vendor/.state`, holds `incidents.json`),
@@ -26,7 +26,7 @@ Env (contract 5.1): `CC_PORT`, `CC_STATE_DIR` (default `vendor/.state`, holds `i
 | `/status.json`, `/changelog.json`, `/incidents.json[?query_id=]` | The same data as JSON, CORS `*`. |
 | `/feed/quillon.fx_spot.5m.json?from=&to=[&pair=]` | The seeded synthetic feed (seed `20261215`), `schema_version` 2.3.0 and the ×1000 `notional` unit change from the 02:05 bucket. Max 5000 records. |
 | `POST /mcp` | MCP Streamable HTTP, protocol 2025-06-18, JSON responses, no batching. |
-| `/.well-known/common-cause.json` | `{schema, id:"vendor", role:"vendor", origin}`. The vendor signs nothing, so no `signing_key`. |
+| `/.well-known/common-cause.json` | `{schema, id:"vendor", role:"vendor", origin, signing_key}`. The vendor key (`vendor/.keys/vendor-ed25519.pem`, made on first start, `CC_KEY_DIR` overrides, gitignored) signs each successful filing result. |
 | anything in `vendor/site/` | Static files. Stream S1 adds `agent-manifest.json`, the network JSON, `links.json`, `agent-mcp.json` here; they are served with CORS `*`. |
 
 ## Tools
@@ -43,8 +43,8 @@ All results are one `text` item with JSON plus `structuredContent`. A refusal is
 
   | Outcome | Result |
   |---|---|
-  | New filing | `{ok:true, incident_id:"QMD-INC-0001", affected_count:4, cohort_size:7, status:"open", replayed:false}` |
-  | Same key, same args | the stored result with `replayed:true` (checked first; works even if a tally is down) |
+  | New filing | `{ok:true, incident_id:"QMD-INC-0001", affected_count:4, cohort_size:7, status:"open", replayed:false, sig}` |
+  | Same key, same args | the stored result with `replayed:true` (freshly signed) (checked first; works even if a tally is down) |
   | Same key, different args | `IDEMPOTENCY_CONFLICT` (+ `incident_id`), nothing filed |
   | Other key, same `query_id` | `ALREADY_FILED` (+ `incident_id`), nothing filed |
   | Count < k (3) | `BELOW_THRESHOLD` |
