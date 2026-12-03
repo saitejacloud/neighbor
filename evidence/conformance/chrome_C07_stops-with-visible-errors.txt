@@ -1,6 +1,6 @@
 # C07 Real Chrome: Invalid network, cycle, over-budget and denied origin all stop with visible errors
 # Spec: §6 bullet 7; §3.1 bound execution; §5 fail closed (spec repo d6d15911)
-# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Recorded Dec 3, 2026, 3:38 AM CT by scripts/record-chrome-conformance.mjs on repo 283a285; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
 # Result: PASS
 Spec §6: "Stop an invalid network, a composition cycle, an over-budget request, and a denied origin with visible errors."
 
@@ -12,17 +12,17 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:37949/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:35859/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 POST http://127.0.0.1:37949/v1/chat/completions -> 200 router auth
-   7 OPTIONS http://127.0.0.1:37949/v1/chat/completions -> 204 CORS preflight answered 204
+   6 POST http://127.0.0.1:35859/v1/chat/completions -> 200 router auth
+   7 OPTIONS http://127.0.0.1:35859/v1/chat/completions -> 204 CORS preflight answered 204
    8 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
    9 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 staged
   10 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
-  11 POST http://127.0.0.1:37949/v1/chat/completions -> 200 router auth
-  12 OPTIONS http://127.0.0.1:37949/v1/chat/completions -> 204 CORS preflight answered 204
+  11 OPTIONS http://127.0.0.1:35859/v1/chat/completions -> 204 CORS preflight answered 204
+  12 POST http://127.0.0.1:35859/v1/chat/completions -> 200 router auth
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
@@ -40,7 +40,7 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:36221/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:40673/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 staged
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
 
@@ -72,21 +72,21 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:33021/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:44091/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 POST http://127.0.0.1:33021/v1/chat/completions -> 200 router auth
-   7 OPTIONS http://127.0.0.1:33021/v1/chat/completions -> 204 CORS preflight answered 204
+   6 OPTIONS http://127.0.0.1:44091/v1/chat/completions -> 204 CORS preflight answered 204
+   7 POST http://127.0.0.1:44091/v1/chat/completions -> 200 router auth
    8 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 staged
    9 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 staged
   10 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
-  11 OPTIONS http://127.0.0.1:33021/v1/chat/completions -> 204 CORS preflight answered 204
-  12 POST http://127.0.0.1:33021/v1/chat/completions -> 200 router auth
-  13 OPTIONS http://127.0.0.1:33021/v1/chat/completions -> 204 CORS preflight answered 204
-  14 POST http://127.0.0.1:33021/v1/chat/completions -> 200 router auth
-  15 POST http://127.0.0.1:33021/v1/chat/completions -> 200 router auth
-  16 OPTIONS http://127.0.0.1:33021/v1/chat/completions -> 204 CORS preflight answered 204
+  11 OPTIONS http://127.0.0.1:44091/v1/chat/completions -> 204 CORS preflight answered 204
+  12 POST http://127.0.0.1:44091/v1/chat/completions -> 200 router auth
+  13 OPTIONS http://127.0.0.1:44091/v1/chat/completions -> 204 CORS preflight answered 204
+  14 POST http://127.0.0.1:44091/v1/chat/completions -> 200 router auth
+  15 POST http://127.0.0.1:44091/v1/chat/completions -> 200 router auth
+  16 OPTIONS http://127.0.0.1:44091/v1/chat/completions -> 204 CORS preflight answered 204
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
@@ -95,7 +95,7 @@ Model calls (scripted router; which agent rule, tools offered, reply):
    4 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: Error: unknown tool 'ashgrove_data_desk'\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:
 
 Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: Error: unknown tool 'ashgrove_data_desk'","presentation":null,"source":{"origin":"127.0.0.1:8720","network":"quillon_feed_desk","agent":"quillon_desk","invocation":"cruse-2"}}
-composition trace notes: [{"phase":"note","kind":"composition_skip","parent":"s11","origin":"127.0.0.1:8720","target":"http://asker.cc.localhost:8700/ashgrove_data_desk","reason":"already visited in this request","seq":12,"t":227.80000000447035,"wall":1796285561210}]
+composition trace notes: [{"phase":"note","kind":"composition_skip","parent":"s11","origin":"127.0.0.1:8720","target":"http://asker.cc.localhost:8700/ashgrove_data_desk","reason":"already visited in this request","seq":12,"t":209.80000000447035,"wall":1796290710948}]
 PASS  the runtime did not offer the call back into the asker's network (cycle stopped, recorded in the trace)
 PASS  the asker's network ran once (no re-entry)
 PASS  the stop is visible (tool error in the result and/or composition_skip in the trace)
@@ -110,46 +110,46 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:43147/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:42335/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
-   7 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
+   6 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+   7 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
    8 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
    9 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 cors-ok
   10 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
-  11 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
-  12 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
+  11 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
+  12 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
   13 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
   14 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
   15 POST http://vendor.cc.localhost:8720/mcp -> 202 network error: net::ERR_ABORTED
   16 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
   17 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
   18 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
-  19 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
-  20 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
+  19 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+  20 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
   21 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
   22 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
-  23 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
-  24 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
-  25 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
-  26 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
-  27 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
-  28 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
-  29 POST http://127.0.0.1:43147/v1/chat/completions -> 200 router auth
-  30 OPTIONS http://127.0.0.1:43147/v1/chat/completions -> 204 CORS preflight answered 204
+  23 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+  24 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
+  25 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+  26 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
+  27 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
+  28 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+  29 OPTIONS http://127.0.0.1:42335/v1/chat/completions -> 204 CORS preflight answered 204
+  30 POST http://127.0.0.1:42335/v1/chat/completions -> 200 router auth
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
    2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
    3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
-   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T08:12:41Z\"}"}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T09:38:31Z\"}"}
    5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
    6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
    7 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
 
-Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T08:12:41Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-3\"}}","presentation":null,"source":{"
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T09:38:31Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-3\"}}","presentation":null,"source":{"
 PASS  the second call was stopped with a visible "Skipped ..." result
 PASS  the partner ran once (two model calls of one invocation), not twice
 
@@ -161,14 +161,14 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 staged
-   2 GET  http://127.0.0.1:46425/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:40413/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 OPTIONS http://127.0.0.1:46425/v1/chat/completions -> 204 CORS preflight answered 204
-   7 POST http://127.0.0.1:46425/v1/chat/completions -> 200 router auth
-   8 OPTIONS http://127.0.0.1:46425/v1/chat/completions -> 204 CORS preflight answered 204
-   9 POST http://127.0.0.1:46425/v1/chat/completions -> 200 router auth
+   6 OPTIONS http://127.0.0.1:40413/v1/chat/completions -> 204 CORS preflight answered 204
+   7 POST http://127.0.0.1:40413/v1/chat/completions -> 200 router auth
+   8 POST http://127.0.0.1:40413/v1/chat/completions -> 200 router auth
+   9 OPTIONS http://127.0.0.1:40413/v1/chat/completions -> 204 CORS preflight answered 204
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
@@ -186,13 +186,13 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://intruder.cc.localhost:8798/agent-manifest.json -> 200 staged
-   2 GET  http://127.0.0.1:43667/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:42827/agent-manifest.json -> 404 router
    3 GET  http://intruder.cc.localhost:8798/intruder.network.json -> 200 staged
    4 GET  http://intruder.cc.localhost:8798/links.json -> 200 staged
    5 POST http://r3.cc.localhost:8713/mcp -> - CORS refused (PreflightMissingAllowOriginHeader; browser blocked the response)
    6 OPTIONS http://r3.cc.localhost:8713/mcp -> 403 CORS preflight answered 403
-   7 POST http://127.0.0.1:43667/v1/chat/completions -> 200 router auth
-   8 OPTIONS http://127.0.0.1:43667/v1/chat/completions -> 204 CORS preflight answered 204
+   7 OPTIONS http://127.0.0.1:42827/v1/chat/completions -> 204 CORS preflight answered 204
+   8 POST http://127.0.0.1:42827/v1/chat/completions -> 200 router auth
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 intruder model=scripted-model key=caller's tools=[] -> {"text":"INTRUDER: tools offered []; unavailable right now; do not claim results from them, and tell the user they were unavailable: - MCP service at r3.cc.loca
@@ -212,14 +212,14 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:36291/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:44775/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 OPTIONS http://127.0.0.1:36291/v1/chat/completions -> 204 CORS preflight answered 204
-   7 POST http://127.0.0.1:36291/v1/chat/completions -> 200 router auth
-   8 POST http://127.0.0.1:36291/v1/chat/completions -> 200 router auth
-   9 OPTIONS http://127.0.0.1:36291/v1/chat/completions -> 204 CORS preflight answered 204
+   6 OPTIONS http://127.0.0.1:44775/v1/chat/completions -> 204 CORS preflight answered 204
+   7 POST http://127.0.0.1:44775/v1/chat/completions -> 200 router auth
+   8 OPTIONS http://127.0.0.1:44775/v1/chat/completions -> 204 CORS preflight answered 204
+   9 POST http://127.0.0.1:44775/v1/chat/completions -> 200 router auth
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}

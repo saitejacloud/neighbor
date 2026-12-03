@@ -1,6 +1,6 @@
 # C02 Real Chrome: Load and run a network in the browser runtime: BYOK path and default-router path
 # Spec: §6 bullet 2; §4 (spec repo d6d15911)
-# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Recorded Dec 3, 2026, 3:38 AM CT by scripts/record-chrome-conformance.mjs on repo 283a285; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
 # Result: PASS
 Spec §6: "Load and run that network in a browser with the site's published default router and model; if BYOK is offered, also demonstrate the user-selected path."
 
@@ -14,21 +14,21 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (35 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://127.0.0.1:8740/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:34025/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:41565/agent-manifest.json -> 404 router
    3 GET  http://127.0.0.1:8740/hello_common_cause.network.json -> 200 same-origin
    4 GET  http://127.0.0.1:8740/links.json -> 200 same-origin
-   5 POST http://127.0.0.1:34025/v1/chat/completions -> 200 router auth
-   6 OPTIONS http://127.0.0.1:34025/v1/chat/completions -> 204 CORS preflight answered 204
+   5 OPTIONS http://127.0.0.1:41565/v1/chat/completions -> 204 CORS preflight answered 204
+   6 POST http://127.0.0.1:41565/v1/chat/completions -> 200 router auth
    7 POST http://127.0.0.1:8740/mcp -> 200 same-origin
    8 POST http://127.0.0.1:8740/mcp -> 202 network error: net::ERR_ABORTED
    9 POST http://127.0.0.1:8740/mcp -> 200 same-origin
-  10 POST http://127.0.0.1:34025/v1/chat/completions -> 200 router auth
-  11 OPTIONS http://127.0.0.1:34025/v1/chat/completions -> 204 CORS preflight answered 204
+  10 POST http://127.0.0.1:41565/v1/chat/completions -> 200 router auth
+  11 OPTIONS http://127.0.0.1:41565/v1/chat/completions -> 204 CORS preflight answered 204
   12 POST http://127.0.0.1:8740/mcp -> 200 same-origin
-  13 POST http://127.0.0.1:34025/v1/chat/completions -> 200 router auth
-  14 OPTIONS http://127.0.0.1:34025/v1/chat/completions -> 204 CORS preflight answered 204
-  15 OPTIONS http://127.0.0.1:34025/v1/chat/completions -> 204 CORS preflight answered 204
-  16 POST http://127.0.0.1:34025/v1/chat/completions -> 200 router auth
+  13 POST http://127.0.0.1:41565/v1/chat/completions -> 200 router auth
+  14 OPTIONS http://127.0.0.1:41565/v1/chat/completions -> 204 CORS preflight answered 204
+  15 POST http://127.0.0.1:41565/v1/chat/completions -> 200 router auth
+  16 OPTIONS http://127.0.0.1:41565/v1/chat/completions -> 204 CORS preflight answered 204
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 hello_front model=alibaba/qwen3.8-flash key=caller's tools=[greeter] -> {"calls":["greeter"]}

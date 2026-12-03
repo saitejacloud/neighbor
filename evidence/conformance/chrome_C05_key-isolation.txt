@@ -1,6 +1,6 @@
 # C05 Real Chrome: The second site never receives the key and cannot change the router
 # Spec: §6 bullet 5; §4 router-only disclosure (spec repo d6d15911)
-# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Recorded Dec 3, 2026, 3:38 AM CT by scripts/record-chrome-conformance.mjs on repo 283a285; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
 # Result: PASS
 Spec §6: "When a user key is active, show that the second site never receives it and cannot change the caller's router."
 
@@ -15,43 +15,43 @@ Consent cards (in order; requestsBefore = requests made before the visitor answe
 Requests the page made (Chrome's network events, preflights included; the page and its /runtime/ and /cc-site/ scripts are left out; auth = an Authorization header was sent):
   (34 page assets loaded same-origin: the page, /runtime/*, /cc-site/*)
    1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
-   2 GET  http://127.0.0.1:35161/agent-manifest.json -> 404 router
+   2 GET  http://127.0.0.1:46003/agent-manifest.json -> 404 router
    3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
    4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
    5 GET  http://asker.cc.localhost:8700/site-actions.js -> 200 same-origin
-   6 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
-   7 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
+   6 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+   7 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
    8 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 staged
    9 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 cors-ok
   10 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
-  11 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
-  12 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
-  13 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
-  14 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  11 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+  12 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
+  13 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  14 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
   15 POST http://vendor.cc.localhost:8720/mcp -> 202 network error: net::ERR_ABORTED
   16 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
   17 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
   18 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
-  19 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
-  20 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
+  19 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+  20 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
   21 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
   22 OPTIONS http://vendor.cc.localhost:8720/mcp -> 204 CORS preflight answered 204
-  23 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
-  24 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
-  25 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
-  26 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
-  27 OPTIONS http://127.0.0.1:35161/v1/chat/completions -> 204 CORS preflight answered 204
-  28 POST http://127.0.0.1:35161/v1/chat/completions -> 200 router auth
+  23 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+  24 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
+  25 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
+  26 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+  27 OPTIONS http://127.0.0.1:46003/v1/chat/completions -> 204 CORS preflight answered 204
+  28 POST http://127.0.0.1:46003/v1/chat/completions -> 200 router auth
 
 Model calls (scripted router; which agent rule, tools offered, reply):
    1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"calls":["quillon_feed_desk"]}
    2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
    3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
-   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T08:12:38Z\"}"}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T09:38:28Z\"}"}
    5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
    6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk, website_get_partner_links] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
 
-Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T08:12:38Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-3\"}}","presentation":null,"source":{"
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T09:38:28Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-3\"}}","presentation":null,"source":{"
 PASS  the key (Authorization) went only to the caller's router (6 requests), never to a site
 PASS  no request went to the router the peer's manifest named
 PASS  the vendor's agents ran on the caller's router and key
