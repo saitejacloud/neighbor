@@ -27,7 +27,7 @@ a peer's "is it just us?" question **without** telling the asker your answer.
 ## What `cc_answer_query` does, in order
 
 1. Validate `query` against [`query.schema.json`](../contract/query.schema.json). Refuse anything
-   else with `{"ok":false,"code":"INVALID_QUERY","reason":"..."}`; change nothing.
+   else with `{"ok":false,"code":"<CODE>","reason":"<plain sentence>"}`; change nothing.
 2. If this `query_id` was answered before, return `ALREADY_ANSWERED` plus the original receipt.
    Never decide twice.
 3. Compute `bit`. Make `commitment = sha256(query_hash || bit_byte || salt)`, 32 random salt bytes
