@@ -1,6 +1,8 @@
-# Common Cause shared contract v0.1.2
+# Common Cause shared contract v0.1.3
 
-Version note: v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
+Version note: v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
+result (vendor Ed25519 key, published as `signing_key` in the vendor's well-known file); no
+other change. v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
 object, and the `/.well-known/common-cause.json` shape) and the vendor refusal codes in
 section 2.3. Additive: no existing text changed. v0.1.1 (S6) added section 5.1.
 
@@ -151,7 +153,8 @@ arguments and asks before running) **[SPEC]**. Input:
 Vendor checks both tally signatures, recombines the count, refuses `count < k`
 (`code: "BELOW_THRESHOLD"`). Same key + same canonical args → returns the original
 incident (`"replayed": true`). Same key + different args → `code: "IDEMPOTENCY_CONFLICT"`.
-Returns `{"ok":true,"incident_id":"QMD-INC-0001","affected_count":4,"cohort_size":7,"status":"open","replayed":false}`.
+Returns `{"ok":true,"incident_id":"QMD-INC-0001","affected_count":4,"cohort_size":7,"status":"open","replayed":false,"sig":"<vendor Ed25519, b64url, over the result without sig>"}`
+(signed again on a replay, with `"replayed":true`).
 The asker browser never auto-retries; on timeout it shows "unknown outcome — check the
 vendor's incident page" and offers a manual re-send with the **same** key.
 The incident carries the count only, never which responders said yes.
