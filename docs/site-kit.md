@@ -31,7 +31,8 @@ node kit/site/generate.mjs --only r3
 node kit/site/examples/hello/build.mjs --check   # the hello-world site
 node scripts/start-all.mjs              # start all 11 origins (Ctrl+C stops)
 node scripts/start-all.mjs --smoke      # start, check manifest + MCP initialize on each, stop
-node scripts/record-conformance.mjs     # start all, run the spec §6 checks, write evidence/conformance/
+node scripts/record-conformance.mjs     # start all, run the spec §6 checks (Node), write evidence/conformance/
+node scripts/record-chrome-conformance.mjs   # the same checks in real headless Chrome (chrome_*.txt + screenshot)
 ```
 
 The spec checkout is found at `$CC_SPEC_DIR`, `../agentic-web-spec` or
@@ -132,22 +133,44 @@ Fronts exit when the launcher dies; the launcher exits when its parent dies.
 
 ## Conformance evidence
 
-`node scripts/record-conformance.mjs` (inside `unshare -rn` on the shared box) starts all
-origins plus the hello site and writes one file per spec §6 bullet to
-`evidence/conformance/` with `SUMMARY.md`. The runs use the real runtime in Node with a
-browser-like fetch (`kit/site/conformance/browser-web.mjs`: Origin header, CORS
-preflight/response checks, exposed headers only, no cookies) and a scripted model router
-with a fake key (`scripted-router.mjs`), so no LLM key is needed and nothing leaves the
-machine. Scenarios are in `kit/site/conformance/scenarios.mjs`. Run 08 drives the product flow
-itself through the runtime (asker `cohort_agent` -> tallies and responders over MCP ->
-release -> count 4). Not yet covered: a real headless-Chrome run. The scripted router's
-steps are counted per model turn (a turn may ask for several tools); a step may be
-`{decide(ctx)}` to poll.
+Two recorders write `evidence/conformance/`, indexed in `SUMMARY.md` (built by
+`kit/site/conformance/summary.mjs` from `results-node.json` and `results-chrome.json`).
+Both start all origins plus the hello site and use a scripted model router with a fake key,
+so no LLM key is needed and nothing leaves the machine. The same scenarios
+(`kit/site/conformance/scenarios.mjs`) run on both backends.
+
+- **Node** (`scripts/record-conformance.mjs`, files `01_*`–`08_*`): the real runtime in
+  Node with a browser-like fetch (`browser-web.mjs`: Origin header, CORS preflight and
+  response checks, exposed headers only, no cookies).
+- **Real headless Chrome** (`scripts/record-chrome-conformance.mjs`, files `chrome_C*`):
+  Chrome loads each site's `/assistant.html`, runs the spec runtime, enforces CORS and CSP,
+  and the runtime's own consent cards are clicked in the DOM (`chrome.mjs`). The visitor's
+  router and fake key are set in the tab's sessionStorage; the router is an HTTP server on
+  127.0.0.1 with CORS (`startRouterServer`). Staged files (error cases) go through DevTools
+  Fetch interception. `C1` (`scenarios-chrome.mjs`) checks public files, every MCP endpoint's
+  CORS and `Mcp-Session-Id` exposure, and an unlisted origin's refusal. `C08` drives the
+  asker's `/assistant.html` through the chat box and Send button to count = 4 (screenshot
+  `chrome_C08_asker-assistant.png`).
+
+Run both inside a private network namespace on the shared box; Chrome needs `--no-sandbox`
+there (set by the recorder):
+`unshare -rn sh -c 'ip link set lo up; node scripts/record-chrome-conformance.mjs'`.
+The scripted router counts a step per model turn (a turn may ask for several tools); a step
+may be `{decide(ctx)}` to poll. Node cannot `import()` an http module, so the Node harness
+serves manifests without their `actions` block; the Chrome run loads the asker's real
+`site-actions.js`.
+
+## Asker partner rules (zero build warnings)
+
+The asker's front agent carries the template's `{partner_rules}` string unchanged, with
+`website_<read_action>` replaced by `website_get_partner_links`. That is a real read
+action: the asker bundle publishes `site-actions.js` (generated from `kit/site/defs/asker.mjs`)
+and declares it in the manifest's `actions` with the spec build's `bridge/action-bridge.html`
+(shares no actions with other sites). The assistant page lists the vendor in a "Partner
+sites" section. The front serves the action module and `/bridge/`. All 11 bundles build
+with zero warnings (tested in `kit/site/test/site-kit.test.mjs`).
 
 ## Known gaps (for S5 / later)
 
-- The asker default network lacks the template's `{partner_rules}` (build warning) because
-  that text names a `website_<read_action>` that gives the partner's link; S5's asker page
-  should add such a read action, then the rules can be copied unchanged.
 - Consent volume: 10 MCP discovery cards + 1 per call (runtime default, spec §3.2). "Always
   allow" per host is the explicit user relaxation the spec permits.

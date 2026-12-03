@@ -108,11 +108,12 @@ test("hello site bundle passes the spec's build_network.mjs --check", async () =
   assert.doesNotMatch(r.build.stdout, /WARNING/);
 });
 
-test("all 11 cohort bundles are up to date and pass build_network.mjs --check", async () => {
+test("all 11 cohort bundles are up to date and pass build_network.mjs --check with zero warnings", async () => {
   const cohort = loadCohort();
   for (const site of listSites(cohort)) {
     const r = await generateOne(site, { check: true, cohort });
     assert.deepEqual(r.problems, [], site.id);
     assert.equal(r.build.status, 0, `${site.id}: ${r.build.stdout}`);
+    assert.doesNotMatch(r.build.stdout, /^WARNING:/m, `${site.id} has build warnings`);
   }
 });

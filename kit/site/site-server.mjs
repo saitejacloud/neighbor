@@ -171,6 +171,19 @@ export function createSiteHandler(options = {}) {
     return paths;
   }
 
+  // Site action modules named by the manifest (actions.module / actions.modules) belong to
+  // the bundle: the front serves them, same-origin only (no CORS header).
+  async function actionModulePaths() {
+    const out = new Set();
+    try {
+      const a = JSON.parse(await readFile(path.join(publicDir, "agent-manifest.json"), "utf8")).actions || {};
+      for (const m of [a.module, ...(a.modules || [])]) {
+        if (typeof m === "string" && !/^[a-z][a-z0-9+.-]*:/i.test(m)) out.add(`/${m.replace(/^(\.\/|\/)+/, "")}`);
+      }
+    } catch { /* no manifest or no actions */ }
+    return out;
+  }
+
   async function resolveIn(root, decoded) {
     if (decoded.includes("\0")) return null;
     const target = path.resolve(root, `.${path.sep}${decoded}`);
@@ -279,7 +292,10 @@ export function createSiteHandler(options = {}) {
 
   async function frontOwns(urlPath) {
     if (urlPath.startsWith("/runtime/") || urlPath.startsWith("/cc-site/") || urlPath === "/assistant.html") return true;
+    // The action bridge page the spec build writes (bridge/action-bridge.html and its manifest).
+    if (urlPath.startsWith("/bridge/") && existsSync(path.join(publicDir, urlPath.slice(1)))) return true;
     if ((await publicPaths()).has(urlPath)) return true;
+    if ((await actionModulePaths()).has(urlPath)) return true;
     return /^\/[A-Za-z0-9_]+\.hocon$/.test(urlPath) && existsSync(path.join(publicDir, urlPath.slice(1)));
   }
 

@@ -136,6 +136,7 @@ export function renderSite(def, outDir) {
   files.set(path.join(outDir, "agent-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   files.set(path.join(outDir, "links.json"), `${JSON.stringify(links, null, 2)}\n`);
   if (def.page !== false) files.set(path.join(outDir, "index.html"), renderPage(def, manifest));
+  for (const [name, text] of Object.entries(def.files || {})) files.set(path.join(outDir, name), text);
   return { files, network, manifest };
 }
 
@@ -167,7 +168,7 @@ function renderPage(def, manifest) {
 <li>Peer links: <a href="./links.json">links.json</a></li>
 ${def.mcp ? `<li>MCP server: <code>${esc(def.mcp)}</code> (Streamable HTTP, protocol 2025-06-18)</li>` : ""}
 </ul>
-${tools ? `<h2>Tools offered to browsers</h2><ul>${tools}</ul>` : ""}
+${tools ? `<h2>Tools offered to browsers</h2><ul>${tools}</ul>` : ""}${def.pageExtra ? `\n${def.pageExtra}` : ""}
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <h2 id="assistant-heading">Ask ${esc(def.siteName)}</h2>
 <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Before this assistant contacts another site, it shows you that site and the request.</p>
