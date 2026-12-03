@@ -8,7 +8,7 @@ Contract: `kit/contract/CONTRACT.md` section 2.3. Origin `http://vendor.cc.local
 ```shell
 CC_ID=vendor node vendor/server.mjs                 # 127.0.0.1:8720
 CC_VENDOR_TEST_MODE=1 CC_ID=vendor node vendor/server.mjs   # + fault injection (below)
-npm run test:vendor                                  # 31 tests
+npm run test:vendor                                  # 35 tests
 ```
 
 Env (contract 5.1): `CC_PORT`, `CC_STATE_DIR` (default `vendor/.state`, holds `incidents.json`),

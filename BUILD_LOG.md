@@ -82,3 +82,9 @@ author on earlier commits or keep them as-is with this note.
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
   responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
+- 2026-12-03 CT (S4 vendor stream) — Vendor now runs behind S1's site front (checked with
+  `start-all.mjs --only vendor,tally-a,tally-b`: bundle, `check_partner.mjs` OK, S6 vendor
+  conformance 7/7 green). Added a cross-stream test: the vendor accepts results released by the
+  real S3 tallies (real Prio3Count shares and signatures, keys read from their well-known
+  files), refuses below-threshold, mixed-query and altered results. 35 vendor tests.
+  Sai directing, AI-assisted (Grok Bot executor, stream S4).
