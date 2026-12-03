@@ -1,0 +1,33 @@
+{
+  "schema": "common-cause-responder-profiles/0.1",
+  "note": "Synthetic profiles for the demo cohort. Names, ports and origins come from kit/contract/cohort.json. A profile only says which monitors a company runs and how it ingests the feed; the alerts are produced by running those monitors over the synthetic feed (npm run gen:data).",
+  "profiles": {
+    "r1": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-notional-unit", "field": "notional", "deviation": "unit_shift", "baseline_hours": 72, "window_buckets": 1, "check_every_min": 5, "check_offset_min": 0 },
+      { "monitor_id": "m-rate-precision", "field": "rate", "deviation": "precision_loss", "baseline_hours": 24, "window_buckets": 3, "check_every_min": 5, "check_offset_min": 0 }
+    ] },
+    "r2": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-notional-unit", "field": "notional", "deviation": "unit_shift", "baseline_hours": 72, "window_buckets": 1, "check_every_min": 15, "check_offset_min": 0 },
+      { "monitor_id": "m-trades-distribution", "field": "trade_count", "deviation": "distribution_shift", "baseline_hours": 24, "window_buckets": 3, "check_every_min": 15, "check_offset_min": 0 }
+    ] },
+    "r3": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-notional-unit", "field": "notional", "deviation": "unit_shift", "baseline_hours": 72, "window_buckets": 1, "check_every_min": 5, "check_offset_min": 0 },
+      { "monitor_id": "m-publish-lag", "field": "published_at", "deviation": "staleness", "baseline_hours": 24, "window_buckets": 1, "check_every_min": 5, "check_offset_min": 0 }
+    ] },
+    "r4": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-notional-unit", "field": "notional", "deviation": "unit_shift", "baseline_hours": 72, "window_buckets": 7, "check_every_min": 5, "check_offset_min": 0 }
+    ] },
+    "r5": { "endpoint_pin": "2.2", "monitors": [
+      { "monitor_id": "m-notional-unit", "field": "notional", "deviation": "unit_shift", "baseline_hours": 72, "window_buckets": 1, "check_every_min": 5, "check_offset_min": 0 },
+      { "monitor_id": "m-rate-distribution", "field": "rate", "deviation": "distribution_shift", "baseline_hours": 72, "window_buckets": 3, "check_every_min": 15, "check_offset_min": 0 }
+    ] },
+    "r6": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-rate-precision", "field": "rate", "deviation": "precision_loss", "baseline_hours": 24, "window_buckets": 3, "check_every_min": 5, "check_offset_min": 0 },
+      { "monitor_id": "m-rate-distribution", "field": "rate", "deviation": "distribution_shift", "baseline_hours": 72, "window_buckets": 3, "check_every_min": 15, "check_offset_min": 0 }
+    ] },
+    "r7": { "endpoint_pin": "latest", "monitors": [
+      { "monitor_id": "m-publish-lag", "field": "published_at", "deviation": "staleness", "baseline_hours": 24, "window_buckets": 1, "check_every_min": 5, "check_offset_min": 0 },
+      { "monitor_id": "m-trades-null", "field": "trade_count", "deviation": "null_rate", "baseline_hours": 72, "window_buckets": 3, "check_every_min": 15, "check_offset_min": 0 }
+    ] }
+  }
+}
