@@ -134,26 +134,79 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     return 'v2.3.0 released 02:05, anomalies from 02:10';
   }, { needs: ['origin.vendor'] });
 
-  // ---------- 6. idempotent incident filing ----------
+  // ---------- 6. idempotent incident filing, with a lost request (timeout = unknown outcome) ----------
   const key1 = newUuid();
   const filing = () => ({ idempotency_key: key1, query: q, evidence: { tally_results: [results['tally-a'], results['tally-b']] }, likely_cause_version: cause && cause.version, contact_origin: askerOrigin });
-  let incident;
-  await rep.step('incident.file', 'file_joint_incident with both tally results: INC created, affected_count 4, replayed false', async () => {
-    const { value: v } = await client.vendor.callTool('file_joint_incident', filing(), { timeoutMs: 30000 });
-    assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`);
-    assertEq(v.affected_count, 4, 'affected_count'); assertEq(v.cohort_size, 7, 'cohort_size'); assertEq(v.replayed, false, 'replayed');
-    assert(/^QMD-INC-\d{4}$/.test(v.incident_id), 'incident_id format');
-    assert(!JSON.stringify(v).match(/"r[1-7]"/), 'incident must not name responders');
-    incident = v; return v.incident_id;
-  }, { needs: ['tally.unshard', 'vendor.changelog'] });
-  await rep.step('incident.replay', 'same key + same args again: same incident, replayed true (no duplicate)', async () => {
-    const { value: v } = await client.vendor.callTool('file_joint_incident', filing(), { timeoutMs: 30000 });
-    assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`); assertEq(v.replayed, true, 'replayed'); assertEq(v.incident_id, incident.incident_id, 'same incident');
-  }, { needs: ['incident.file'] });
-  await rep.step('incident.conflict', 'same key + different args: IDEMPOTENCY_CONFLICT', async () => {
-    const { value: v } = await client.vendor.callTool('file_joint_incident', { ...filing(), likely_cause_version: '9.9.9' }, { timeoutMs: 30000 });
-    assertEq(v.ok, false, 'must be refused'); assertEq(v.code, 'IDEMPOTENCY_CONFLICT', 'code');
-  }, { needs: ['incident.file'] });
+  const probe = await startFaultProxy(base('vendor'));
+  let incident, viaProxy;
+  try {
+    await rep.step('incident.timeout-unknown', 'file_joint_incident: the request is lost and times out -> outcome UNKNOWN, the asker does NOT auto-retry (1 attempt on the wire)', async () => {
+      viaProxy = await connect(probe.url, { origin: askerOrigin, timeoutMs: 1500 });
+      probe.mode = 'swallow'; probe.writes = 0;
+      let outcome = 'known';
+      try { await viaProxy.callTool('file_joint_incident', filing(), { timeoutMs: 800 }); } catch (e) { outcome = e instanceof McpError && e.kind === 'timeout' ? 'unknown' : `other:${e.message}`; }
+      assertEq(outcome, 'unknown', 'client outcome'); assertEq(probe.writes, 1, 'no auto-retry');
+      probe.mode = 'pass';
+    }, { needs: ['tally.unshard', 'vendor.changelog', 'origin.vendor'] });
+    await rep.step('incident.file', 'manual resend with the SAME key: incident created, affected_count 4, replayed false, responders not named', async () => {
+      const { value: v } = await client.vendor.callTool('file_joint_incident', filing(), { timeoutMs: 30000 });
+      assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`);
+      assertEq(v.affected_count, 4, 'affected_count'); assertEq(v.cohort_size, 7, 'cohort_size'); assertEq(v.replayed, false, 'replayed');
+      assert(/^QMD-INC-\d{4}$/.test(v.incident_id), 'incident_id format');
+      assert(!JSON.stringify(v).match(/"r[1-7]"/), 'incident must not name responders');
+      incident = v; return v.incident_id;
+    }, { needs: ['incident.timeout-unknown'] });
+    await rep.step('incident.replay', 'same key + same args again: same incident, replayed true (no duplicate)', async () => {
+      const { value: v } = await client.vendor.callTool('file_joint_incident', filing(), { timeoutMs: 30000 });
+      assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`); assertEq(v.replayed, true, 'replayed'); assertEq(v.incident_id, incident.incident_id, 'same incident');
+    }, { needs: ['incident.file'] });
+    await rep.step('incident.conflict', 'same key + different args: IDEMPOTENCY_CONFLICT', async () => {
+      const { value: v } = await client.vendor.callTool('file_joint_incident', { ...filing(), likely_cause_version: '2.2.1' }, { timeoutMs: 30000 });
+      assertEq(v.ok, false, 'must be refused'); assertEq(v.code, 'IDEMPOTENCY_CONFLICT', 'code');
+    }, { needs: ['incident.file'] });
+    await rep.step('incident.already-filed', 'a NEW key for the same query_id is refused ALREADY_FILED and points at the existing incident', async () => {
+      const { value: v } = await client.vendor.callTool('file_joint_incident', { ...filing(), idempotency_key: newUuid() }, { timeoutMs: 30000 });
+      assertEq(v.ok, false, 'must be refused'); assertEq(v.code, 'ALREADY_FILED', 'code'); assertEq(v.incident_id, incident.incident_id, 'incident_id of the existing incident');
+    }, { needs: ['incident.file'] });
+
+    // ---- second round (own query, own asker identity) for the other unknown-outcome case: response lost AFTER the vendor processed it ----
+    const askerB = 'http://asker-b.cc.localhost:8700';
+    const qb = makeQuery({ asker: askerB });
+    const resB = {};
+    const keyB = newUuid();
+    const filingB = () => ({ idempotency_key: keyB, query: qb, evidence: { tally_results: [resB['tally-a'], resB['tally-b']] }, likely_cause_version: '2.3.0', contact_origin: askerB });
+    const setOrigin = (o) => { for (const cl of Object.values(client)) cl.origin = o; if (viaProxy) viaProxy.origin = o; };
+    await rep.step('roundB.run', 'second full round (asker identity B): 7 receipts, both tallies release count 4', async () => {
+      setOrigin(askerB);
+      try {
+        for (const t of tallyIds) { const { value: v } = await client[t].callTool('cc_open_query', { query: qb }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
+        for (const r of c.responders) { const { value: v } = await client[r.id].callTool('cc_answer_query', { query: qb }, { timeoutMs: 30000 }); track(v); assertEq(v.status, 'submitted', `${r.id}: ${v.code || ''} ${v.status || ''}`); }
+        for (const t of tallyIds) { resB[t] = await waitResult(t, qb.query_id); assertEq(resB[t].status, 'released', `${t} status`); }
+        assertEq(Number(unshard(resB['tally-a'].agg_share, resB['tally-b'].agg_share)), 4, 'count');
+      } finally { setOrigin(askerOrigin); }
+    }, { needs: ['tally.unshard'] });
+    await rep.step('incident.drop-unknown', 'response lost AFTER the vendor processed the write: outcome UNKNOWN, no auto-retry; resend with the SAME key replays the one incident', async () => {
+      setOrigin(askerB);
+      try {
+        probe.mode = 'drop-after-forward'; probe.writes = 0;
+        let outcome = 'known';
+        try { await viaProxy.callTool('file_joint_incident', filingB(), { timeoutMs: 1500 }); } catch (e) { outcome = e instanceof McpError ? 'unknown' : 'weird'; }
+        assertEq(outcome, 'unknown', 'client outcome'); assertEq(probe.writes, 1, 'asker must not auto-retry a write of unknown outcome');
+        probe.mode = 'pass';
+        const { value: v } = await client.vendor.callTool('file_joint_incident', filingB(), { timeoutMs: 30000 });
+        assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`); assertEq(v.replayed, true, 'the first send had succeeded, so the resend must replay');
+        const { value: again } = await client.vendor.callTool('file_joint_incident', filingB(), { timeoutMs: 30000 });
+        assertEq(again.incident_id, v.incident_id, 'still one incident for this key');
+        return `${v.incident_id} replayed`;
+      } finally { setOrigin(askerOrigin); }
+    }, { needs: ['roundB.run', 'incident.file'] });
+    await rep.step('incident.public-list', 'vendor /incidents.json shows exactly one incident per query_id (no duplicates after either unknown outcome)', async () => {
+      const r = await fetch(base('vendor') + '/incidents.json'); assert(r.ok, `GET /incidents.json -> ${r.status}`);
+      const j = await r.json();
+      const count = (id) => { let n = 0; (function w(v) { if (Array.isArray(v)) v.forEach(w); else if (v && typeof v === 'object') { if (v.query_id === id) n++; Object.values(v).forEach(w); } })(j); return n; };
+      assertEq(count(q.query_id), 1, 'incidents for the main query'); assertEq(count(qb.query_id), 1, 'incidents for query B');
+    }, { needs: ['incident.drop-unknown'] });
+  } finally { await probe.close(); }
 
   // ---------- 7. negative paths: duplicates, replay, budget ----------
   await rep.step('neg.responder-replay', 'responder replay of the same query_id: ALREADY_ANSWERED with the original receipt; tally count stays 7', async () => {
@@ -195,39 +248,6 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     assertEq(v.ok, false, 'must be refused'); assert(v.code, 'refusal needs a code'); assert(!v.incident_id, 'no incident');
     return v.code;
   }, { needs: ['neg.below-withheld', 'origin.vendor'] });
-
-  // ---------- 9. negative path: timeout = unknown outcome ----------
-  const probe = await startFaultProxy(base('vendor'));
-  try {
-    // initialize passes through the proxy; the faults below hit file_joint_incident only
-    const k2 = newUuid(), k3 = newUuid();
-    const args = (k) => ({ idempotency_key: k, query: q, evidence: { tally_results: [results['tally-a'], results['tally-b']] }, likely_cause_version: '2.3.0', contact_origin: askerOrigin });
-    let viaProxy;
-    await rep.step('unknown.drop', 'response lost after the vendor processed the write: asker sees UNKNOWN (no auto-retry), manual resend with the SAME key replays', async () => {
-      viaProxy = await connect(probe.url, { origin: askerOrigin, timeoutMs: 1500 });
-      probe.mode = 'drop-after-forward'; probe.writes = 0;
-      let outcome = 'known';
-      try { await viaProxy.callTool('file_joint_incident', args(k2), { timeoutMs: 1500 }); } catch (e) { outcome = e instanceof McpError ? 'unknown' : 'weird'; }
-      assertEq(outcome, 'unknown', 'client outcome'); assertEq(probe.writes, 1, 'asker must not auto-retry a write of unknown outcome');
-      probe.mode = 'pass';
-      const { value: v } = await client.vendor.callTool('file_joint_incident', args(k2), { timeoutMs: 30000 });
-      assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`); assertEq(v.replayed, true, 'the first send had succeeded, so the resend must replay');
-      const { value: again } = await client.vendor.callTool('file_joint_incident', args(k2), { timeoutMs: 30000 });
-      assertEq(again.incident_id, v.incident_id, 'still one incident for this key');
-      return `${v.incident_id} replayed`;
-    }, { needs: ['incident.file'] });
-    await rep.step('unknown.hang', 'request lost before the vendor saw it (timeout): UNKNOWN, resend with the same key creates exactly one incident', async () => {
-      probe.mode = 'swallow'; probe.writes = 0;
-      let outcome = 'known';
-      try { await viaProxy.callTool('file_joint_incident', args(k3), { timeoutMs: 800 }); } catch (e) { outcome = e instanceof McpError && e.kind === 'timeout' ? 'unknown' : `other:${e.message}`; }
-      assertEq(outcome, 'unknown', 'client outcome'); assertEq(probe.writes, 1, 'no auto-retry');
-      probe.mode = 'pass';
-      const { value: v } = await client.vendor.callTool('file_joint_incident', args(k3), { timeoutMs: 30000 });
-      assertEq(v.ok, true, `${v.code || ''} ${v.reason || ''}`); assertEq(v.replayed, false, 'first time the vendor saw this key');
-      const { value: again } = await client.vendor.callTool('file_joint_incident', args(k3), { timeoutMs: 30000 });
-      assertEq(again.replayed, true, 'second resend replays'); assertEq(again.incident_id, v.incident_id, 'one incident');
-    }, { needs: ['unknown.drop'] });
-  } finally { await probe.close(); }
 
   // ---------- 10. what the asker saw ----------
   await rep.step('privacy.asker-view', 'across everything the asker received: no bit, salt, input share or monitor detail; only receipts, two aggregate shares and the count', async () => {

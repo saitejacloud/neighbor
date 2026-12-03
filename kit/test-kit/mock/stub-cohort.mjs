@@ -16,7 +16,7 @@ const MONITORS = (id) => (FIRST_ALERT[id] ? [{ feed_id: 'quillon.fx_spot.5m', fi
 const ok = (o) => ({ ok: true, ...o });
 const refuse = (code, reason) => ({ ok: false, reason, code });
 
-function startOrigin({ port, tools, wellKnown, allowOrigin = '*' }) {
+function startOrigin({ port, tools, wellKnown, allowOrigin = '*', routes = {} }) {
   const server = http.createServer(async (req, res) => {
     const cors = {
       'access-control-allow-origin': allowOrigin,
@@ -26,6 +26,7 @@ function startOrigin({ port, tools, wellKnown, allowOrigin = '*' }) {
     };
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
     if (req.method === 'GET' && req.url === '/.well-known/common-cause.json') { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(wellKnown)); }
+    if (req.method === 'GET' && routes[req.url]) { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(routes[req.url]())); }
     if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...cors, 'content-type': 'text/html' }); return res.end('<!doctype html><title>stub</title>stub origin'); }
     if (req.method !== 'POST' || req.url !== '/mcp') { res.writeHead(404, cors); return res.end(); }
     const chunks = []; for await (const c of req) chunks.push(c);
@@ -157,8 +158,10 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
       }
       const count = Number((aggShareToBigInt(rs[0].agg_share) + aggShareToBigInt(rs[1].agg_share)) % P);
       if (count < c.k) return refuse('BELOW_THRESHOLD', 'fewer than k responders reported the deviation');
+      const dup = [...state.incidents.values()].find((i) => i.query_id === query.query_id);
+      if (dup) return { ...refuse('ALREADY_FILED', 'this query already has an incident under another key'), incident_id: dup.result.incident_id };
       const result = { ok: true, incident_id: `QMD-INC-${String(state.nextInc++).padStart(4, '0')}`, affected_count: count, cohort_size: c.responders.length, status: 'open', replayed: false };
-      state.incidents.set(idempotency_key, { canon, result });
+      state.incidents.set(idempotency_key, { canon, result, query_id: query.query_id });
       if (state.dropNextIncidentResponse) { state.dropNextIncidentResponse = false; return { __dropResponse: true }; }
       return result;
     } },
@@ -166,7 +169,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
 
   const start = async (id, tools, extraWellKnown = {}) => {
     const want = ports[id] ?? 0;
-    const { server, port } = await startOrigin({ port: want, tools, wellKnown: { id, public_key: signers[id].publicKey, ...extraWellKnown } });
+    const { server, port } = await startOrigin({ port: want, tools, wellKnown: { schema: 'common-cause-wellknown/0.1', id, role: id.startsWith('r') ? 'responder' : id.startsWith('tally') ? 'tally' : id, origin: (c.responders.concat(c.tallies, [c.vendor, c.asker]).find((x) => x.id === id) || {}).origin, signing_key: signers[id].publicKey, ...extraWellKnown }, routes: id === 'vendor' ? { '/incidents.json': () => ({ incidents: [...state.incidents.values()].map((i) => ({ incident_id: i.result.incident_id, query_id: i.query_id, affected_count: i.result.affected_count })) }) } : {} });
     servers.push(server);
     topo[id] = { base: `http://127.0.0.1:${port}`, port };
     return port;
