@@ -4,6 +4,7 @@
 // flags: --no-launch (origins already running on the contract ports)  --record (write evidence/e2e/<stamp>/)
 //        --window N (tally window seconds the origins were started with; default 3)  --json
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { runFlow } from './flow.mjs';
 import { launchOrigins } from './launch.mjs';
@@ -12,6 +13,17 @@ import { REPO, cohort } from '../../kit/test-kit/lib/common.mjs';
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
+
+// Run the real origins inside a private network namespace (own loopback), so ports 8700-8732 are free even
+// while other people's dev servers hold them on the shared box. `--no-isolate` disables; needs `unshare` + `ip`.
+if (!process.env.CC_E2E_ISOLATED && !has('--stub') && !has('--no-launch') && !has('--no-isolate')) {
+  const can = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up'], { stdio: 'ignore' }).status === 0;
+  if (can) {
+    const r = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up && exec node "$0" "$@"', process.argv[1], ...argv], { stdio: 'inherit', env: { ...process.env, CC_E2E_ISOLATED: '1' } });
+    process.exit(r.status ?? 1);
+  }
+  console.error('note: could not create a private network namespace; using the host loopback (ports must be free)');
+}
 const val = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : d; };
 const windowSeconds = Number(val('--window', 3));
 const log = [];
