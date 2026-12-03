@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hollinshaw_pay",
+      "front_man": "hollinshaw_pay_desk",
+      "aliases": [
+        "hollinshaw_pay",
+        "hollinshaw_pay_desk"
+      ],
+      "url": "hollinshaw_pay"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

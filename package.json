@@ -23,7 +23,10 @@
     "e2e": "node scripts/e2e/run.mjs",
     "e2e:stub": "node scripts/e2e/run.mjs --stub",
     "e2e:record": "node scripts/e2e/run.mjs --record",
-    "conformance": "node kit/test-kit/cc-conformance.mjs"
+    "conformance": "node kit/test-kit/cc-conformance.mjs",
+    "test:site": "node --test \"kit/site/test/*.test.mjs\"",
+    "sites:check": "node kit/site/generate.mjs --check",
+    "start": "node scripts/start-all.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

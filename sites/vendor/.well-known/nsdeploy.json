@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "quillon_feed_desk",
+      "front_man": "quillon_desk",
+      "aliases": [
+        "quillon_feed_desk",
+        "quillon_desk"
+      ],
+      "url": "quillon_feed_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

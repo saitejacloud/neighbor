@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "duskmere_freight",
+      "front_man": "duskmere_freight_desk",
+      "aliases": [
+        "duskmere_freight",
+        "duskmere_freight_desk"
+      ],
+      "url": "duskmere_freight"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

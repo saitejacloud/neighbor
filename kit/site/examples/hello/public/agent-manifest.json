@@ -1,0 +1,78 @@
+{
+  "brand": "Hello Common Cause Assistant",
+  "networks": [
+    {
+      "name": "hello_common_cause",
+      "front_man": "hello_assistant",
+      "hocon": "./hello_common_cause.network.json",
+      "description": "A hello-world agentic site built with the Common Cause site kit: it greets you from its own MCP tool.",
+      "tags": [
+        "agentified-website",
+        "common-cause",
+        "common-cause-example"
+      ],
+      "sample_queries": [
+        "Say hello.",
+        "Greet Ada.",
+        "What is the weather?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8740"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the origins in allowed_peers, each after the visitor agrees on a card naming the origin and the request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hello_common_cause",
+    "front_man": "hello_assistant",
+    "available": false,
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+  },
+  "theme": {
+    "primary": "#1f4e5f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hello_common_cause",
+        "front_man": "hello_assistant",
+        "aliases": [
+          "hello_common_cause",
+          "hello_assistant"
+        ],
+        "url": "hello_common_cause"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "common_cause": {
+    "schema": "common-cause-site/0.1",
+    "id": "hello",
+    "role": "example",
+    "origin": "http://127.0.0.1:8740",
+    "mcp": "http://127.0.0.1:8740/mcp",
+    "contract": "kit/contract/CONTRACT.md"
+  }
+}
