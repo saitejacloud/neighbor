@@ -38,7 +38,7 @@ node responder/bin/gen-data.mjs [--check]  # regenerate / verify the synthetic m
 Binds 127.0.0.1 only, ports from `cohort.json`. Refuses other `Host` names (DNS
 rebinding) and other browser `Origin`s than the asker (more via `CC_ALLOW_ORIGINS`).
 CORS exposes `Mcp-Session-Id`. `GET /.well-known/common-cause.json` publishes the public key.
-If `responder/site/` exists it is served as static files (the site skeleton belongs to S1).
+`GET /` is a small script-free landing page; if `responder/site/` exists it is served as static files and takes priority (the site skeleton belongs to S1).
 
 Keys: `<CC_KEY_DIR or responder/.keys>/<id>.ed25519.pem` (created on first start, mode 0600,
 never printed). Private answer log (bit, salt, unsent shares, 30 days):
@@ -74,6 +74,22 @@ A test fails if `data/` is not what a fresh generation produces.
 - A tally refusing a duplicate `(query_id, responder_id)` is treated as "not acknowledged".
 - `test/helpers/stub-tally.mjs` is a small stand-in tally plus a function that runs real
   Prio3Count preparation over the received reports (proves count 4 for the demo query).
+
+## Onboarding helper (optional, not used at answer time)
+
+For a real company: map its own monitor names to the schema's `(field, deviation, baseline_hours)`.
+
+```sh
+node responder/bin/onboard.mjs propose monitors-in.json [--llm] > proposal.json
+# a human fixes anything marked needs_review and sets "confirmed": true
+node responder/bin/onboard.mjs build r9 proposal.json monitors-in.json > data/r9/monitors.json
+```
+
+Rules decide first and never guess: an unclear field, deviation or window stays `null`. With
+`--llm` (needs `CC_LLM_URL`, `CC_LLM_KEY`, `CC_LLM_MODEL`, OpenAI-compatible) only the
+undecided monitors are sent, as quoted data; the answer is checked against the schema's
+enums, anything else is dropped, and an LLM proposal always needs a human. Without a key
+everything still works. `build` refuses an unconfirmed or incomplete proposal.
 
 ## Not in this folder's scope
 
