@@ -5,7 +5,13 @@ npm test               # unit + contract + conformance + the whole e2e flow agai
 npm run e2e:stub       # the same flow, printed step by step, against the stubs (proves the harness)
 npm run e2e            # start the REAL 11 origins, run the flow, print green/red per step
 npm run e2e:record     # same, and write evidence/e2e/<UTC stamp>/{result.txt,result.json,mcp-transcript.jsonl}
+npm run conformance:all   # test-kit checks against every real responder, both tallies and the vendor (add -- --record)
+npm run e2e:browser    # headless Chrome drives the real asker page against the real origins; screenshots + report in evidence/e2e/browser-<stamp>/
+npm run test:isolated  # npm test inside a private network namespace (immune to port clashes with other dev servers)
 ```
+
+The real-origin runs execute inside a private network namespace (`unshare -rn`, own loopback), so ports
+8700-8732 are free even when other dev servers hold them on the same machine. `--no-isolate` turns that off.
 
 `npm run e2e` uses `scripts/start-all.mjs` (stream S1's launcher) when it exists and otherwise
 starts `<role>/server.mjs` with `CC_ID`, `CC_PORT`, `CC_STATE_DIR`, `CC_KEY_DIR`,
@@ -42,6 +48,7 @@ response after the vendor processed it.
 
 ## What this does not cover
 
-The browser pieces: consent cards, the disclosure ledger UI and the no-key form are the asker's
-(stream S5) and are checked by its own tests and by a headless-Chrome run. The `build_network.mjs
---check` and `check_partner.mjs` conformance runs are stream S1's (`evidence/`).
+The MCP harness does not click through the browser UI. Consent cards, the disclosure ledger and the
+no-key form are exercised by the asker's headless-Chrome driver (`npm run e2e:browser`, which uses the
+same launcher). The `build_network.mjs --check` and `check_partner.mjs` conformance runs are stream
+S1's (`evidence/`). Nothing here uses a real LLM: the asker's model-assisted symptom step is not exercised.

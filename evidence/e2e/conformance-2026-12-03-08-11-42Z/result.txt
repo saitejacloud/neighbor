@@ -1,4 +1,4 @@
-recorded 12/3/2026, 02:06:15 CT (folder name is UTC), commit fcd2dae
+recorded 12/3/2026, 02:11:42 CT (folder name is UTC), commit 4d4427e
 
 # conformance: responder r1
 PASS  r1.mcp-init            r1: MCP initialize over POST /mcp  -- protocol 2025-06-18

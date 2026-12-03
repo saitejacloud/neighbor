@@ -24,7 +24,7 @@ it asks the other customers' sites one fixed yes/no question:
 > Did field **X** on feed **F** deviate from its baseline after time **T**?
 
 - The question is built in code from enumerated fields of a published JSON Schema
-  (`kit/query-schema/`), never from model free text.
+  (`kit/contract/query.schema.json`), never from model free text.
 - Each responder site answers with a deterministic tool over its own monitors. No LLM
   runs at answer time.
 - A responder never returns its answer to the asker. It splits its 0/1 answer into two

@@ -13,11 +13,10 @@ own identity (`git config user.name/user.email`) and decide whether to rewrite t
 author on earlier commits or keep them as-is with this note.
 
 ## 2026-12-03 (Thu)
-
 - **Milestone 1 started.** Sai directing, AI-assisted (Grok Bot executor agent).
 - Repo scaffold: Apache-2.0 `LICENSE`, `NOTICE`, `THIRD_PARTY.md`, README skeleton with
   the threat model section, this log, `PLAN.md`, and the workspace layout
-  (`sites/asker`, `sites/responder-template`, `sites/vendor`, `sites/tally`, `kit/*`).
+  (`sites/asker`, `sites/responder-template`, `sites/vendor`, `sites/tally`, `kit/*`; moved to top-level directories, see the plan-change entry below).
 - 01:34 CT — Ran the spec repo's Marrow Point examples from the pinned clone
   (`/workspace/agentic-web-spec`, outside this repo): three `build_network.mjs --check`
   runs OK, 31/31 pizza-site tests, `serve_site.mjs` + `check_partner.mjs` OK, linking Node
@@ -31,7 +30,7 @@ author on earlier commits or keep them as-is with this note.
   parameters, synthetic feed with the v2.3 unit change), `query.schema.json` with 3 valid and
   10 invalid examples, `cohort.json`, and 19 passing Node tests (including checks of
   `@divviup/prio3` 0.8.0 facts the contract relies on). AI-assisted, Sai directing.
-- 2026-12-03 CT (S4 vendor stream) — Contract v0.1.2: section 3.5 (how a verifier rebuilds signed
+- 01:43 CT (S4 vendor stream; time taken from the commit) — Contract v0.1.2: section 3.5 (how a verifier rebuilds signed
   bytes, shape of `/.well-known/common-cause.json`) and the vendor refusal codes. Built
   `vendor/`: Quillon Market Data server with a green status page, raw changelog (v2.3.0 at
   02:05Z plus older synthetic entries), `file_joint_incident` (tally-signature checks,
@@ -44,13 +43,6 @@ author on earlier commits or keep them as-is with this note.
   deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
   `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
   including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
-- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
-  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
-  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
-  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
-  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
-  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
-  Sai directing, AI-assisted (Grok Bot executor, stream S6).
 - 01:46 CT — **S5 asker (Ashgrove Outfitters), first clickable version** on branch
   `stream/s5-asker`: page + static server on 127.0.0.1:8700; no-key symptom picker and
   keyword matcher that only propose enum values; query built and validated in code
@@ -60,7 +52,14 @@ author on earlier commits or keep them as-is with this note.
   shown as "outcome unknown"; disclosure ledger with exact bytes. Contract stubs in
   `asker/dev/` until the real services land. 18 Node tests + a headless-Chrome run
   (screenshots in `evidence/s5/`). AI-assisted (Grok Bot S5 executor), Sai directing.
-- 2026-12-03 CT (S2 responder stream) — Added the optional onboarding helper (`responder/bin/onboard.mjs`,
+- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
+  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
+  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
+  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
+  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
+  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
+  Sai directing, AI-assisted (Grok Bot executor, stream S6).
+- 01:47 CT (S2 responder stream; time taken from the commit) — Added the optional onboarding helper (`responder/bin/onboard.mjs`,
   rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
   CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
   picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).
@@ -73,7 +72,7 @@ author on earlier commits or keep them as-is with this note.
   launcher (smoke-tested in a private network namespace); runtime change for MCP tool
   allow-lists and `name_prefix` (disclosed in `runtime/README.md`); `docs/site-kit.md`.
   AI-assisted (Grok Bot executor agent), Sai directing.
-- 2026-12-03 01:50 CT (S3 tally stream) — Built `tally/`: Tally A (leader) and Tally B
+- 01:50 CT (S3 tally stream) — Built `tally/`: Tally A (leader) and Tally B
   (helper) from one codebase. MCP `cc_open_query`/`cc_submit_share`/`cc_get_result`,
   leader-helper VDAF prep over `/internal/*`, signed acks and results, N_MIN withholding,
   duplicate/replay refusal, query budget, restart-safe state, and a browser-safe result
@@ -82,7 +81,7 @@ author on earlier commits or keep them as-is with this note.
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
   responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
-- 2026-12-03 01:58 CT (S1 runtime stream) — Recorded runs of every spec §6 check:
+- 01:58 CT (S1 runtime stream) — Recorded runs of every spec §6 check:
   `scripts/record-conformance.mjs` starts all 11 origins plus the hello site and writes
   `evidence/conformance/01_*`–`07_*` and `SUMMARY.md` (all PASS). The runs use the real
   runtime with a browser-like fetch (Origin, CORS preflight, exposed headers only) and a
@@ -90,12 +89,12 @@ author on earlier commits or keep them as-is with this note.
   (disclosed): an unreachable MCP server is skipped and reported instead of aborting the
   agent. The site front now drops a same-origin `Origin` header so a service's own page
   can call its MCP server. Sai directing, AI-assisted (Grok Bot executor, stream S1).
-- 2026-12-03 02:00 CT (S1 runtime stream) — Conformance run 08: the Common Cause flow
+- 02:00 CT (S1 runtime stream) — Conformance run 08: the Common Cause flow
   through the spec runtime on the asker's published network (cohort_agent calls both
   tallies and all seven responders over MCP, polls until release; asker code unshards
   count = 4; tally signatures verify). Fixed the 01:58 entry's time (it was first written
   as 02:08 by mistake). Sai directing, AI-assisted (Grok Bot executor, stream S1).
-- 2026-12-03 CT (S4 vendor stream) — Vendor now runs behind S1's site front (checked with
+- 02:01 CT (S4 vendor stream; time taken from the commit) — Vendor now runs behind S1's site front (checked with
   `start-all.mjs --only vendor,tally-a,tally-b`: bundle, `check_partner.mjs` OK, S6 vendor
   conformance 7/7 green). Added a cross-stream test: the vendor accepts results released by the
   real S3 tallies (real Prio3Count shares and signatures, keys read from their well-known
@@ -123,3 +122,10 @@ author on earlier commits or keep them as-is with this note.
   The asker bundle now carries the template's partner rules and a real read action
   (`website_get_partner_links`, with the spec build's bridge page), so all 11 bundles build with
   zero warnings. Sai directing, AI-assisted (Grok Bot executor, stream S1).
+- 02:12 CT — S6 integration pass on `main` (all five streams merged): `npm test` 166 pass; `npm run e2e`
+  against the real 11 origins 35/35 steps green (count 4 of 7, idempotent filing, replay, lost-request and
+  lost-response unknown outcomes, below-cohort withholding, duplicates, query budget); `npm run
+  conformance:all` 111/111 checks green (7 responders, 2 tallies, vendor); headless Chrome against the real
+  origins (S5's driver) all checks passed. Real-origin runs execute in a private network namespace so shared
+  ports never clash. Recorded under `evidence/e2e/`. Contract v0.1.4 (S6) pinned two response shapes the first
+  real run found underspecified. Sai directing, AI-assisted (Grok Bot executor, stream S6).

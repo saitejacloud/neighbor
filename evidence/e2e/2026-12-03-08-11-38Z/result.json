@@ -1,7 +1,7 @@
 {
   "title": "Common Cause end-to-end [scripts/start-all.mjs]",
-  "startedAt": "2026-12-03T08:06:06.554Z",
-  "finishedAt": "2026-12-03T08:06:11.454Z",
+  "startedAt": "2026-12-03T08:11:33.746Z",
+  "finishedAt": "2026-12-03T08:11:38.584Z",
   "green": true,
   "counts": {
     "pass": 35
@@ -12,7 +12,7 @@
       "title": "asker origin serves its page (GET /)",
       "status": "pass",
       "detail": "",
-      "ms": 17
+      "ms": 18
     },
     {
       "id": "origin.tally-a",
@@ -26,28 +26,28 @@
       "title": "tally-b: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_open_query, cc_get_result",
-      "ms": 12
+      "ms": 8
     },
     {
       "id": "origin.r1",
       "title": "r1: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_describe, cc_answer_query",
-      "ms": 10
+      "ms": 9
     },
     {
       "id": "origin.r2",
       "title": "r2: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_describe, cc_answer_query",
-      "ms": 10
+      "ms": 9
     },
     {
       "id": "origin.r3",
       "title": "r3: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_describe, cc_answer_query",
-      "ms": 8
+      "ms": 9
     },
     {
       "id": "origin.r4",
@@ -68,14 +68,14 @@
       "title": "r6: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_describe, cc_answer_query",
-      "ms": 9
+      "ms": 7
     },
     {
       "id": "origin.r7",
       "title": "r7: MCP up, CORS ok for the asker origin, tools present",
       "status": "pass",
       "detail": "cc_describe, cc_answer_query",
-      "ms": 10
+      "ms": 8
     },
     {
       "id": "origin.vendor",
@@ -89,7 +89,7 @@
       "title": "public keys found (responders: cc_describe; tallies and vendor: /.well-known/common-cause.json)",
       "status": "pass",
       "detail": "all 10 keys",
-      "ms": 20
+      "ms": 21
     },
     {
       "id": "q.build",
@@ -110,21 +110,21 @@
       "title": "all 7 responders answer: 7 signed receipts, status submitted, no bit in any response",
       "status": "pass",
       "detail": "7/7 receipts",
-      "ms": 159
+      "ms": 97
     },
     {
       "id": "responders.no-leak",
       "title": "no receipt carries a bit, salt, share or monitor detail",
       "status": "pass",
       "detail": "",
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "tally.results",
       "title": "both tallies release a signed aggregate share (submitted 7, rejected 0)",
       "status": "pass",
       "detail": "",
-      "ms": 262
+      "ms": 286
     },
     {
       "id": "tally.unshard",
@@ -145,14 +145,14 @@
       "title": "file_joint_incident: the request is lost and times out -> outcome UNKNOWN, the asker does NOT auto-retry (1 attempt on the wire)",
       "status": "pass",
       "detail": "",
-      "ms": 814
+      "ms": 813
     },
     {
       "id": "incident.file",
       "title": "manual resend with the SAME key: incident created, affected_count 4, replayed false, responders not named",
       "status": "pass",
       "detail": "QMD-INC-0001",
-      "ms": 30
+      "ms": 23
     },
     {
       "id": "incident.replay",
@@ -166,7 +166,7 @@
       "title": "same key + different args: IDEMPOTENCY_CONFLICT",
       "status": "pass",
       "detail": "",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "incident.already-filed",
@@ -180,21 +180,21 @@
       "title": "second full round (asker identity B): 7 receipts, both tallies release count 4",
       "status": "pass",
       "detail": "",
-      "ms": 324
+      "ms": 320
     },
     {
       "id": "incident.drop-unknown",
       "title": "response lost AFTER the vendor processed the write: outcome UNKNOWN, no auto-retry; resend with the SAME key replays the one incident",
       "status": "pass",
       "detail": "QMD-INC-0002 replayed",
-      "ms": 13
+      "ms": 14
     },
     {
       "id": "incident.public-list",
       "title": "vendor /incidents.json shows exactly one incident per query_id (no duplicates after either unknown outcome)",
       "status": "pass",
       "detail": "",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "neg.responder-replay",
@@ -222,21 +222,21 @@
       "title": "below cohort: query opened, only r1-r4 are asked (window 3s)",
       "status": "pass",
       "detail": "",
-      "ms": 41
+      "ms": 35
     },
     {
       "id": "neg.below-withheld",
       "title": "timeout with 4 < n_min 5 submitted: both tallies WITHHOLD, no share released",
       "status": "pass",
       "detail": "",
-      "ms": 3053
+      "ms": 3054
     },
     {
       "id": "neg.late-submit",
       "title": "a responder answering after close: not counted (receipt partial or refused); result stays withheld at 4",
       "status": "pass",
       "detail": "",
-      "ms": 12
+      "ms": 14
     },
     {
       "id": "neg.below-filing",
@@ -250,7 +250,7 @@
       "title": "across everything the asker received: no bit, salt, input share or monitor detail; only receipts, two aggregate shares and the count",
       "status": "pass",
       "detail": "",
-      "ms": 1
+      "ms": 0
     }
   ],
   "mode": "scripts/start-all.mjs",
