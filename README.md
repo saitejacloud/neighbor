@@ -43,31 +43,27 @@ it asks the other customers' sites one fixed yes/no question:
 
 | Path | What |
 |---|---|
-| `sites/hello/` | Milestone-1 hello-world agentic site; passes `build_network.mjs --check`. |
-| `sites/asker/` | The company that asks (planned). |
-| `sites/responder-template/` | One template, served as 6–7 responder companies on separate local host names (planned). |
-| `sites/vendor/` | The feed vendor: status page, raw changelog over MCP, joint-incident write (planned). |
-| `sites/tally/` | Tally server, run as two origins (planned). |
-| `kit/query-schema/` | The Common Cause query standard (JSON Schema), examples and tests. |
-| `kit/responder-helper/` | Drop-in helper for a site that wants to answer queries (planned). |
-| `kit/test-kit/` | Conformance and protocol checks for other implementers (planned). |
+| `kit/contract/` | **The shared contract**: `CONTRACT.md`, `query.schema.json`, `cohort.json`, examples, tests. |
+| `runtime/` | The spec skill's browser runtime, copied unchanged from the pinned commit. |
+| `asker/` | The company that asks (planned). |
+| `responder/` | One template, served as 7 responder companies on separate local host names (planned). |
+| `vendor/` | The feed vendor: status, raw changelog over MCP, joint-incident write (planned). |
+| `tally/` | Tally server, run as two origins (planned). |
+| `kit/responder-helper/`, `kit/test-kit/` | Reusable kit for other sites (planned). |
 | `docs/` | Design notes and the spec pin. |
 | `evidence/` | Recorded command output used as conformance evidence. |
 
 ## Running what exists today
 
-Needs Node.js 22+ and a clone of the spec repo at the pinned commit:
+Needs Node.js 22+.
 
 ```shell
-git clone https://github.com/cognizant-ai-labs/agentic-web.git ../agentic-web-spec
-git -C ../agentic-web-spec checkout d6d15911048b46b74f7e5a212ebc55b3daf97951
 npm install
-npm test                    # query schema tests
-npm run check:hello         # build_network.mjs --check on sites/hello
-npm run serve:hello         # http://127.0.0.1:8090/
+npm test        # contract tests: query schema examples, Prio3Count facts, cohort map
 ```
 
-`SPEC_DIR` overrides the spec clone location (default `../agentic-web-spec`).
+The spec repo is expected at `../agentic-web-spec`, checked out at the pinned commit
+(see `docs/spec-pin.md`).
 
 ## Threat model and honest limits
 
