@@ -1,0 +1,16 @@
+{
+  "name": "@common-cause/vendor",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Quillon Market Data (synthetic vendor): status, raw changelog over MCP, joint-incident write.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "CC_ID=vendor node server.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "ajv": "8.17.1"
+  }
+}
