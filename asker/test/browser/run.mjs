@@ -4,7 +4,7 @@
 // consent card like a visitor would, and saves screenshots.
 // Usage: node asker/test/browser/run.mjs [--chrome /usr/bin/google-chrome] [--out evidence/s5] [--real] [--timeout-write]
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,8 +54,8 @@ if (real) {
 }
 
 const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
-const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
-const cleanup = async () => { proc.kill("SIGKILL"); if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
+const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", ...(process.env.KEEP_EXTENSIONS ? [] : ["--disable-extensions"]), `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
+const cleanup = async () => { proc.kill("SIGKILL"); await new Promise((r) => setTimeout(r, 400)); try { rmSync(profile, { recursive: true, force: true, maxRetries: 3 }); } catch { /* best effort */ } if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
 let traceEvents = [], traceDone = false;
 let ws, id = 0; const pending = new Map(); const consoleLines = []; const reqUrls = new Map();
@@ -172,6 +172,7 @@ try {
     if (report.retried_reads.length) writeFileSync(join(out, "chrome-trace.json"), JSON.stringify(traceEvents));
   }
   console.log("RETRIED " + report.retried_reads.length + " " + JSON.stringify(report.retried_reads));
+  check("no read had to be re-sent (no request was aborted by the browser)", report.retried_reads.length === 0, JSON.stringify(report.retried_reads));
   check("flow reached the filing step", (await evaluate("window.__cc.phase")) === "ready-to-file", `${cards} consent cards clicked; error: ${await evaluate("window.__cc.error || 'none'")}`);
   await evaluate(`document.getElementById('step-2').scrollIntoView(); true`);
   await shot("03-receipts-count.png");

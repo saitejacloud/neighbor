@@ -45,7 +45,14 @@ counted), and `ALREADY_ANSWERED` (the original receipt is shown, marked as a rep
 Re-sending: reads and discovery (`initialize`, `tools/list`, `cc_get_result`,
 `vendor_read_changelog`, GETs) are re-sent up to twice after a network error, each attempt
 its own ledger entry. Writes (`cc_open_query`, `cc_answer_query`, `file_joint_incident`) are
-never re-sent automatically.
+never re-sent automatically. This re-send is a safety net for idempotent reads only, and the browser
+test fails if it ever fires. The once-in-eight "aborted discovery request" seen in headless Chrome was
+not an asker or front bug: Chrome installed the box's managed extensions into the fresh profile about
+half a second after start, and that install replaces the page's URL-loader factories, which cancels a
+request being issued at that instant (renderer-side `net::ERR_ABORTED`, never reaching the network).
+The test Chrome is now started with `--disable-extensions` (13 of 40 control runs hit it with
+extensions on, 0 of 80 with them off). A real visitor can see the same thing only if an extension is
+installed or updated at the exact moment of a request; the ledger shows any such re-send.
 
 Optional LLM proposer: set `CC_LLM_API_KEY` (and optionally `CC_LLM_BASE_URL`,
 `CC_LLM_MODEL`) in the asker server's environment. The page then offers a checkbox; the
