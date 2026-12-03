@@ -1,4 +1,7 @@
-# Common Cause shared contract v0.1
+# Common Cause shared contract v0.1.1
+
+Version note: v0.1.1 (2026-12-03, S6) adds section 5.1 only (test-harness environment
+knobs). No existing text changed.
 
 Status: **frozen for the parallel build streams** as of 2026-12-03 (CT). Change it only
 by a commit on `main` that edits this file and bumps the version line; tell every stream.
@@ -259,6 +262,25 @@ responders' and tallies' MCP tools **directly** from a dedicated "cohort" agent 
 partner network, which gives the spec §6 "load a named network from a second origin"
 check. Alternative if direct MCP proves awkward: patch `maxRemoteCalls` in our runtime
 copy (allowed: the runtime is the site owner's to change) and disclose it. **[OPEN]**
+
+### 5.1 Test-harness environment knobs (additive, v0.1.1)
+
+Every service (`responder`, `tally`, `vendor`, `asker`) honours these, with the defaults
+shown, so a headless end-to-end run is repeatable and fast. They are for tests and the
+local harness; none of them may weaken a check in a hosted deployment.
+
+| Env | Default | Meaning |
+|---|---|---|
+| `CC_ID` | none (required) | Which cohort entry this process is: `r1`..`r7`, `tally-a`, `tally-b`, `vendor`, `asker`. |
+| `CC_PORT` | port from `cohort.json` | Listen port (always on 127.0.0.1). |
+| `CC_STATE_DIR` | `<service>/.state` (gitignored) | Where mutable state lives: used query ids, query budget, incident store, received reports. The harness sets a fresh temp dir per run, so the 24 h query budget never blocks a re-run. Keys stay in `<service>/.keys/` unless `CC_KEY_DIR` is set. |
+| `CC_KEY_DIR` | `<service>/.keys` | Where Ed25519 keys and shared local tokens live. The harness may point every service at one temp dir so tally-a and tally-b share `vdaf-verify-key` and `tally-link-token`. |
+| `CC_QUERY_WINDOW_SECONDS` | `180` | Tally query window from `cc_open_query` (wall clock), also the early-close rule is unchanged. The harness sets `3` to test "timeout = withheld/unknown" quickly. |
+| `CC_NOW` | unset | Optional fixed "now" (UTC ISO) for deterministic evaluation; services that need a clock use it when set. |
+
+Entry point convention: `node <dir>/server.mjs` with `CC_ID` set (`responder/server.mjs`
+serves any of r1..r7). The one-command launcher is `scripts/start-all.mjs` (stream S1);
+`npm run e2e` uses it when present and otherwise falls back to the convention above.
 
 ## 6. Synthetic feed `quillon.fx_spot.5m`
 
