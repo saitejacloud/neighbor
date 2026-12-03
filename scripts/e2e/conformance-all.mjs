@@ -38,7 +38,9 @@ console.log(has('--json') ? JSON.stringify(reports, null, 2) : text);
 if (has('--record')) {
   const stamp = new Date().toISOString().replace(/[:T]/g, '-').replace(/\..*/, 'Z');
   const dir = join(REPO, 'evidence', 'e2e', `conformance-${stamp}`); mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'result.txt'), text + '\n'); writeFileSync(join(dir, 'result.json'), JSON.stringify(reports, null, 2));
+  const rev = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim();
+  const ct = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', hour12: false });
+  writeFileSync(join(dir, 'result.txt'), `recorded ${ct} CT (folder name is UTC), commit ${rev}\n\n${text}\n`); writeFileSync(join(dir, 'result.json'), JSON.stringify(reports, null, 2));
   console.log(`recorded: ${dir}`);
 }
 process.exit(ok ? 0 : 1);

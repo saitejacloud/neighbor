@@ -39,6 +39,33 @@ it asks the other customers' sites one fixed yes/no question:
   outcome is unknown.
 - A disclosure ledger shows the exact bytes that left the asker's browser for each origin.
 
+## The demo scenario
+
+Everything is synthetic and fictional. On 15 Dec 2026 the vendor (Quillon Market Data) ships feed
+v2.3.0 at 02:05 UTC and silently changes `notional` from thousands of USD to USD. Its status page
+stays green. Ashgrove Outfitters notices at about 09:00 and asks its seven peers one question:
+"did `notional` show a unit shift after 02:00?" Four of the seven (their monitors fired between 02:10
+and 02:25) say yes; one monitors the field but is pinned to the old endpoint; two do not monitor it.
+The asker learns **4 of 7** and nothing about who, reads the vendor's changelog, sees v2.3.0 at 02:05
+just before the anomalies, and with consent files one joint incident that carries the count only.
+Architecture diagrams: [`docs/architecture.md`](docs/architecture.md). Video script: [`docs/demo-script.md`](docs/demo-script.md).
+
+## Why agents, not a dashboard
+
+The facts sit on seven different organisations' sites, and none of them will hand state to a
+central service. An agent can ask each owner's site, with the visitor's consent per site, through
+tools the owners publish, and combine the answers; a plain dashboard cannot, because there is
+nothing central to point it at. Each peer's side is deterministic code with no model at answer time.
+
+## Reusable kit
+
+The question format is a published JSON Schema, and a conformance script lets any site check that
+it speaks the same protocol.
+
+- [`kit/`](kit/): the query standard, with the contract in `kit/contract/`
+- [`kit/responder-helper/`](kit/responder-helper/): how another site becomes a responder
+- [`kit/test-kit/`](kit/test-kit/): `node kit/test-kit/cc-conformance.mjs responder <url>`
+
 ## Layout
 
 | Path | What |
