@@ -9,10 +9,11 @@ import { buildQuery } from "../public/js/lib/query.js";
 import { testCohort } from "./helpers.mjs";
 
 const sha = (s) => createHash("sha256").update(s).digest("hex");
-let portBase = 19700;
 
 async function setup(opts = {}, consentFn) {
-  const cohort = testCohort(portBase); portBase += 100;
+  const cohort = testCohort(0);
+  const query = buildQuery({ field: "notional", deviation: "unit_shift", baseline_hours: 72, since: "2026-12-15T02:00:00Z" },
+    { now: new Date("2026-12-15T09:14:27Z"), asker: cohort.asker.origin });
   const stubs = await startStubs({ cohort, ...opts });
   const ledger = new Ledger();
   const asked = [];
@@ -20,8 +21,6 @@ async function setup(opts = {}, consentFn) {
     cohort, ledger, pollMs: 20, writeTimeoutMs: opts.writeTimeoutMs || 3000,
     consent: async (req) => { asked.push(req); return consentFn ? consentFn(req) : "approved-once"; },
   });
-  const query = buildQuery({ field: "notional", deviation: "unit_shift", baseline_hours: 72, since: "2026-12-15T02:00:00Z" },
-    { now: new Date("2026-12-15T09:14:27Z"), asker: cohort.asker.origin });
   return { cohort, stubs, ledger, flow, query, asked };
 }
 

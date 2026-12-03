@@ -121,7 +121,15 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
     delayMs: (tool) => { if (tool === "file_joint_incident" && vendorDelayOnce) { vendorDelayOnce = 0; return vendorDelayMs; } return 0; },
     drop: (tool) => { if (tool === "file_joint_incident" && vendorDropOnce) { vendorDropOnce = false; return true; } return false; },
   })]);
-  return Promise.all(servers.map(([port, s]) => new Promise((res, rej) => { s.once("error", rej); s.listen(port, "127.0.0.1", () => res(s)); })))
+  // An entry with port 0 gets a free port; its origin is rewritten in place (tests).
+  const entries = [...cohort.responders, ...cohort.tallies, cohort.vendor];
+  return Promise.all(servers.map(([port, s], i) => new Promise((res, rej) => {
+    s.once("error", rej);
+    s.listen(port, "127.0.0.1", () => {
+      if (port === 0) { entries[i].port = s.address().port; entries[i].origin = `http://127.0.0.1:${entries[i].port}`; }
+      res(s);
+    });
+  })))
     .then((list) => ({ servers: list, log, incidents, close: () => Promise.all(list.map((s) => new Promise((r) => { s.closeAllConnections?.(); s.close(r); }))) }));
 }
 
