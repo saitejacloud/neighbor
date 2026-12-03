@@ -169,8 +169,14 @@ test("browser boundary: CORS for the asker only, cc_submit_share hidden from bro
   const pre = await fetch(`${url}/mcp`, { method: "OPTIONS", headers: { Origin: ASKER, "Access-Control-Request-Method": "POST" } });
   assert.equal(pre.headers.get("access-control-allow-origin"), ASKER);
   assert.match(pre.headers.get("access-control-expose-headers"), /Mcp-Session-Id/);
-  const evil = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: "http://evil.example", "content-type": "application/json" }, body: "{}" });
+  const evil = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: "null", "content-type": "application/json" }, body: "{}" });
   assert.equal(evil.status, 403);
+  // another site may ask, but only in its own name
+  const other = "http://other-asker.cc.localhost:8700";
+  const openAs = async (origin, query) => (await (await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: origin, "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "cc_open_query", arguments: { query } } }) })).json()).result.structuredContent;
+  assert.equal((await openAs(other, makeQuery({ asker: ASKER }))).code, "ASKER_ORIGIN_MISMATCH");
+  assert.equal((await openAs(other, makeQuery({ asker: other }))).ok, true);
   const list = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: ASKER, "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
   const names = (await list.json()).result.tools.map((t) => t.name).sort();

@@ -69,7 +69,7 @@ export async function handleMcp(req, res, { serverName, tools, corsHeaders }) {
       const tool = visible.find((t) => t.name === name);
       if (!tool) return fail(-32602, `unknown tool ${String(name).slice(0, 60)}`);
       try {
-        return reply(toolResult(await tool.handler(args || {}, { fromBrowser })));
+        return reply(toolResult(await tool.handler(args || {}, { fromBrowser, origin: fromBrowser ? req.headers.origin : null })));
       } catch (err) {
         console.error(`[${serverName}] ${name} failed:`, err?.message);
         return fail(-32603, "internal error; outcome unknown");

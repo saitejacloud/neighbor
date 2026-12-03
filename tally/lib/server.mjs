@@ -9,6 +9,7 @@ export { loadCohort };
 import { loadTallyKeys, publicKeyB64u } from "./keys.mjs";
 import { handleMcp, readBody, sendJson } from "./mcp.mjs";
 
+const ORIGIN_RE = /^https?:\/\/[a-z0-9.-]+(:[0-9]{2,5})?$/; // same form as query.schema.json "asker"
 const QUERY_SCHEMA_REF = { type: "object", description: "A query object valid against kit/contract/query.schema.json." };
 
 export const DEFAULT_STATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".state");
@@ -43,7 +44,6 @@ export function startTally({
     resolveResponderKey: resolveResponderKey || defaultResponderKeyResolver(cohort, fetchImpl),
   });
   const listenPort = port ?? me.port;
-  const askerOrigin = cohort.asker.origin;
   const allowedHosts = (p) => new Set([`127.0.0.1:${p}`, `localhost:${p}`, `${new URL(me.origin).hostname}:${p}`]);
   const wellKnown = { schema: "common-cause-wellknown/0.1", id, role: "tally", origin: me.origin,
     signing_key: publicKeyB64u(keys.signingKey), vdaf_role: me.role, aggregator_id: me.aggregator_id, vdaf: "Prio3Count/draft-irtf-cfrg-vdaf-08/@divviup/prio3@0.8.0",
@@ -54,7 +54,9 @@ export function startTally({
     { name: "cc_open_query", effect: "write", browser: true,
       description: "Register a Common Cause query on this tally before responders are contacted. Opens a 180 s window. One query per asker per feed, field and deviation per 24 h.",
       inputSchema: { type: "object", properties: { query: QUERY_SCHEMA_REF }, required: ["query"], additionalProperties: false },
-      handler: (args) => tally.openQuery(args) },
+      handler: (args, ctx) => (ctx.origin && args?.query?.asker !== ctx.origin)
+        ? { ok: false, code: "ASKER_ORIGIN_MISMATCH", reason: "A browser may only open a query whose asker is its own origin." }
+        : tally.openQuery(args) },
     { name: "cc_get_result", effect: "read", browser: true,
       description: "Status of a query. When at least n_min responders submitted valid shares and the query closed, returns this tally's signed aggregate share (one Field64 value). Never returns any individual answer.",
       inputSchema: { type: "object", properties: { query_id: { type: "string" } }, required: ["query_id"], additionalProperties: false },
@@ -79,8 +81,12 @@ export function startTally({
       const actualPort = server.address().port;
       if (!allowedHosts(actualPort).has(req.headers.host || "")) return sendJson(res, 421, { ok: false, code: "BAD_HOST", reason: "Unknown Host header." });
       const origin = req.headers.origin;
-      const cors = origin === askerOrigin ? {
-        "Access-Control-Allow-Origin": askerOrigin, Vary: "Origin",
+      // Any asker site may ask (an asker is not a cohort member), but a browser may only
+      // open a query in its own name: cc_open_query checks Origin === query.asker, so the
+      // per-asker budget binds to the real page origin. CONTRACT.md 2.2 (v0.1.4 note).
+      const goodOrigin = typeof origin === "string" && ORIGIN_RE.test(origin);
+      const cors = goodOrigin ? {
+        "Access-Control-Allow-Origin": origin, Vary: "Origin",
         "Access-Control-Allow-Headers": "content-type, mcp-session-id, mcp-protocol-version, accept",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Expose-Headers": "Mcp-Session-Id",
@@ -93,7 +99,7 @@ export function startTally({
       if (url.pathname === "/mcp") {
         if (req.method === "OPTIONS") return sendJson(res, 204, undefined, cors);
         if (req.method !== "POST") return sendJson(res, 405, undefined, { ...cors, Allow: "POST, OPTIONS" });
-        if (origin && origin !== askerOrigin) return sendJson(res, 403, { ok: false, code: "BAD_ORIGIN", reason: "Origin not allowed." });
+        if (origin && !goodOrigin) return sendJson(res, 403, { ok: false, code: "BAD_ORIGIN", reason: "Origin not allowed." });
         return await handleMcp(req, res, { serverName: id, tools, corsHeaders: cors });
       }
       if (url.pathname in internal) {

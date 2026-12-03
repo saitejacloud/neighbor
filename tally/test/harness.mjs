@@ -29,14 +29,17 @@ export async function startPair() {
   const aUrl = await a.ready;
   const urls = { "tally-a": aUrl, "tally-b": bUrl };
   // The asker's view: the runtime's own MCP client, with the browser Origin header.
-  const asker = {
-    "tally-a": new McpClient({ url: `${aUrl}/mcp`, headers: { Origin: ASKER } }),
-    "tally-b": new McpClient({ url: `${bUrl}/mcp`, headers: { Origin: ASKER } }),
+  // The browser sends its own origin; a query's asker is that origin.
+  const clients = new Map();
+  const asker = (tally, origin) => {
+    const key = `${tally} ${origin}`;
+    if (!clients.has(key)) clients.set(key, new McpClient({ url: `${urls[tally]}/mcp`, headers: { Origin: origin } }));
+    return clients.get(key);
   };
   const call = async (client, name, args) => JSON.parse(await client.callTool(name, args));
   return {
     a, b, urls, clock, responderKeys, keysDir,
-    askerCall: (tally, name, args) => call(asker[tally], name, args),
+    askerCall: (tally, name, args, origin = args?.query?.asker || ASKER) => call(asker(tally, origin), name, args),
     // server-to-server submit (no Origin header), as a responder does it
     async submit(tally, report) {
       const resp = await fetch(`${urls[tally]}/mcp`, {
