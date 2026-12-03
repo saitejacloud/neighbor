@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T09:36:49.908Z",
+  "started": "2026-12-03T09:39:16.736Z",
   "mode": "real services",
   "checks": [
     {
@@ -46,7 +46,7 @@
     {
       "name": "incident filed",
       "ok": true,
-      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"5Ff0N5tWu2cYi6J5FJGa8L_HV72qF3LVV6eyqp__DASbK3oSg9i5W-vrMcOr9yLf116TO3P9xWyqkJds9EjtDQ\"}}"
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"WS5qPtU0-95EGSXA5eyPexAGIHgoBjT2kHyiszr7Wgz5_mAvCSTxfMTC3_9CntrCIWMjbv97j6cZFeJ3dN0aCA\"}}"
     },
     {
       "name": "every ledger entry has a consent value",
@@ -90,5 +90,5 @@
   ],
   "retried_reads": [],
   "console": [],
-  "finished": "2026-12-03T09:36:53.708Z"
+  "finished": "2026-12-03T09:39:20.394Z"
 }
