@@ -1,0 +1,70 @@
+# 04 Approved load of an exact named network from a second origin, run locally
+# Spec: §6 bullet 4; §3.2 (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 1:57 AM CT by scripts/record-conformance.mjs on repo 2dde317; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Spec §6: "After user approval, load an exact named network from a second origin and run it locally in the caller's browser."
+
+Visitor on the asker page (http://asker.cc.localhost:8700). The asker's front agent hands off to the vendor's published network http://127.0.0.1:8720/quillon_feed_desk; the vendor network runs in the asker's runtime and calls the vendor's MCP tool vendor_status at http://vendor.cc.localhost:8720/mcp.
+
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+  - mcp/discover vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=9; request: (discover available tools)
+  - mcp/call vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=13; request: {"feed_id":"quillon.fx_spot.5m"}
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
+   7 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 cors-ok
+   8 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  10 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  11 POST http://vendor.cc.localhost:8720/mcp -> 202 cors-ok
+  12 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  13 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  14 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  15 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  16 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  17 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
+   3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T07:57:08Z\"}"}
+   5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
+   6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T07:57:08Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-8\"}}","presentation":null,"source":{"
+PASS  a consent card named the second origin and the partner before any contact
+PASS  no request reached the vendor before the visitor approved
+PASS  the exact named network was resolved from the vendor's manifest and fetched
+PASS  the vendor's agents ran locally in the caller's runtime (their model calls went to the caller's router)
+PASS  the vendor's grounded MCP answer came back through the caller's tool-result path
+PASS  the vendor network's own MCP hop got its own discovery and call cards (per-hop consent)
+
+== Exact name: a reference to a network the vendor does not publish must fail, not pick another one
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 staged
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
+   7 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk_v9] -> {"calls":["quillon_feed_desk_v9"]}
+   2 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk_v9] -> {"text":"ASKER_FINAL: Error from tool 'quillon_feed_desk_v9': No published network named 'quillon_feed_desk_v9' at 127.0.0.1:8720; refusing to run a different n
+
+Turn result: ASKER_FINAL: Error from tool 'quillon_feed_desk_v9': No published network named 'quillon_feed_desk_v9' at 127.0.0.1:8720; refusing to run a different network.
+PASS  a name with no exact match failed visibly and ran no vendor agent
+PASS  no other vendor network was substituted
