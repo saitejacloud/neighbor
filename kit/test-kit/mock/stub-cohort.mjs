@@ -112,7 +112,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
       cc_describe: { effect: 'read', run: async () => ok({ responder_id: r.id, display_name: r.name, schema: 'common-cause-query/0.1', feeds: [c.feed_id], signing_key: signers[r.id].publicKey, tallies: c.tallies.map((t) => t.origin) }) },
       cc_answer_query: { effect: 'write', run: async ({ query }) => {
         if (!validateQuery(query)) return refuse('INVALID_QUERY', 'query does not match the schema');
-        if (answered.has(query.query_id)) return { ...answered.get(query.query_id), ok: false, code: 'ALREADY_ANSWERED', reason: 'this query_id was already answered' };
+        if (answered.has(query.query_id)) return { ok: false, code: 'ALREADY_ANSWERED', reason: 'this query_id was already answered', receipt: answered.get(query.query_id) };
         const qh = queryHash(query);
         const bit = MONITORS(r.id).some((m) => m.feed_id === query.feed_id && m.field === query.field && m.deviation === query.deviation && m.baseline_hours === query.baseline_hours && m.fired_at && query.since <= m.fired_at && m.fired_at <= query.issued_at) ? 1 : 0;
         const salt = randomBytes(32);
