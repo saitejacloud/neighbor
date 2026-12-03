@@ -16,7 +16,8 @@
     "kit/*"
   ],
   "scripts": {
-    "test": "node --test \"kit/contract/test/*.test.mjs\" \"kit/test-kit/test/*.test.mjs\" \"scripts/e2e/test/*.test.mjs\" \"vendor/test/*.test.mjs\"",
+    "test": "node --test \"*/test/*.test.mjs\" \"kit/*/test/*.test.mjs\" \"scripts/e2e/test/*.test.mjs\"",
+    "test:responder": "node --test \"responder/test/*.test.mjs\"",
     "test:contract": "node --test \"kit/contract/test/*.test.mjs\"",
     "test:vendor": "node --test \"vendor/test/*.test.mjs\"",
     "e2e": "node scripts/e2e/run.mjs",

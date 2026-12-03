@@ -38,3 +38,9 @@ author on earlier commits or keep them as-is with this note.
   idempotent replay, conflict, never stored on refusal), incidents page, a seeded synthetic
   feed with the ×1000 notional change, and a test-only fault mode for "outcome unknown".
   31 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).
+- 01:46 CT — S2 (responder): first working responder in `responder/`. One template serves r1–r7 from
+  `cohort.json`; seeded synthetic feed + monitor data (v2.3.0 unit change at 02:05, alerts at
+  02:10/02:15/02:10/02:25 for r1–r4, none for r5–r7); `cc_describe` and `cc_answer_query` over MCP HTTP;
+  deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
+  `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
+  including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
