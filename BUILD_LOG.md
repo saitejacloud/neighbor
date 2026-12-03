@@ -95,3 +95,9 @@ author on earlier commits or keep them as-is with this note.
   tallies and all seven responders over MCP, polls until release; asker code unshards
   count = 4; tally signatures verify). Fixed the 01:58 entry's time (it was first written
   as 02:08 by mistake). Sai directing, AI-assisted (Grok Bot executor, stream S1).
+- 2026-12-03 CT (S4 vendor stream) — Vendor now runs behind S1's site front (checked with
+  `start-all.mjs --only vendor,tally-a,tally-b`: bundle, `check_partner.mjs` OK, S6 vendor
+  conformance 7/7 green). Added a cross-stream test: the vendor accepts results released by the
+  real S3 tallies (real Prio3Count shares and signatures, keys read from their well-known
+  files), refuses below-threshold, mixed-query and altered results. 35 vendor tests.
+  Sai directing, AI-assisted (Grok Bot executor, stream S4).
