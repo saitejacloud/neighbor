@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · Quillon Market Data</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <strong>Quillon Market Data</strong>
+  <nav aria-label="Main">
+    <a href="/" aria-current="page">Status</a>
+    <a href="/changelog">Changelog</a>
+    <a href="/incidents">Incidents</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+<h1>Quillon Market Data status</h1>
+<p class="lede">Feed <code>quillon.fx_spot.5m</code>: spot FX every 5 minutes.</p>
+<div id="banner" class="banner" role="status"><span class="dot"></span><span id="banner-text">Checking…</span></div>
+<h2>Components</h2>
+<div class="card" id="components"></div>
+<p class="muted" id="checked"></p>
+<p class="note">These checks ask whether the endpoint answers and whether each 5-minute bucket was published on time. They do not check that the values in a bucket are correct.</p>
+<p class="note">Quillon Market Data is a fictional vendor made for the Common Cause demo. All data on this site is synthetic.</p>
+</div></main>
+<script src="/vendor.js" type="module"></script>
+</body>
+</html>
