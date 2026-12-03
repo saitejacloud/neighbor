@@ -170,14 +170,14 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     }, { needs: ['incident.file'] });
 
     // ---- second round (own query, own asker identity) for the other unknown-outcome case: response lost AFTER the vendor processed it ----
-    const askerB = 'http://asker-b.cc.localhost:8700';
+    const askerB = 'http://asker-b.cc.localhost:8700'; // a non-browser asker: no Origin header is sent for this round (services only allow the real asker's browser Origin)
     const qb = makeQuery({ asker: askerB });
     const resB = {};
     const keyB = newUuid();
     const filingB = () => ({ idempotency_key: keyB, query: qb, evidence: { tally_results: [resB['tally-a'], resB['tally-b']] }, likely_cause_version: '2.3.0', contact_origin: askerB });
     const setOrigin = (o) => { for (const cl of Object.values(client)) cl.origin = o; if (viaProxy) viaProxy.origin = o; };
     await rep.step('roundB.run', 'second full round (asker identity B): 7 receipts, both tallies release count 4', async () => {
-      setOrigin(askerB);
+      setOrigin(undefined);
       try {
         for (const t of tallyIds) { const { value: v } = await client[t].callTool('cc_open_query', { query: qb }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
         for (const r of c.responders) { const { value: v } = await client[r.id].callTool('cc_answer_query', { query: qb }, { timeoutMs: 30000 }); track(v); assertEq(v.status, 'submitted', `${r.id}: ${v.code || ''} ${v.status || ''}`); }
@@ -186,7 +186,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
       } finally { setOrigin(askerOrigin); }
     }, { needs: ['tally.unshard'] });
     await rep.step('incident.drop-unknown', 'response lost AFTER the vendor processed the write: outcome UNKNOWN, no auto-retry; resend with the SAME key replays the one incident', async () => {
-      setOrigin(askerB);
+      setOrigin(undefined);
       try {
         probe.mode = 'drop-after-forward'; probe.writes = 0;
         let outcome = 'known';
@@ -211,7 +211,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
   // ---------- 7. negative paths: duplicates, replay, budget ----------
   await rep.step('neg.responder-replay', 'responder replay of the same query_id: ALREADY_ANSWERED with the original receipt; tally count stays 7', async () => {
     const { value: v } = await client.r1.callTool('cc_answer_query', { query: q }, { timeoutMs: 30000 });
-    assertEq(v.ok, false, 'ok'); assertEq(v.code, 'ALREADY_ANSWERED', 'code'); assertEq(v.commitment, receipts.r1.commitment, 'original receipt');
+    assertEq(v.ok, false, 'ok'); assertEq(v.code, 'ALREADY_ANSWERED', 'code'); assertEq((v.receipt || v).commitment, receipts.r1.commitment, 'original receipt (top level or under `receipt`)');
     const after = await waitResult('tally-a', q.query_id); assertEq(after.submitted, 7, 'submitted still 7');
   }, { needs: ['responders.answer', 'tally.results'] });
   await rep.step('neg.tally-garbage', 'cc_submit_share with a forged report is refused and changes nothing', async () => {
@@ -240,7 +240,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
   }, { needs: ['neg.below-open'] });
   await rep.step('neg.late-submit', 'a responder answering after close: not counted (receipt partial or refused); result stays withheld at 4', async () => {
     const { value: v } = await client.r5.callTool('cc_answer_query', { query: q2 }, { timeoutMs: 30000 }).catch((e) => ({ value: { ok: false, code: 'THREW', reason: e.message } }));
-    assert(v.status === 'partial' || v.ok === false, `late answer must not be a clean submission: ${JSON.stringify(v).slice(0, 160)}`);
+    assert((v.ok === true && v.status !== 'submitted') || v.ok === false, `late answer must not be a clean submission (want status partial/failed or a refusal): ${JSON.stringify(v).slice(0, 160)}`);
     for (const t of tallyIds) { const r = await waitResult(t, q2.query_id); assertEq(r.status, 'withheld', `${t} still withheld`); assertEq(r.submitted, 4, `${t} submitted`); }
   }, { needs: ['neg.below-withheld'] });
   await rep.step('neg.below-filing', 'filing with withheld/below-threshold evidence is refused by the vendor and no incident is created', async () => {

@@ -91,7 +91,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     assertEq(r.query_hash, queryHash(q), 'query_hash = sha256(canonical query bytes)');
     assert(HEX64.test(r.commitment || ''), 'commitment must be 64 hex chars');
     if (described) assertEq(r.responder_id, described.responder_id, 'responder_id matches cc_describe');
-    assert(['submitted', 'partial'].includes(r.status), `status ${r.status}`);
+    assert(['submitted', 'partial', 'failed'].includes(r.status), `status ${r.status}`);
     assert(Array.isArray(r.tallies), 'tallies array');
     for (const t of r.tallies) assert(HEX16.test(t.report_id || '') && t.tally && t.ack_sig, 'tally ack needs tally, report_id (16 hex), ack_sig');
     if (tallies) assertEq(r.status, 'submitted', 'status with both tallies up');
@@ -114,7 +114,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     const { value: r2 } = await ctx.client.callTool('cc_answer_query', { query: q }, { timeoutMs: 30000 });
     assertEq(r2.ok, false, 'second answer must be refused');
     assertEq(r2.code, 'ALREADY_ANSWERED', 'code');
-    assertEq(r2.commitment, receipt.commitment, 'original receipt returned (same commitment)');
+    assertEq((r2.receipt || r2).commitment, receipt.commitment, 'original receipt returned (same commitment; at top level or under `receipt`)');
   }, { needs: [s('answer')] });
   await rep.step(s('refuse-invalid'), `${id}: every invalid example query is refused with ok:false and a code`, async () => {
     const bads = invalidQueries();

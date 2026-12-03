@@ -1,8 +1,11 @@
-# Common Cause shared contract v0.1.4
+# Common Cause shared contract v0.1.5
 
-Version note: v0.1.4 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
+Version note: v0.1.5 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
 retry semantics, what `submitted` counts, browser rules, internal prep wire forms, the
 tally well-known extras, shared helper modules). Additive: no existing text changed.
+v0.1.4 (2026-12-03, S6) pins two response shapes the first real integration run found
+underspecified, matching the responder as built: `ALREADY_ANSWERED` returns the original receipt
+under a `receipt` key, and a receipt `status` may also be `failed` (no tally acknowledged).
 v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
 result (vendor Ed25519 key, published as `signing_key` in the vendor's well-known file); no
 other change. v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
@@ -90,11 +93,11 @@ runtime knows when to show the write confirmation **[SPEC]**.
 `cc_answer_query({query})` — effect `write` (it sends a share to two tallies; not
 undoable, but it discloses nothing to the caller). Input: `query` = object valid against
 `query.schema.json`. Server steps: validate; refuse a repeated `query_id`
-(`code: "ALREADY_ANSWERED"`, returns the original receipt); evaluate bit; make
+(`code: "ALREADY_ANSWERED"`; the response is `{"ok":false,"code":"ALREADY_ANSWERED","reason":"...","receipt":<original receipt>}`); evaluate bit; make
 commitment; shard; submit share A to tally-a and share B to tally-b server-to-server;
 return the receipt (section 3.1). The response **never** contains the bit, the salt, any
 share, or monitor details. If a tally submit fails, the receipt has
-`"status":"partial"` and lists which tally acknowledged.
+`"status":"partial"` and lists which tally acknowledged (`"failed"` if none did, e.g. the query had already closed).
 
 No other tools are exposed by a responder. Monitor data lives server-side (and in
 `sly_data` if a responder agent network runs in the asker browser; it MUST NOT be named
@@ -128,7 +131,7 @@ response `{"helper_prep_share"}`; then leader computes the prep message and send
 proof fails are dropped by both and counted in `rejected`. Auth: shared local token
 from `.keys/tally-link-token` (gitignored).
 
-### 2.2.1 Tally details (additive, v0.1.4, S3) **[VERIFIED: tally/test/]**
+### 2.2.1 Tally details (additive, v0.1.5, S3) **[VERIFIED: tally/test/]**
 
 - **Window.** Per 5.1, `closes_at` = this tally's wall clock at `cc_open_query` +
   `CC_QUERY_WINDOW_SECONDS` (180 s default), not `issued_at + 180 s`, so the demo's fixed

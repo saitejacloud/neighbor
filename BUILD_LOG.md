@@ -71,5 +71,5 @@ author on earlier commits or keep them as-is with this note.
   verifier for the asker and vendor. Risk R1 closed: `cc-share-json/0` decodes and
   round-trips through prepare/aggregate, with every field element re-derived from the wire
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
-  responder stream's report code). Contract v0.1.4 adds section 2.2.1 (additive).
+  responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
