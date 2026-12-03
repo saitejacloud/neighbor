@@ -29,7 +29,8 @@
     "test:site": "node --test \"kit/site/test/*.test.mjs\"",
     "sites:check": "node kit/site/generate.mjs --check",
     "start": "node scripts/start-all.mjs",
-    "conformance:record": "node scripts/record-conformance.mjs"
+    "conformance:record": "node scripts/record-conformance.mjs",
+    "e2e:browser": "sh scripts/e2e/browser.sh"
   },
   "devDependencies": {
     "ajv": "8.17.1",
