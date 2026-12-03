@@ -118,7 +118,7 @@ export function createServer({ vendor, siteDir, origin, extraOrigins = [], fault
         return out.error ? send(res, 400, { ok: false, reason: out.error, code: out.code }, pub) : send(res, 200, { ok: true, feed_id: FEED_ID, records: out.records }, pub);
       }
       if (p === "/.well-known/common-cause.json") {
-        return send(res, 200, { schema: "common-cause-wellknown/0.1", id: "vendor", role: "vendor", origin }, { ...pub, "Access-Control-Allow-Origin": "*" });
+        return send(res, 200, { schema: "common-cause-wellknown/0.1", id: "vendor", role: "vendor", origin, signing_key: vendor.signer.publicKeyB64u }, { ...pub, "Access-Control-Allow-Origin": "*" });
       }
       return await serveStatic(req, res, p);
     } catch (e) {

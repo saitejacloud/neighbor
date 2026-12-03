@@ -116,3 +116,16 @@ test("tallyKeyFetcher reads signing_key from a tally's well-known file", async (
     assert.equal(hits, 2);
   } finally { await new Promise((r) => stub.close(r)); }
 });
+
+test("the vendor key is created once, kept in the key dir and reused", async () => {
+  const { mkdtempSync, readFileSync, statSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const path = await import("node:path");
+  const { loadOrCreateSigner } = await import("../src/keys.mjs");
+  const dir = mkdtempSync(path.join(tmpdir(), "cc-vendor-keys-"));
+  const a = loadOrCreateSigner(dir);
+  const b = loadOrCreateSigner(dir);
+  assert.equal(a.publicKeyB64u, b.publicKeyB64u);
+  assert.equal(statSync(path.join(dir, "vendor-ed25519.pem")).mode & 0o077, 0, "owner-only file");
+  assert.match(readFileSync(path.join(dir, "vendor-ed25519.pem"), "utf8"), /BEGIN PRIVATE KEY/);
+});

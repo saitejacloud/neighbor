@@ -5,6 +5,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { boot, makeArgs, makeQuery, makeTally, signedResult, sharesOf, ASKER } from "./helpers.mjs";
 import { Vendor, loadCohort } from "../src/vendor.mjs";
+import { verifySig } from "../src/evidence.mjs";
+
+const bare = ({ sig, ...rest }) => rest;
 
 const file = (s, args, opts) => s.client.call("file_joint_incident", args, opts);
 
@@ -13,7 +16,7 @@ test("files an incident: count only, verified against both tallies", async () =>
   try {
     const args = makeArgs({ tallies: s.tallies, count: 4 });
     const out = await file(s, args);
-    assert.deepEqual(out, { ok: true, incident_id: "QMD-INC-0001", affected_count: 4, cohort_size: 7, status: "open", replayed: false });
+    assert.deepEqual(bare(out), { ok: true, incident_id: "QMD-INC-0001", affected_count: 4, cohort_size: 7, status: "open", replayed: false });
     const pub = await (await fetch(`${s.base}/incidents.json`)).json();
     assert.equal(pub.incidents.length, 1);
     assert.equal(pub.incidents[0].affected_count, 4);
@@ -32,12 +35,28 @@ test("idempotent replay: same key and args returns the stored result, one incide
     const args = makeArgs({ tallies: s.tallies });
     const first = await file(s, args);
     const again = await file(s, structuredClone(args));
-    assert.deepEqual({ ...again, replayed: false }, first);
+    assert.deepEqual({ ...bare(again), replayed: false }, bare(first));
     assert.equal(again.replayed, true);
     // key order of the evidence object does not matter
     const reordered = { ...args, evidence: { tally_results: args.evidence.tally_results.map((r) => Object.fromEntries(Object.entries(r).reverse())) } };
     assert.equal((await file(s, reordered)).replayed, true);
     assert.equal(s.vendor.store.incidents.length, 1);
+  } finally { await s.close(); }
+});
+
+test("the filing result is signed with the key in the well-known file, replayed flag included", async () => {
+  const s = await boot();
+  try {
+    const wk = await (await fetch(`${s.base}/.well-known/common-cause.json`)).json();
+    assert.match(wk.signing_key, /^[A-Za-z0-9_-]{43}$/);
+    const args = makeArgs({ tallies: s.tallies });
+    const first = await file(s, args);
+    const again = await file(s, args);
+    assert.equal(verifySig(first, wk.signing_key), true);
+    assert.equal(verifySig(again, wk.signing_key), true);
+    assert.equal(verifySig({ ...first, affected_count: 7 }, wk.signing_key), false, "tampered count");
+    assert.equal(verifySig({ ...again, replayed: false }, wk.signing_key), false, "tampered flag");
+    assert.equal((await file(s, makeArgs({ tallies: s.tallies, count: 1 }))).sig, undefined, "refusals are unsigned");
   } finally { await s.close(); }
 });
 

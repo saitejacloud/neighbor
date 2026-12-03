@@ -4,6 +4,7 @@ import path from "node:path";
 import { Vendor, loadCohort } from "./src/vendor.mjs";
 import { createServer } from "./src/http.mjs";
 import { FaultMode } from "./src/fault.mjs";
+import { loadOrCreateSigner } from "./src/keys.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,7 +31,9 @@ export async function start(env = process.env) {
   const fault = testMode ? new FaultMode() : null;
   const fixed = env.CC_NOW ? Date.parse(env.CC_NOW) : null;
   if (env.CC_NOW && Number.isNaN(fixed)) throw new Error("CC_NOW is not a valid time");
+  const signer = loadOrCreateSigner(env.CC_KEY_DIR || path.join(here, ".keys"));
   const vendor = new Vendor({
+    signer,
     cohort,
     now: fixed == null ? Date.now : () => fixed,
     getTallyKey: tallyKeyFetcher(cohort, env.CC_TALLY_BASE_URLS ? JSON.parse(env.CC_TALLY_BASE_URLS) : {}),

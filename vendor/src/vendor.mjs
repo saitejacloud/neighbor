@@ -7,6 +7,7 @@ import { ENTRIES } from "./changelog.mjs";
 import { FEED_ID } from "./feed.mjs";
 import { verifyEvidence } from "./evidence.mjs";
 import { IncidentStore } from "./store.mjs";
+import { ephemeralSigner } from "./keys.mjs";
 
 const require = createRequire(import.meta.url);
 const Ajv2020 = require("ajv/dist/2020.js").default;
@@ -31,8 +32,10 @@ export class Vendor {
    * @param {(tallyId:string)=>Promise<string>} o.getTallyKey
    * @param {string|null} [o.stateDir]
    * @param {object} [o.fault]          a FaultMode (test mode only)
+   * @param {object} [o.signer]         from keys.mjs; signs the filing result
    */
-  constructor({ cohort, now = Date.now, getTallyKey, stateDir = null, fault = null }) {
+  constructor({ cohort, now = Date.now, getTallyKey, stateDir = null, fault = null, signer = ephemeralSigner() }) {
+    this.signer = signer;
     this.cohort = cohort;
     this.now = now;
     this.getTallyKey = getTallyKey;
@@ -72,7 +75,7 @@ export class Vendor {
   }
 
   incidentResult(incident, replayed) {
-    return ok({ incident_id: incident.incident_id, affected_count: incident.affected_count, cohort_size: incident.cohort_size, status: incident.status, replayed });
+    return this.signer.signObject(ok({ incident_id: incident.incident_id, affected_count: incident.affected_count, cohort_size: incident.cohort_size, status: incident.status, replayed }));
   }
 
   /**

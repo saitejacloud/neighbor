@@ -86,7 +86,7 @@ test("pages and JSON endpoints", async () => {
     assert.equal((await fetch(s.base + "/../package.json")).status, 404);
     assert.equal((await fetch(s.base + "/%2e%2e/package.json")).status, 404);
     const wk = await (await fetch(s.base + "/.well-known/common-cause.json")).json();
-    assert.equal(wk.id, "vendor"); assert.equal(wk.role, "vendor");
+    assert.equal(wk.id, "vendor"); assert.equal(wk.role, "vendor"); assert.ok(wk.signing_key);
     const cl = await (await fetch(s.base + "/changelog.json")).json();
     assert.equal(cl.entries[0].released_at, "2026-12-15T02:05:00Z");
     assert.ok(cl.entries.length >= 4);
