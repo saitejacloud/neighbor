@@ -152,11 +152,20 @@ export async function checkTally(rep, base, { askerOrigin = cohort().asker.origi
     assertEq(v.ok, true, 'ok'); assertEq(v.status, 'open', 'status');
     assert(!('agg_share' in v), 'no agg_share while open');
   }, { needs: [s('open')] });
-  await rep.step(s('reject-garbage'), `${id}: cc_submit_share refuses a malformed report and the count stays 0`, async () => {
-    const { value: v } = await ctx.client.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, responder_id: 'r1', sig: 'AAAA' } });
-    assertEq(v.ok, false, 'garbage report must be refused');
+  await rep.step(s('submit-not-for-browsers'), `${id}: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused`, async () => {
+    const names = (await ctx.client.listTools()).map((t) => t.name);
+    if (!names.includes('cc_submit_share')) return 'hidden from the browser tool list';
+    const { value: v } = await ctx.client.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, responder_id: 'r1' } }).catch((e) => ({ value: { ok: false, code: 'THREW', reason: e.message } }));
+    assertEq(v.ok, false, 'a browser call to cc_submit_share must be refused');
+    return `refused: ${v.code}`;
+  }, { needs: [s('open')] });
+  await rep.step(s('reject-garbage'), `${id}: server-to-server cc_submit_share refuses a forged report and the count stays 0`, async () => {
+    const srv = await connect(base); // no browser Origin header = a server caller
+    const { value: v } = await srv.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } });
+    assertEq(v.ok, false, 'forged report must be refused'); assert(v.code, 'refusal needs a code');
     const { value: st } = await ctx.client.callTool('cc_get_result', { query_id: q.query_id });
     assertEq(st.submitted, 0, 'submitted count unchanged');
+    return v.code;
   }, { needs: [s('open')] });
   await rep.step(s('unknown'), `${id}: cc_get_result for an unknown query_id is refused`, async () => {
     const { value: v } = await ctx.client.callTool('cc_get_result', { query_id: newUuid() });
