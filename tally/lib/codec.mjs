@@ -87,14 +87,13 @@ export function decodeInputShare(json) {
   return out;
 }
 
-// Canonical bytes a responder signs and a tally verifies (report without sig).
-export function canonicalReportBytes(report) {
-  const o = ordered(report, REPORT_KEYS);
-  o.input_share = ordered(o.input_share, INPUT_SHARE_KEYS);
-  return Buffer.from(JSON.stringify(o));
+// CONTRACT.md 3.5: the signed bytes are JSON.stringify of the object as received, with
+// the signature field removed. Signers build objects in the contract's key order
+// (REPORT_KEYS, ACK_KEYS, RESULT_KEYS) and sign exactly what they send.
+export function signedBytes(obj, sigField = "sig") {
+  const { [sigField]: _omit, ...rest } = obj;
+  return Buffer.from(JSON.stringify(rest));
 }
-export const canonicalAckBytes = (ack) => Buffer.from(JSON.stringify(ordered(ack, ACK_KEYS)));
-export const canonicalResultBytes = (res) => Buffer.from(JSON.stringify(ordered(res, RESULT_KEYS)));
 
 // Field64 little-endian 8 bytes <-> hex16, as used for agg_share.
 export const FIELD64_P = 18446744069414584321n;
