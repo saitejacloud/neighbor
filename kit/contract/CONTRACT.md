@@ -1,9 +1,12 @@
-# Common Cause shared contract v0.1.4
+# Common Cause shared contract v0.1.5
 
-Version note: v0.1.4 (2026-12-03, S6) pins two response shapes the first real integration run found
+Version note: v0.1.5 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
+retry semantics, what `submitted` counts, browser rules, internal prep wire forms, the
+tally well-known extras, shared helper modules). Additive: no existing text changed.
+v0.1.4 (2026-12-03, S6) pins two response shapes the first real integration run found
 underspecified, matching the responder as built: `ALREADY_ANSWERED` returns the original receipt
 under a `receipt` key, and a receipt `status` may also be `failed` (no tally acknowledged).
-v0.1.3 v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
+v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
 result (vendor Ed25519 key, published as `signing_key` in the vendor's well-known file); no
 other change. v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
 object, and the `/.well-known/common-cause.json` shape) and the vendor refusal codes in
@@ -127,6 +130,55 @@ response `{"helper_prep_share"}`; then leader computes the prep message and send
 `POST /internal/prep-finish` `{"query_id","report_id","prep_message"}`. Reports whose
 proof fails are dropped by both and counted in `rejected`. Auth: shared local token
 from `.keys/tally-link-token` (gitignored).
+
+### 2.2.1 Tally details (additive, v0.1.5, S3) **[VERIFIED: tally/test/]**
+
+- **Window.** Per 5.1, `closes_at` = this tally's wall clock at `cc_open_query` +
+  `CC_QUERY_WINDOW_SECONDS` (180 s default), not `issued_at + 180 s`, so the demo's fixed
+  `issued_at` (2026-12-15) works on any date. The 24 h budget is keyed on `issued_at`.
+  `cc_open_query` for an already-open `query_id` with identical content returns the same
+  reply; different content → `QUERY_ID_CONFLICT`.
+- **Browsers.** `tools/list` and `tools/call` hide `cc_submit_share` from any request that
+  carries an `Origin` header. CORS is reflected for any origin of the `asker` pattern, but a
+  browser may only open a query whose `asker` equals its own `Origin`
+  (`ASKER_ORIGIN_MISMATCH`), so the per-asker budget binds to the real page origin.
+  Unknown `Host` headers get HTTP 421 (DNS-rebinding guard).
+- **Submit retries.** The *same signed envelope* again returns the original ack (`ok:true`),
+  so a responder can retry after a lost ack. A *different* envelope from the same responder
+  for the same query → `DUPLICATE`. A reused `report_id` or `nonce` → `REPLAY`.
+- **Refusal codes** (`cc_submit_share`): `MALFORMED_REPORT`, `UNKNOWN_RESPONDER`,
+  `UNKNOWN_QUERY`, `QUERY_CLOSED`, `QUERY_HASH_MISMATCH`, `BAD_SIGNATURE`, `DUPLICATE`,
+  `REPLAY`, `MALFORMED_SHARE`. (`cc_open_query`): `INVALID_QUERY`, `QUERY_ID_CONFLICT`,
+  `QUERY_BUDGET`, `ASKER_ORIGIN_MISMATCH`. (`cc_get_result`): `UNKNOWN_QUERY`.
+- **Signatures** follow 3.5: report `sig` is checked over `JSON.stringify` of the received
+  envelope without `sig` (any key order, including inside `input_share`); `ack_sig` covers
+  the ack without `ack_sig`; result `sig` covers the result without `sig`. Responder keys
+  come from `http://127.0.0.1:<port>/.well-known/common-cause.json` (`id` must match),
+  re-fetched once if a signature fails.
+- **cc-share-json/0 decode (risk R1, closed).** The tally parses the JSON, then re-derives
+  every field element from the wire bytes (leader: Field64 LE decode of
+  `wireMeasurementShare`/`wireProofShare`; helper: the library's XOF expansion of the two
+  16-byte seeds) and refuses the share if the JSON numbers disagree. So what is aggregated
+  is exactly what `encodeInputShare` (and the ledger hash) covers.
+- **`submitted` in results** = reports that passed VDAF prep on both tallies; `rejected` =
+  reports dropped (proof failed, or the helper never received its half). Release needs
+  `submitted >= n_min`; rejected reports never count toward `n_min`. Withheld results carry
+  no share and no `sig`. Both tallies report the same `submitted`/`rejected`.
+- **Internal prep wire forms** (tally-to-tally only): `leader_prep_share` /
+  `helper_prep_share` = base64url of `encodePreparationShare`; `prep_message` = base64url of
+  `encodePreparationMessage` (`""` for Prio3Count) or `null` meaning "proof failed, drop".
+  The helper also checks the proof itself and refuses a `prep_message` it disagrees with.
+  Additional endpoint `POST /internal/finalize {"query_id","accepted":[report_id],"rejected":n}`
+  ends the query on the helper. The leader closes early once all 7 submitted to it, waiting
+  up to 3 s for the helper's half of each report.
+- **Tally well-known** adds `vdaf_role` (`leader`/`helper`), `aggregator_id`, `vdaf`, `n_min`, `k`.
+- **Shared helpers** (Node unless noted): `tally/lib/verify-result.mjs` (**browser-safe**,
+  WebCrypto Ed25519 + BigInt) `combineResults([resA,resB],{tallyKeys,expectedQueryHash,k})`
+  → `{ok,count,submitted,rejected,filing_allowed}` for the asker and vendor;
+  `tally/lib/report.mjs` `buildReports(...)` and `tally/lib/vdaf.mjs` `shardBit(...)` for
+  responders or tests.
+- **State** (`CC_STATE_DIR`, default `tally/.state/`): queries, received envelopes, acks,
+  results, budget, used report ids and nonces survive a restart.
 
 ### 2.3 Vendor (Quillon Market Data)
 

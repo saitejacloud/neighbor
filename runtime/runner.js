@@ -182,8 +182,19 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
         }
       }
       const client = await ctx.resolveMcp(ref, parentSpan);
+      // Common Cause change (see README.md, "Common Cause changes"): an MCP descriptor
+      // object may restrict the exposed tools ({url, tools: [...]}, spec 2.1) and may set
+      // name_prefix so several servers offering the same tool name stay distinct
+      // (mcp_<prefix>_<tool>). A name that would still collide fails closed instead of
+      // silently replacing the earlier tool.
+      const allowList = (typeof ref === "object" && Array.isArray(ref.tools)) ? new Set(ref.tools) : null;
+      const prefix = (typeof ref === "object" && typeof ref.name_prefix === "string" && ref.name_prefix) ? `${ref.name_prefix}_` : "";
       for (const t of await client.listTools(parentSpan)) {
-        const name = safeName(`mcp_${t.name}`);
+        if (allowList && !allowList.has(t.name)) continue;
+        const name = safeName(`mcp_${prefix}${t.name}`);
+        if (toolByName.has(name)) {
+          throw new Error(`Two MCP tools would both be named ${name} (${host}). Give each MCP server in this agent's tools a distinct name_prefix.`);
+        }
         toolByName.set(name, { kind: "mcp", ref, client, mcpName: t.name, requiresApproval });
         toolSchemas.push(schemaFor(name, { description: t.description, parameters: t.inputSchema }));
       }

@@ -1,0 +1,16 @@
+# recorded 2026-12-03 01:46 CST on the build box; spec checkout d6d15911048b46b74f7e5a212ebc55b3daf97951
+$ node --version
+v24.22.1
+$ node <spec>/skills/agentify-website/scripts/build_network.mjs kit/site/examples/hello/public/hello_common_cause.hocon --manifest kit/site/examples/hello/public/agent-manifest.json --check
+Network: hello_common_cause
+Front agent: hello_assistant
+Agents: 2
+  - hello_assistant: 1087 instruction chars (+1612 CRUSE context added by the runtime); tools: [greeter]
+  - greeter: 873 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://127.0.0.1:8740/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - kit/site/examples/hello/public/hello_common_cause.network.json
+  - kit/site/examples/hello/public/agent-mcp.json
+  - kit/site/examples/hello/public/.well-known/nsdeploy.json
+  - kit/site/examples/hello/public/.well-known/nsdeploy-agent.json
+exit 0
