@@ -5,12 +5,24 @@
   "description": "Common Cause: a minimal-disclosure 'is it just us?' protocol for open agentic websites.",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=22" },
-  "workspaces": ["asker", "responder", "tally", "vendor", "kit/*"],
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "asker",
+    "responder",
+    "tally",
+    "vendor",
+    "kit/*"
+  ],
   "scripts": {
-    "test": "node --test \"kit/contract/test/*.test.mjs\" \"vendor/test/*.test.mjs\"",
+    "test": "node --test \"kit/contract/test/*.test.mjs\" \"kit/test-kit/test/*.test.mjs\" \"scripts/e2e/test/*.test.mjs\" \"vendor/test/*.test.mjs\"",
     "test:contract": "node --test \"kit/contract/test/*.test.mjs\"",
-    "test:vendor": "node --test \"vendor/test/*.test.mjs\""
+    "test:vendor": "node --test \"vendor/test/*.test.mjs\"",
+    "e2e": "node scripts/e2e/run.mjs",
+    "e2e:stub": "node scripts/e2e/run.mjs --stub",
+    "e2e:record": "node scripts/e2e/run.mjs --record",
+    "conformance": "node kit/test-kit/cc-conformance.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",
