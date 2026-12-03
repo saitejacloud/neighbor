@@ -44,7 +44,10 @@ export function startTally({
     resolveResponderKey: resolveResponderKey || defaultResponderKeyResolver(cohort, fetchImpl),
   });
   const listenPort = port ?? me.port;
-  const allowedHosts = (p) => new Set([`127.0.0.1:${p}`, `localhost:${p}`, `${new URL(me.origin).hostname}:${p}`]);
+  // Host guard (DNS rebinding). Accept the port we listen on and the public cohort port,
+  // because kit/site/front.mjs may proxy the cohort port to us unchanged.
+  const hostName = new URL(me.origin).hostname;
+  const allowedHosts = (p) => new Set([p, me.port].flatMap((x) => [`127.0.0.1:${x}`, `localhost:${x}`, `${hostName}:${x}`]));
   const wellKnown = { schema: "common-cause-wellknown/0.1", id, role: "tally", origin: me.origin,
     signing_key: publicKeyB64u(keys.signingKey), vdaf_role: me.role, aggregator_id: me.aggregator_id, vdaf: "Prio3Count/draft-irtf-cfrg-vdaf-08/@divviup/prio3@0.8.0",
     n_min: cohort.n_min, k: cohort.k };
