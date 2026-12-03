@@ -8,7 +8,10 @@
   "engines": { "node": ">=22" },
   "workspaces": ["asker", "responder", "tally", "vendor", "kit/*"],
   "scripts": {
-    "test": "node --test \"kit/contract/test/*.test.mjs\"",
+    "test": "node --test \"kit/contract/test/*.test.mjs\" \"kit/site/test/*.test.mjs\"",
+    "test:site": "node --test \"kit/site/test/*.test.mjs\"",
+    "sites:check": "node kit/site/generate.mjs --check",
+    "start": "node scripts/start-all.mjs",
     "test:contract": "node --test \"kit/contract/test/*.test.mjs\""
   },
   "devDependencies": {

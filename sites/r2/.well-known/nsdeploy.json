@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cindervale_foods",
+      "front_man": "cindervale_foods_desk",
+      "aliases": [
+        "cindervale_foods",
+        "cindervale_foods_desk"
+      ],
+      "url": "cindervale_foods"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

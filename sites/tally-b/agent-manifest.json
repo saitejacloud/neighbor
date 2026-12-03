@@ -1,0 +1,78 @@
+{
+  "brand": "Tally B (Common Cause tally)",
+  "networks": [
+    {
+      "name": "tally_b_desk",
+      "front_man": "tally_b_assistant",
+      "hocon": "./tally_b_desk.network.json",
+      "description": "Ask Tally B for the status of a Common Cause query: open, withheld or released.",
+      "tags": [
+        "agentified-website",
+        "common-cause",
+        "common-cause-tally"
+      ],
+      "sample_queries": [
+        "What is the status of query 3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b?",
+        "How many responders have submitted so far?",
+        "Which company said yes?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://tally-b.cc.localhost:8732"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the origins in allowed_peers, each after the visitor agrees on a card naming the origin and the request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tally_b_desk",
+    "front_man": "tally_b_assistant",
+    "available": false,
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+  },
+  "theme": {
+    "primary": "#4a3f6b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tally_b_desk",
+        "front_man": "tally_b_assistant",
+        "aliases": [
+          "tally_b_desk",
+          "tally_b_assistant"
+        ],
+        "url": "tally_b_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "common_cause": {
+    "schema": "common-cause-site/0.1",
+    "id": "tally-b",
+    "role": "tally",
+    "origin": "http://tally-b.cc.localhost:8732",
+    "mcp": "http://tally-b.cc.localhost:8732/mcp",
+    "contract": "kit/contract/CONTRACT.md"
+  }
+}

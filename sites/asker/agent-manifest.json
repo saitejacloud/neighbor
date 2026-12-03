@@ -1,0 +1,88 @@
+{
+  "brand": "Ashgrove Outfitters Data Desk",
+  "networks": [
+    {
+      "name": "ashgrove_data_desk",
+      "front_man": "ashgrove_assistant",
+      "hocon": "./ashgrove_data_desk.network.json",
+      "description": "Check whether a vendor feed problem is just us: ask peer companies one yes/no question, see only the count, and file one joint incident.",
+      "tags": [
+        "agentified-website",
+        "common-cause",
+        "common-cause-asker"
+      ],
+      "sample_queries": [
+        "Our notional numbers from the Quillon fx feed jumped about 1000x since 02:10 UTC. Is it just us?",
+        "What changed in the Quillon fx_spot feed last night?",
+        "Which companies said yes?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8720",
+    "http://r1.cc.localhost:8711",
+    "http://r2.cc.localhost:8712",
+    "http://r3.cc.localhost:8713",
+    "http://r4.cc.localhost:8714",
+    "http://r5.cc.localhost:8715",
+    "http://r6.cc.localhost:8716",
+    "http://r7.cc.localhost:8717",
+    "http://tally-a.cc.localhost:8731",
+    "http://tally-b.cc.localhost:8732",
+    "http://vendor.cc.localhost:8720"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the origins in allowed_peers, each after the visitor agrees on a card naming the origin and the request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ashgrove_data_desk",
+    "front_man": "ashgrove_assistant",
+    "available": false,
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+  },
+  "theme": {
+    "primary": "#22543d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ashgrove_data_desk",
+        "front_man": "ashgrove_assistant",
+        "aliases": [
+          "ashgrove_data_desk",
+          "ashgrove_assistant"
+        ],
+        "url": "ashgrove_data_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "common_cause": {
+    "schema": "common-cause-site/0.1",
+    "id": "asker",
+    "role": "asker",
+    "origin": "http://asker.cc.localhost:8700",
+    "mcp": null,
+    "contract": "kit/contract/CONTRACT.md"
+  }
+}

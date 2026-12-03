@@ -129,6 +129,24 @@ Added files:
   parses with `DOMParser` out of the live page, and loads no script but its own sandbox
   worker.
 
+## Common Cause changes
+
+This copy is the agentic-web skill's runtime at spec commit
+`d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the change below
+(Common Cause owns this copy, as the paragraph above allows). Diff it against
+`skills/agentify-website/runtime/` in the pinned spec checkout to see exactly this.
+
+- `runner.js`, `buildToolTable`: an MCP descriptor object in an agent's `tools` list
+  (`{"url": ..., "tools": [...], "name_prefix": "r3"}`) now (1) exposes only the tool
+  names its `tools` list names (spec §2.1: "An MCP descriptor MAY restrict the tool names
+  exposed to the agent"; the skill's runtime listed every tool the server returned), and
+  (2) with `name_prefix`, names each tool `mcp_<prefix>_<tool>` so that several servers
+  offering the same tool name (seven responders each offer `cc_answer_query`) stay
+  distinct. Without a prefix the name stays `mcp_<tool>`. (3) A tool name that would
+  still collide now throws, so the agent fails closed instead of the later server
+  silently replacing the earlier one. Consent, CORS and the partner-network cap are
+  unchanged. Tests: `kit/site/test/runtime-mcp-tools.test.mjs`.
+
 Protocol name: `nsdeploy`. Use it for `<protocol_name>` in `agent-manifest.json`. It
 names the discovery files, such as `.well-known/nsdeploy.json`, that nsdeploy's tools read.
 

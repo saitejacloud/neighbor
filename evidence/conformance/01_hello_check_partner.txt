@@ -1,0 +1,27 @@
+# hello site served by kit/site/examples/hello/server.mjs at http://127.0.0.1:8740
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8740/hello_common_cause
+Partner network: http://127.0.0.1:8740/hello_common_cause
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8740/agent-manifest.json (200)
+Read: http://127.0.0.1:8740/hello_common_cause.network.json (200)
+Read: http://127.0.0.1:8740/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Hello Common Cause website. You greet visitors, and you can do nothing else."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - hello_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - greeter: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://127.0.0.1:8740/mcp (on the partner's own origin: no consent card)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8740"
+  tools of the calling agent: "http://127.0.0.1:8740/hello_common_cause"
+  link_labels in the .hocon: "http://127.0.0.1:8740/hello_common_cause": "Hello Common Cause Assistant" (suggested; write your own)
+  Tool name the model sees: hello_common_cause
+
+WARNING: greeter can send requests to http://127.0.0.1:8740/mcp, an MCP server on the partner's own origin, with no consent card.
+OK: http://127.0.0.1:8740/hello_common_cause can be called from other sites.
+exit 0
