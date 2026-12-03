@@ -51,7 +51,7 @@ try {
     const redact = (s) => s.replace(/("(?:input_share|salt|token|secret|private[_a-z]*)"\s*:\s*)(".*?"|\{.*?\})/g, '$1"[redacted]"');
     writeFileSync(join(dir, 'result.json'), JSON.stringify({ ...rep.toJSON(), mode, count, incident: incident && incident.incident_id, notes: pre }, null, 2));
     const rev = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim();
-    const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: REPO, encoding: 'utf8' }).stdout.trim() ? ' (uncommitted changes present)' : '';
+    const dirty = spawnSync('git', ['status', '--porcelain', '--', '.', ':!evidence'], { cwd: REPO, encoding: 'utf8' }).stdout.trim() ? ' (uncommitted changes present)' : '';
     const ct = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', hour12: false });
     writeFileSync(join(dir, 'result.txt'), `recorded ${ct} CT (folder name is UTC), commit ${rev}${dirty}\n\n${out}\n`);
     writeFileSync(join(dir, 'mcp-transcript.jsonl'), log.map((l) => redact(JSON.stringify(l))).join('\n') + '\n');
