@@ -23,7 +23,7 @@ export class ScriptedRouter {
     const messages = req.messages || [];
     const system = messages.filter((m) => m.role === "system").map((m) => String(m.content)).join("\n");
     const tools = (req.tools || []).map((t) => t.function.name);
-    // Tool results since the last user message = how far this invocation got.
+    // Tool results since the last user message.
     let lastUser = -1;
     messages.forEach((m, i) => { if (m.role === "user") lastUser = i; });
     const results = messages.slice(lastUser + 1).filter((m) => m.role === "tool");
@@ -45,7 +45,12 @@ export class ScriptedRouter {
       return sse(req.model, { text: "SCRIPT: no rule matched this agent." });
     }
     rec.rule = rule.name;
-    const step = rule.steps[results.length];
+    // Step = how many model turns of this invocation already asked for tools.
+    const turns = messages.slice(lastUser + 1).filter((m) => m.role === "assistant" && m.tool_calls?.length).length;
+    let step = rule.steps[turns];
+    // A step may decide at run time (e.g. poll until a tally releases): decide(ctx) returns
+    // {calls} or {final}.
+    if (step && typeof step.decide === "function") step = await step.decide({ system, tools, messages, results: results.map((m) => String(m.content)), userText: lastUser >= 0 ? String(messages[lastUser].content) : "" });
     const ctx = { system, tools, messages, results: results.map((m) => String(m.content)), userText: rec.userText };
     if (!step || step.final) {
       const text = step && typeof step.final === "function" ? step.final(ctx) : `${rule.name.toUpperCase()}_FINAL: ${ctx.results.at(-1) || ""}`;
