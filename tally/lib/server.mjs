@@ -83,7 +83,7 @@ export function startTally({
       const origin = req.headers.origin;
       // Any asker site may ask (an asker is not a cohort member), but a browser may only
       // open a query in its own name: cc_open_query checks Origin === query.asker, so the
-      // per-asker budget binds to the real page origin. CONTRACT.md 2.2 (v0.1.4 note).
+      // per-asker budget binds to the real page origin. CONTRACT.md 2.2.1.
       const goodOrigin = typeof origin === "string" && ORIGIN_RE.test(origin);
       const cors = goodOrigin ? {
         "Access-Control-Allow-Origin": origin, Vary: "Origin",
