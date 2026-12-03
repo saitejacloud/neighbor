@@ -198,4 +198,10 @@ test("browser boundary: CORS for the asker only, cc_submit_share hidden from bro
       (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject);
   });
   assert.equal(badHost, 421); // DNS-rebinding guard
+  const proxied = await new Promise((resolve, reject) => {
+    const u = new URL(url);
+    http.get({ host: u.hostname, port: u.port, path: "/.well-known/common-cause.json", headers: { Host: "tally-a.cc.localhost:8731" } },
+      (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject);
+  });
+  assert.equal(proxied, 200); // the public cohort host:port, as a front proxy forwards it
 });
