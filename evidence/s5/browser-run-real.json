@@ -1,0 +1,70 @@
+{
+  "started": "2026-12-03T08:10:18.511Z",
+  "mode": "real services",
+  "checks": [
+    {
+      "name": "query preview built from enums",
+      "ok": true
+    },
+    {
+      "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "flow reached the filing step",
+      "ok": true,
+      "detail": "10 consent cards clicked; error: none"
+    },
+    {
+      "name": "count is 4 of 7 and filing allowed",
+      "ok": true,
+      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true,\"signatures_verified\":true}"
+    },
+    {
+      "name": "all 7 receipts show both tallies acknowledged and no answer",
+      "ok": true,
+      "detail": "receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it"
+    },
+    {
+      "name": "count text shown",
+      "ok": true
+    },
+    {
+      "name": "changelog flags v2.3.0",
+      "ok": true
+    },
+    {
+      "name": "irreversible card shows destination, key and arguments",
+      "ok": true
+    },
+    {
+      "name": "incident filed",
+      "ok": true,
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"uvEgQnufinAESROpHkaRypLpDBA9_JmfpMmY7tPHcfxamH7jAilnRTcCi65fRML_ayv9C-A-ZDotz4dh6RloAw\"}}"
+    },
+    {
+      "name": "every ledger entry has a consent value",
+      "ok": true
+    },
+    {
+      "name": "ledger panel rendered all entries",
+      "ok": true
+    },
+    {
+      "name": "consent modal is really invisible when closed",
+      "ok": true
+    },
+    {
+      "name": "LLM checkbox not shown without a server key",
+      "ok": true
+    },
+    {
+      "name": "no CSP violations or page exceptions",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console": [],
+  "finished": "2026-12-03T08:10:21.970Z"
+}

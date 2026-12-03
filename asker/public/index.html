@@ -30,6 +30,7 @@
           <input id="symptom" type="text" autocomplete="off" placeholder="e.g. trade notionals look 1000x too big since this morning">
           <button id="suggest" class="ghost">Suggest fields</button>
         </div>
+        <label class="llm-toggle small" id="llm-toggle" hidden><input type="checkbox" id="use-llm"> Use the site's model to pick values (<span id="llm-host"></span>)</label>
         <div class="presets" id="presets" aria-label="Common symptoms"></div>
         <div class="grid4">
           <label>Field<select id="f-field"></select></label>
@@ -39,7 +40,16 @@
         </div>
         <div class="question" id="question"></div>
         <details class="bytes"><summary>Exact query bytes (canonical JSON)</summary><pre id="query-bytes"></pre><div class="mono small" id="query-hash"></div></details>
-        <button id="ask" class="primary">Ask the other customers</button>
+        <div class="row">
+          <button id="ask" class="primary">Ask the other customers</button>
+          <button id="agent-mode" class="ghost" type="button">Run with the site's agent instead…</button>
+        </div>
+        <div class="agent-box" id="agent-box" hidden>
+          <p><b>Run with agent (spec runtime).</b> The same question, built by this page's code, is handed to Ashgrove's published agent network in <a href="/assistant.html" target="_blank" rel="noopener">the assistant</a>. It needs your own LLM key, entered in the assistant's settings; the model only passes the query on and never writes it. The assistant shows its own consent card before each site, and its requests are listed in its own trace (Export), not in this page's ledger.</p>
+          <div class="lbl">Message for the assistant (copied to your clipboard)</div>
+          <pre id="agent-message"></pre>
+          <div class="row"><button id="agent-open" class="primary" type="button">Open the assistant</button><span class="small" id="agent-copied"></span></div>
+        </div>
       </article>
 
       <article class="step" id="step-2" hidden>

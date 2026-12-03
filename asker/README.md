@@ -29,6 +29,30 @@ Port 8700, browser origin `http://asker.cc.localhost:8700` (see `kit/contract/co
    and a response summary before the request leaves. Same-origin loads of the page's own
    files are not listed (they leave nothing with another site).
 
+8. **Run with agent (spec runtime).** A second button builds the same query in code and
+   hands it, as canonical JSON in a ready message, to Ashgrove's published agent network at
+   `/assistant.html` (served by the site front, `kit/site/`). The visitor enters their own LLM
+   key there; the model only passes the query on. That tab's requests appear in the runtime's
+   own trace export, not in this page's ledger. The no-key path stays the default demo.
+
+Tally results are checked with the shared browser-safe verifier `tally/lib/verify-result.mjs`
+(both Ed25519 signatures, keys from each tally's `/.well-known/common-cause.json`, fetched
+through the ledger), then combined again by `combine.js`; the two must agree.
+
+Receipt statuses shown: `submitted`, `partial` (one tally acknowledged), `failed` (none; not
+counted), and `ALREADY_ANSWERED` (the original receipt is shown, marked as a repeat).
+
+Re-sending: reads and discovery (`initialize`, `tools/list`, `cc_get_result`,
+`vendor_read_changelog`, GETs) are re-sent up to twice after a network error, each attempt
+its own ledger entry. Writes (`cc_open_query`, `cc_answer_query`, `file_joint_incident`) are
+never re-sent automatically.
+
+Optional LLM proposer: set `CC_LLM_API_KEY` (and optionally `CC_LLM_BASE_URL`,
+`CC_LLM_MODEL`) in the asker server's environment. The page then offers a checkbox; the
+symptom text goes to the asker server, which forwards it to the provider and returns enum
+values only (checked again in code). That request is in the ledger. Without the variable the
+endpoint does not exist.
+
 The protocol logic is in `public/js/lib/` with no DOM, so it runs in Node tests too.
 
 ## Run
@@ -49,4 +73,7 @@ services landed; the real demo uses `responder/`, `tally/` and `vendor/`.
 node --test asker/test/*.test.mjs            # query building/validation, combine maths, flow + ledger completeness
 node asker/test/browser/run.mjs              # headless Chrome against the stubs; screenshots in evidence/s5/
 node asker/test/browser/run.mjs --timeout-write   # same, with a vendor that never answers the write in time
+# against the REAL 11 origins (contract ports) in a private network namespace:
+unshare -rn sh -c 'ip link set lo up && node asker/test/browser/run.mjs --real'
+unshare -rn sh -c 'ip link set lo up && node asker/test/browser/run.mjs --real --lose-response'   # vendor fault mode
 ```

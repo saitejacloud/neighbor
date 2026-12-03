@@ -3,7 +3,7 @@
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 
-export function mcpServer({ name, tools, allowOrigin = "*", log = [], delayMs = () => 0, drop = () => false }) {
+export function mcpServer({ name, tools, allowOrigin = "*", log = [], delayMs = () => 0, drop = () => false, gets = {} }) {
   const sessions = new Set();
   const cors = {
     "Access-Control-Allow-Origin": allowOrigin,
@@ -15,7 +15,12 @@ export function mcpServer({ name, tools, allowOrigin = "*", log = [], delayMs = 
   };
   const server = createServer(async (req, res) => {
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
-    if (req.method !== "POST" || new URL(req.url, "http://x").pathname !== "/mcp") { res.writeHead(404, cors); return res.end(); }
+    const url = new URL(req.url, "http://x");
+    if (req.method === "GET" && gets[url.pathname]) {
+      log.push({ server: name, at: new Date().toISOString(), body: "", origin: req.headers.origin || null, get: url.pathname });
+      res.writeHead(200, { ...cors, "Content-Type": "application/json" }); return res.end(JSON.stringify(gets[url.pathname](url)));
+    }
+    if (req.method !== "POST" || url.pathname !== "/mcp") { res.writeHead(404, cors); return res.end(); }
     let body = "";
     for await (const chunk of req) body += chunk;
     log.push({ server: name, at: new Date().toISOString(), body, origin: req.headers.origin || null });

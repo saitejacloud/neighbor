@@ -1,4 +1,5 @@
 :root { --bg:#f6f4ef; --ink:#1d2421; --muted:#5d6762; --line:#d9d4c7; --card:#fff; --accent:#2f5d50; --warn:#a4462b; --ok:#2e7d4f; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+[hidden] { display:none !important; }
 * { box-sizing: border-box; }
 body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
 .top { display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:#22302b; color:#f3efe4; }
@@ -50,3 +51,6 @@ dl.kv { display:grid; grid-template-columns: 150px 1fr; gap:4px 10px; margin:6px
 .modal .card { background:#fff; border-radius:12px; padding:18px 20px; width:min(560px, 94vw); max-height:90vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.25); }
 .modal h3 { margin:4px 0; } .consent-kind { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); } .consent-kind.irrev { color:var(--warn); font-weight:700; }
 .modal .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.peer.partial { border-color:#f0c674; background:#fffaf0; }
+.llm-toggle { display:block; margin:6px 0; color:var(--muted); }
+.agent-box { margin-top:12px; border:1px dashed var(--accent); border-radius:8px; padding:10px 12px; background:#f7faf8; font-size:13.5px; }

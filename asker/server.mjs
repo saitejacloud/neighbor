@@ -7,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { llmConfigFromEnv, proposeWithLlm } from "./llm-proposer.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "public");
@@ -17,7 +18,8 @@ export function loadCohort() {
   return JSON.parse(readFileSync(process.env.CC_COHORT_FILE || join(contractDir, "cohort.json"), "utf8"));
 }
 
-export function createAskerServer({ cohort = loadCohort() } = {}) {
+export function createAskerServer({ cohort = loadCohort(), env = process.env, fetchImpl } = {}) {
+  const llm = llmConfigFromEnv(env);
   const others = [...cohort.responders, ...cohort.tallies, cohort.vendor].map((x) => x.origin);
   const csp = [
     "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
@@ -27,14 +29,30 @@ export function createAskerServer({ cohort = loadCohort() } = {}) {
     "/contract/cohort.json": async () => JSON.stringify(cohort),
     "/contract/query.schema.json": () => readFile(join(contractDir, "query.schema.json")),
     "/data/own-monitors.json": () => readFile(join(here, "data/own-monitors.json")),
+    // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), served as-is.
+    "/shared/verify-result.mjs": () => readFile(join(here, "../tally/lib/verify-result.mjs")),
+    // Public, non-secret page settings. Never includes a key.
+    "/config.json": async () => JSON.stringify({ scenario_now: env.CC_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
   };
   return createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     const headers = { "Content-Security-Policy": csp, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" };
+    if (req.method === "POST" && path === "/api/propose") {
+      // Optional LLM path: maps symptom text to enum values only. Off unless a key is in env.
+      if (!llm) { res.writeHead(404, headers); return res.end(); }
+      if (req.headers.origin && req.headers.origin !== cohort.asker.origin && !/^http:\/\/127\.0\.0\.1:/.test(req.headers.origin)) { res.writeHead(403, headers); return res.end(); }
+      let body = "";
+      for await (const c of req) { body += c; if (body.length > 4000) { res.writeHead(413, headers); return res.end(); } }
+      let out;
+      try { out = await proposeWithLlm(String(JSON.parse(body).text || ""), llm, fetchImpl); }
+      catch (err) { out = { ok: false, reason: "The model did not return usable values; use the picker." }; }
+      res.writeHead(200, { ...headers, "Content-Type": TYPES[".json"] });
+      return res.end(JSON.stringify(out));
+    }
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, headers); return res.end(); }
     try {
       let body, type;
-      if (routes[path]) { body = await routes[path](); type = TYPES[".json"]; }
+      if (routes[path]) { body = await routes[path](); type = TYPES[extname(path)] || TYPES[".json"]; }
       else {
         const file = normalize(join(root, path === "/" ? "index.html" : path));
         if (!file.startsWith(root)) throw Object.assign(new Error("bad path"), { code: "ENOENT" });

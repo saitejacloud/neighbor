@@ -17,7 +17,8 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const chrome = opt("--chrome", process.env.CHROME || "/usr/bin/google-chrome");
 const out = resolve(opt("--out", join(here, "../../../evidence/s5")));
 const real = args.includes("--real");
-const slowWrite = args.includes("--timeout-write");
+const loseResponse = args.includes("--lose-response");
+const slowWrite = args.includes("--timeout-write") || loseResponse;
 mkdirSync(out, { recursive: true });
 
 let cohort;
@@ -30,16 +31,32 @@ else {
     x.port = x.port - 8700 + base; x.origin = x.origin.replace(/:\d+$/, ":" + x.port);
   }
 }
+// --real: start the 11 real origins on the contract ports with S6's launcher (fresh temp
+// state and keys). Run it in a private network namespace if other work holds those ports:
+//   unshare -rn sh -c 'ip link set lo up && node asker/test/browser/run.mjs --real'
+let launched = null, asker = null;
 const stubs = real ? null : await startStubs({ cohort, vendorDelayMs: slowWrite ? 30000 : 0 });
-const asker = createAskerServer({ cohort });
-await new Promise((r) => asker.listen(cohort.asker.port, "127.0.0.1", r));
+if (real) {
+  const { launchOrigins } = await import("../../../scripts/e2e/launch.mjs");
+  if (slowWrite) process.env.CC_VENDOR_TEST_MODE = "1";
+  launched = await launchOrigins({ windowSeconds: 60 });
+  if (launched.missing.length || launched.notUp.length) console.log("launcher:", JSON.stringify({ missing: launched.missing, notUp: launched.notUp, logs: launched.logDir }));
+  if (slowWrite) {
+    // Ask the vendor's test-only fault mode to delay the next filing past the asker's 20 s timeout.
+    const r = await fetch(`http://127.0.0.1:${cohort.vendor.port}/_test/fault`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(loseResponse ? { kind: "lose_response" } : { kind: "delay", delay_ms: 30000 }) }).catch((e) => ({ ok: false, status: e.message }));
+    console.log("vendor fault mode:", r.status);
+  }
+} else {
+  asker = createAskerServer({ cohort });
+  await new Promise((r) => asker.listen(cohort.asker.port, "127.0.0.1", r));
+}
 
 const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
 const port = 9300 + Math.floor(Math.random() * 500);
-const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--window-size=1440,1000", "about:blank"], { stdio: "ignore" });
-const cleanup = async () => { proc.kill("SIGKILL"); asker.close(); if (stubs) await stubs.close(); };
+const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
+const cleanup = async () => { proc.kill("SIGKILL"); if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
-let ws, id = 0; const pending = new Map(); const consoleLines = [];
+let ws, id = 0; const pending = new Map(); const consoleLines = []; const reqUrls = new Map();
 async function cdp(method, params = {}) {
   return new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 }
@@ -48,8 +65,11 @@ async function evaluate(expr) {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
-async function shot(name) {
-  const r = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+// Full-page captures resize the viewport, which made Chrome abort an in-flight fetch now and
+// then; mid-flow shots (requests in flight) therefore capture the viewport only.
+async function shot(name, { full = true } = {}) {
+  if (process.env.NOSHOT) return;
+  const r = await cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: full });
   writeFileSync(join(out, name), Buffer.from(r.data, "base64"));
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,7 +93,8 @@ try {
     if (msg.id && pending.has(msg.id)) { const p = pending.get(msg.id); pending.delete(msg.id); msg.error ? p.rej(new Error(msg.error.message)) : p.res(msg.result); }
     if (msg.method === "Runtime.consoleAPICalled") consoleLines.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
     if (msg.method === "Runtime.exceptionThrown") consoleLines.push("EXCEPTION " + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
-    if (msg.method === "Network.loadingFailed") consoleLines.push(`NETFAIL ${msg.params.errorText} ${msg.params.blockedReason || ""} ${msg.params.corsErrorStatus ? JSON.stringify(msg.params.corsErrorStatus) : ""}`);
+    if (msg.method === "Network.requestWillBeSent") reqUrls.set(msg.params.requestId, `${msg.params.request.method} ${msg.params.request.url} ${(msg.params.request.postData || "").slice(0, 80)}`);
+    if (msg.method === "Network.loadingFailed") consoleLines.push(`NETFAIL ${reqUrls.get(msg.params.requestId) || "?"} ${msg.params.errorText} ${msg.params.blockedReason || ""} ${msg.params.corsErrorStatus ? JSON.stringify(msg.params.corsErrorStatus) : ""}`);
     if (msg.method === "Log.entryAdded") consoleLines.push(`${msg.params.entry.level} ${msg.params.entry.text}`);
   });
   await cdp("Page.enable"); await cdp("Runtime.enable"); await cdp("Log.enable"); await cdp("Network.enable");
@@ -83,6 +104,12 @@ try {
   await evaluate(`document.getElementById('symptom').value = 'CFO says trade notionals look 1000x too big this morning'; document.getElementById('suggest').click(); true`);
   await shot("01-symptom.png");
   check("query preview built from enums", await evaluate(`document.getElementById('query-bytes').textContent.includes('"field":"notional","deviation":"unit_shift"')`));
+  await evaluate(`document.getElementById('agent-mode').click(); true`);
+  await waitFor("!document.getElementById('agent-box').hidden && document.getElementById('agent-message').textContent.length > 0");
+  const am = await evaluate("document.getElementById('agent-message').textContent");
+  let amq = null; try { amq = JSON.parse(am.slice(am.indexOf("{"))); } catch {}
+  check("'Run with agent' hands over a code-built query (canonical JSON, asker origin)", amq && amq.schema === "common-cause-query/0.1" && amq.asker === cohort.asker.origin && amq.field === "notional", am.slice(0, 120));
+  await shot("01b-agent-mode.png", { full: false });
   await evaluate(`document.getElementById('ask').click(); true`);
   // Click consent cards: "always" for responders and tallies (one card per origin), so the poll needs no more cards.
   let cards = 0, firstCardShot = false;
@@ -91,7 +118,7 @@ try {
     if (["ready-to-file", "done", "error"].includes(phase)) break;
     const open = await evaluate("!document.getElementById('consent').hidden");
     if (open) {
-      if (!firstCardShot && cards === 2) { await shot("02-consent-card.png"); firstCardShot = true; }
+      if (!firstCardShot && cards === 2) { await shot("02-consent-card.png", { full: false }); firstCardShot = true; }
       await evaluate(`document.getElementById('c-always').click(); true`); cards++;
     }
     await sleep(60);
@@ -101,6 +128,8 @@ try {
   await shot("03-receipts-count.png");
   const count = await evaluate("JSON.stringify(window.__cc.flow.count)");
   check("count is 4 of 7 and filing allowed", /"count":4,"submitted":7/.test(count) && /"filing_allowed":true/.test(count), count);
+  const peers = await evaluate("[...document.querySelectorAll('#peers .peer .st')].map(e => e.textContent)");
+  check("all 7 receipts show both tallies acknowledged and no answer", peers.length === 7 && peers.every((t) => t.startsWith("receipt: both tallies") && t.includes("no answer in it")), peers.join(" | "));
   check("count text shown", (await evaluate("document.getElementById('count').textContent")).includes("4 of 7"));
   check("changelog flags v2.3.0", (await evaluate("document.getElementById('changelog').textContent")).includes("likely cause: 5 min"));
   await evaluate(`document.getElementById('step-4').scrollIntoView(); true`);
@@ -115,19 +144,47 @@ try {
   const filing = await evaluate("JSON.stringify(window.__cc.filing)");
   if (slowWrite) check("timeout shown as outcome unknown", filing.includes('"status":"unknown"') && (await evaluate("document.getElementById('filing').textContent")).includes("Outcome unknown"), filing);
   else check("incident filed", filing.includes('"status":"filed"') && filing.includes("QMD-INC-"), filing);
+  if (slowWrite) {
+    // Visitor checks the vendor's incident page, then re-sends by hand with the same key.
+    await evaluate(`[...document.querySelectorAll('#filing button')].find(b => b.textContent.includes('incident page')).click(); true`);
+    for (let i = 0; i < 100 && !(await evaluate("!!window.__cc.incidentCheck")); i++) {
+      if (await evaluate("!document.getElementById('consent').hidden")) await evaluate(`document.getElementById('c-once').click(); true`);
+      await sleep(100);
+    }
+    const chk = await evaluate("JSON.stringify(window.__cc.incidentCheck)");
+    check("incident page check finds the filing made during the timeout", /QMD-INC-/.test(chk), chk);
+    await shot(`${real ? "real-" : ""}06b-incident-check.png`);
+    const key1 = await evaluate("window.__cc.flow.draft.args.idempotency_key");
+    await evaluate(`document.getElementById('file').click(); true`);
+    await waitFor("!document.getElementById('consent').hidden");
+    check("re-send card says attempt 2 with the same key", (await evaluate("document.getElementById('consent-purpose').textContent")).includes(`${key1}; attempt 2`));
+    await evaluate(`document.getElementById('c-once').click(); true`);
+    await waitFor("window.__cc.filing && window.__cc.filing.status === 'filed'", 25000);
+    const again = await evaluate("JSON.stringify(window.__cc.filing)");
+    check("manual re-send replays the original incident (no second filing)", again.includes('"replayed":true'), again);
+    const sends = await evaluate("window.__cc.ledger.entries.filter(e => e.purpose === 'file_joint_incident').length");
+    check("exactly two filing sends on the wire: the timed-out one and the manual re-send", sends === 2, String(sends));
+  }
   await evaluate(`document.getElementById('step-5').scrollIntoView(); true`);
-  await shot(slowWrite ? "06-outcome-unknown.png" : "06-filed.png");
+  await shot(`${real ? "real-" : ""}${slowWrite ? "06-outcome-unknown" : "06-filed"}.png`);
   // Ledger completeness in the browser: compare with what the stub origins received.
-  const led = JSON.parse(await evaluate("JSON.stringify(window.__cc.ledger.entries.map(e => ({o: e.origin, s: e.sha256, c: e.consent, p: e.purpose})))"));
+  const led = JSON.parse(await evaluate("JSON.stringify(window.__cc.ledger.entries.map(e => ({o: e.origin, s: e.sha256, c: e.consent, p: e.purpose, r: e.response_summary})))"));
   if (stubs) {
     const { createHash } = await import("node:crypto");
     const got = stubs.log.map((l) => createHash("sha256").update(l.body).digest("hex")).sort();
-    check("ledger lists every request the other origins received (bytes hash match)", JSON.stringify(led.map((e) => e.s).sort()) === JSON.stringify(got), `${led.length} ledger entries, ${got.length} received`);
+    // Every received request is in the ledger; a ledger entry with no arrival must be one the
+    // page itself marked "outcome unknown" (a network error before it arrived).
+    const ledHashes = led.map((e) => e.s);
+    const missing = got.filter((h) => !ledHashes.includes(h));
+    const extra = led.filter((e) => !got.includes(e.s) && !/outcome unknown/.test(e.r));
+    check("ledger lists every request the other origins received (bytes hash match)", missing.length === 0 && extra.length === 0, `${led.length} ledger entries, ${got.length} received, ${missing.length} missing, ${extra.length} unexplained`);
     check("every request carried the asker origin header", stubs.log.every((l) => l.origin === cohort.asker.origin));
   }
   check("every ledger entry has a consent value", led.every((e) => e.c && e.c.startsWith("approved")));
   check("ledger panel rendered all entries", (await evaluate("document.querySelectorAll('#ledger li').length")) === led.length);
   const csp = consoleLines.filter((l) => /Content Security Policy|EXCEPTION/.test(l));
+  check("consent modal is really invisible when closed", await evaluate("getComputedStyle(document.getElementById('consent')).display === 'none'"));
+  check("LLM checkbox not shown without a server key", await evaluate("getComputedStyle(document.getElementById('llm-toggle')).display === 'none'"));
   check("no CSP violations or page exceptions", csp.length === 0, csp.join(" | "));
   await evaluate(`window.scrollTo(0,0); true`);
   await shot("07-ledger.png");
@@ -137,7 +194,7 @@ try {
 } finally {
   report.console = consoleLines;
   report.finished = new Date().toISOString();
-  writeFileSync(join(out, slowWrite ? "browser-run-timeout.json" : "browser-run.json"), JSON.stringify(report, null, 2));
+  writeFileSync(join(out, `browser-run${real ? "-real" : ""}${slowWrite ? "-timeout" : ""}.json`), JSON.stringify(report, null, 2));
   await cleanup();
   const failed = report.checks.filter((c) => !c.ok).length;
   console.log(failed ? `${failed} check(s) failed` : "all browser checks passed");
