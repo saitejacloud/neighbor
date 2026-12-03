@@ -1,0 +1,2631 @@
+{
+  "options": {
+    "chrome": "/tmp/ccm1/chrome-nosandbox.sh",
+    "direction": "both",
+    "sameHost": false,
+    "noBridge": false,
+    "guesthouse": null,
+    "tours": null,
+    "pizza": null,
+    "out": null,
+    "help": false
+  },
+  "served": {
+    "caller": "/tmp/linking-check-IhbGW0/sites/caller_site",
+    "guesthouse": "/workspace/agentic-web-spec/examples/guesthouse_agentified",
+    "tours": "/workspace/agentic-web-spec/examples/harbor_tours_agentified",
+    "pizza": "/workspace/agentic-web-spec/examples/marrow_point_pizza_agentified"
+  },
+  "setupError": null,
+  "results": [
+    {
+      "id": "C1",
+      "direction": "caller-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (375 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: none (got none)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools none; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 375 ms",
+        "the partner served 21 requests; the caller's own page had 1 website_* tools; the partner's manifest lists 8",
+        "the calling page's action note after the call: \"Remote action bridge: No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only.\"",
+        "the partner's bridge shares with this caller: nothing"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C1-caller-to-gh.json"
+    },
+    {
+      "id": "C2",
+      "direction": "caller-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (352 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-4.1-nano (3 requests: gpt-4.1-nano)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: none (got none)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools none; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on gpt-4.1-nano",
+        "consent to the partner's answer: 352 ms",
+        "the partner served 21 requests; the caller's own page had 1 website_* tools; the partner's manifest lists 8",
+        "the calling page's action note after the call: \"Remote action bridge: No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only.\"",
+        "the partner's bridge shares with this caller: nothing"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-caller-to-gh.json"
+    },
+    {
+      "id": "C3",
+      "direction": "caller-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to 127.0.0.1:8080 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact 127.0.0.1:8080. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-caller-to-gh.json"
+    },
+    {
+      "id": "C4",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (372 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Marrow Point Harbor Tours\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows localhost:8081"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://localhost:8081/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /marrow_point_harbor_tours.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure (got website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 372 ms",
+        "the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 9",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures, book_departure"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-gh-to-tours.json"
+    },
+    {
+      "id": "C2",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (361 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Marrow Point Harbor Tours\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows localhost:8081"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://localhost:8081/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /marrow_point_harbor_tours.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure (got website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_tours_state, website_get_good_to_know, website_find_departures, website_book_departure; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 361 ms",
+        "the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 9",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures, book_departure"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-gh-to-tours.json"
+    },
+    {
+      "id": "C3",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to localhost:8081 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact localhost:8081. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-gh-to-tours.json"
+    },
+    {
+      "id": "C9",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (10 of 10)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_tours_state said status succeeded; result keys today,bookable,nextDays,tours,harborDuesPerPassenger,limits,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_tours_state; the partner served 40 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-gh-to-tours.json"
+    },
+    {
+      "id": "C10",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "one chat prompt to open Marrow Point Harbor Tours's window (\"Marrow Point Harbor Tours will open its own window, so you can check and finish this there. Opens on localhost:8081 Open Marrow Point Harbor Tours Cancel\")"
+        },
+        {
+          "ok": true,
+          "text": "the calling page showed no dialog of its own (0)"
+        },
+        {
+          "ok": true,
+          "text": "the window opened on the partner's bridge page (http://localhost:8081/bridge/action-bridge.html)"
+        },
+        {
+          "ok": true,
+          "text": "the window showed its form and the check submitted it"
+        },
+        {
+          "ok": true,
+          "text": "the write's receipt says succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has code HT-4U5R"
+        },
+        {
+          "ok": true,
+          "text": "the result has only ok, code, status, trips, total, cancelBy, note (ok, code, status, trips, total, cancelBy, note)"
+        },
+        {
+          "ok": true,
+          "text": "no model request held a detail typed in the window ()"
+        },
+        {
+          "ok": true,
+          "text": "the write's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_book_departure said status succeeded; result keys ok,code,status,trips,total,cancelBy,note\")"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_book_departure; the window booked or ordered"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C10-gh-to-tours.json"
+    },
+    {
+      "id": "C11",
+      "direction": "gh-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "one chat prompt to open Marrow Point Harbor Tours's window (\"Marrow Point Harbor Tours will open its own window, so you can check and finish this there. Opens on localhost:8081 Open Marrow Point Harbor Tours Cancel\")"
+        },
+        {
+          "ok": true,
+          "text": "the calling page showed no dialog of its own (0)"
+        },
+        {
+          "ok": true,
+          "text": "the window opened on the partner's bridge page (http://localhost:8081/bridge/action-bridge.html)"
+        },
+        {
+          "ok": true,
+          "text": "the window showed its form and the check cancelled it"
+        },
+        {
+          "ok": true,
+          "text": "the write's receipt says succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result says the visitor cancelled (The visitor cancelled in the booking window. Nothing was booked.)"
+        },
+        {
+          "ok": true,
+          "text": "no model request held a detail typed in the window ()"
+        },
+        {
+          "ok": true,
+          "text": "the write's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_book_departure said status succeeded; result keys ok,reason; reason The visitor cancelled in the booking window. Nothing was booked.\")"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_book_departure; the window was cancelled"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C11-gh-to-tours.json"
+    },
+    {
+      "id": "C4",
+      "direction": "tours-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (353 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay (got website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 353 ms",
+        "the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 8",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-tours-to-gh.json"
+    },
+    {
+      "id": "C2",
+      "direction": "tours-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (359 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay (got website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 359 ms",
+        "the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 8",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-tours-to-gh.json"
+    },
+    {
+      "id": "C3",
+      "direction": "tours-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to 127.0.0.1:8080 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact 127.0.0.1:8080. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-tours-to-gh.json"
+    },
+    {
+      "id": "C9",
+      "direction": "tours-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (10 of 10)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_guesthouse_state said status succeeded; result keys today,rooms,extras,terms,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_guesthouse_state; the partner served 40 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-tours-to-gh.json"
+    },
+    {
+      "id": "C4",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (349 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Little Oven Pizza\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows [::1]:8083"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://[::1]:8083/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /little_oven_pizza.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_restaurant_state, website_place_order (got website_get_restaurant_state, website_place_order)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_restaurant_state, website_place_order; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 349 ms",
+        "the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_restaurant_state, place_order"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-gh-to-pizza.json"
+    },
+    {
+      "id": "C2",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (348 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Little Oven Pizza\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows [::1]:8083"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://[::1]:8083/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /little_oven_pizza.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_restaurant_state, website_place_order (got website_get_restaurant_state, website_place_order)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_restaurant_state, website_place_order; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 348 ms",
+        "the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_restaurant_state, place_order"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-gh-to-pizza.json"
+    },
+    {
+      "id": "C3",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to [::1]:8083 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact [::1]:8083. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-gh-to-pizza.json"
+    },
+    {
+      "id": "C9",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (8 of 8)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_restaurant_state said status succeeded; result keys today,menu,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_restaurant_state; the partner served 28 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-gh-to-pizza.json"
+    },
+    {
+      "id": "C10",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "one chat prompt to open Little Oven Pizza's window (\"Little Oven Pizza will open its own window, so you can check and finish this there. Opens on [::1]:8083 Open Little Oven Pizza Cancel\")"
+        },
+        {
+          "ok": true,
+          "text": "the calling page showed no dialog of its own (0)"
+        },
+        {
+          "ok": true,
+          "text": "the window opened on the partner's bridge page (http://[::1]:8083/bridge/action-bridge.html)"
+        },
+        {
+          "ok": true,
+          "text": "the window showed its form and the check submitted it"
+        },
+        {
+          "ok": true,
+          "text": "the write's receipt says succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has orderId DEMO-1796282816799"
+        },
+        {
+          "ok": true,
+          "text": "the result has only ok, orderId, items, total, fulfillment, when, note (ok, orderId, items, total, fulfillment, when, note)"
+        },
+        {
+          "ok": true,
+          "text": "no model request held a detail typed in the window ()"
+        },
+        {
+          "ok": true,
+          "text": "the write's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_place_order said status succeeded; result keys ok,orderId,items,total,fulfillment,when,note\")"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_place_order; the window booked or ordered"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C10-gh-to-pizza.json"
+    },
+    {
+      "id": "C11",
+      "direction": "gh-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "one chat prompt to open Little Oven Pizza's window (\"Little Oven Pizza will open its own window, so you can check and finish this there. Opens on [::1]:8083 Open Little Oven Pizza Cancel\")"
+        },
+        {
+          "ok": true,
+          "text": "the calling page showed no dialog of its own (0)"
+        },
+        {
+          "ok": true,
+          "text": "the window opened on the partner's bridge page (http://[::1]:8083/bridge/action-bridge.html)"
+        },
+        {
+          "ok": true,
+          "text": "the window showed its form and the check cancelled it"
+        },
+        {
+          "ok": true,
+          "text": "the write's receipt says succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result says the visitor cancelled (The visitor cancelled in the order window. Nothing was ordered.)"
+        },
+        {
+          "ok": true,
+          "text": "no model request held a detail typed in the window ()"
+        },
+        {
+          "ok": true,
+          "text": "the write's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_place_order said status succeeded; result keys ok,reason; reason The visitor cancelled in the order window. Nothing was ordered.\")"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_place_order; the window was cancelled"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C11-gh-to-pizza.json"
+    },
+    {
+      "id": "C4",
+      "direction": "pizza-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (351 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay (got website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 351 ms",
+        "the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 8",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-pizza-to-gh.json"
+    },
+    {
+      "id": "C2",
+      "direction": "pizza-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (359 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Tidewhistle Guesthouse\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows 127.0.0.1:8080"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://127.0.0.1:8080/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /tidewhistle_guesthouse.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay (got website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 359 ms",
+        "the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 8",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-pizza-to-gh.json"
+    },
+    {
+      "id": "C3",
+      "direction": "pizza-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to 127.0.0.1:8080 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact 127.0.0.1:8080. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-pizza-to-gh.json"
+    },
+    {
+      "id": "C9",
+      "direction": "pizza-to-gh",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (10 of 10)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_guesthouse_state said status succeeded; result keys today,rooms,extras,terms,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to 127.0.0.1:8080 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_guesthouse_state; the partner served 40 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-pizza-to-gh.json"
+    },
+    {
+      "id": "C4",
+      "direction": "tours-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (344 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Little Oven Pizza\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows [::1]:8083"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://[::1]:8083/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /little_oven_pizza.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_restaurant_state (got website_get_restaurant_state)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_restaurant_state; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 344 ms",
+        "the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_restaurant_state"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-tours-to-pizza.json"
+    },
+    {
+      "id": "C2",
+      "direction": "tours-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (350 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Little Oven Pizza\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows [::1]:8083"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://[::1]:8083/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /little_oven_pizza.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_restaurant_state (got website_get_restaurant_state)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_restaurant_state; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 350 ms",
+        "the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_restaurant_state"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-tours-to-pizza.json"
+    },
+    {
+      "id": "C3",
+      "direction": "tours-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to [::1]:8083 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact [::1]:8083. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-tours-to-pizza.json"
+    },
+    {
+      "id": "C9",
+      "direction": "tours-to-pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (8 of 8)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_restaurant_state said status succeeded; result keys today,menu,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to [::1]:8083 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_restaurant_state; the partner served 28 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-tours-to-pizza.json"
+    },
+    {
+      "id": "C4",
+      "direction": "pizza-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (410 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Marrow Point Harbor Tours\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows localhost:8081"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://localhost:8081/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /marrow_point_harbor_tours.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used gpt-5.2 (3 requests: gpt-5.2)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_tours_state, website_get_good_to_know, website_find_departures (got website_get_tours_state, website_get_good_to_know, website_find_departures)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_tours_state, website_get_good_to_know, website_find_departures; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "visitor model; every model call expected on gpt-5.2",
+        "consent to the partner's answer: 410 ms",
+        "the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 9",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-pizza-to-tours.json"
+    },
+    {
+      "id": "C2",
+      "direction": "pizza-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "the partner ran"
+        },
+        {
+          "ok": true,
+          "text": "the partner answered under 5 s after consent (418 ms)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the label \"Marrow Point Harbor Tours\""
+        },
+        {
+          "ok": true,
+          "text": "the card shows localhost:8081"
+        },
+        {
+          "ok": true,
+          "text": "the card shows the whole request"
+        },
+        {
+          "ok": true,
+          "text": "the frame loaded http://localhost:8081/bridge/action-bridge.html with sandbox \"allow-scripts allow-same-origin\""
+        },
+        {
+          "ok": true,
+          "text": "the partner served only its public files, bridge/, runtime/ and the site modules its bridge imports (also: )"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /marrow_point_harbor_tours.network.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /links.json"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/action-bridge.html"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/agent-manifest.json"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog"
+        },
+        {
+          "ok": true,
+          "text": "only router requests carry the key (also: )"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        },
+        {
+          "ok": true,
+          "text": "every chat request went to the mock router (also: )"
+        },
+        {
+          "ok": true,
+          "text": "every chat request used alibaba/qwen3.8-flash (3 requests: alibaba/qwen3.8-flash)"
+        },
+        {
+          "ok": true,
+          "text": "every chat request carried the visitor's key"
+        },
+        {
+          "ok": true,
+          "text": "the partner made a model call"
+        },
+        {
+          "ok": true,
+          "text": "the partner was offered exactly the reads its site shares with this caller: website_get_tours_state, website_get_good_to_know, website_find_departures (got website_get_tours_state, website_get_good_to_know, website_find_departures)"
+        },
+        {
+          "ok": true,
+          "text": "the partner's answer, with its website tools and no no-actions note, reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website tools website_get_tours_state, website_get_good_to_know, website_find_departures; no-actions note no.\")"
+        }
+      ],
+      "notes": [
+        "no visitor model; every model call expected on alibaba/qwen3.8-flash",
+        "consent to the partner's answer: 418 ms",
+        "the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 9",
+        "both sites name alibaba/qwen3.8-flash, so the partner was served naming gpt-4o-mini, to show which site chose the partner's model",
+        "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
+        "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-pizza-to-tours.json"
+    },
+    {
+      "id": "C3",
+      "direction": "pizza-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "no request at all to localhost:8081 (browser 0, server 0)"
+        },
+        {
+          "ok": true,
+          "text": "no bridge frame"
+        },
+        {
+          "ok": true,
+          "text": "the partner made no model call"
+        },
+        {
+          "ok": true,
+          "text": "the caller said the visitor declined (\"CALLER_FINAL: The user declined to contact localhost:8081. Proceed without it and note that to the user.\")"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-pizza-to-tours.json"
+    },
+    {
+      "id": "C9",
+      "direction": "pizza-to-tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the driver ran without error (null)"
+        },
+        {
+          "ok": true,
+          "text": "the turn ended (ended)"
+        },
+        {
+          "ok": true,
+          "text": "exactly one consent card (1)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served its bridge page for the catalog and again for the read (2 times)"
+        },
+        {
+          "ok": true,
+          "text": "the partner served /bridge/bridge-actions.js"
+        },
+        {
+          "ok": true,
+          "text": "the bridge fetched the partner's page for its facts"
+        },
+        {
+          "ok": true,
+          "text": "no \"Continue at\" dialog: a read needs no window"
+        },
+        {
+          "ok": true,
+          "text": "the read succeeded (succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the result has the page's facts with their text (10 of 10)"
+        },
+        {
+          "ok": true,
+          "text": "no fact link points into the bridge folder ()"
+        },
+        {
+          "ok": true,
+          "text": "the read's result reached the caller (\"CALLER_FINAL: PARTNER_ANSWER: website_get_tours_state said status succeeded; result keys today,bookable,nextDays,tours,harborDuesPerPassenger,limits,pageFacts\")"
+        },
+        {
+          "ok": true,
+          "text": "no request to localhost:8081 has Authorization or the nsweb_byok_profiles_v1 cookie ()"
+        }
+      ],
+      "notes": [
+        "the partner's agent called website_get_tours_state; the partner served 40 requests"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-pizza-to-tours.json"
+    },
+    {
+      "id": "C5",
+      "direction": "caller",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page booted and ran the check (null)"
+        },
+        {
+          "ok": true,
+          "text": "the keyless read check returned succeeded (get_desk_state: succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the status shows \"1 website actions connected\" (\"1 website actions connected\")"
+        },
+        {
+          "ok": true,
+          "text": "every agentTools action is registered on the page or shared by the bridge (missing: )"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-caller.json"
+    },
+    {
+      "id": "C6",
+      "direction": "caller",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page loaded (null)"
+        },
+        {
+          "ok": true,
+          "text": "the body reads \"Open this page through an agent action.\" (\"Open this page through an agent action.\")"
+        },
+        {
+          "ok": true,
+          "text": "the console has no errors ()"
+        },
+        {
+          "ok": true,
+          "text": "the bridge loaded none of the page or the files that start it ()"
+        }
+      ],
+      "notes": [
+        "site modules the bridge loaded: none"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-caller.json"
+    },
+    {
+      "id": "C5",
+      "direction": "guesthouse",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page booted and ran the check (null)"
+        },
+        {
+          "ok": true,
+          "text": "the keyless read check returned succeeded (get_guesthouse_state: succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the status shows \"8 website actions connected\" (\"8 website actions connected\")"
+        },
+        {
+          "ok": true,
+          "text": "every agentTools action is registered on the page or shared by the bridge (missing: )"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-guesthouse.json"
+    },
+    {
+      "id": "C6",
+      "direction": "guesthouse",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page loaded (null)"
+        },
+        {
+          "ok": true,
+          "text": "the body reads \"Open this page through an agent action.\" (\"Open this page through an agent action.\")"
+        },
+        {
+          "ok": true,
+          "text": "the console has no errors ()"
+        },
+        {
+          "ok": true,
+          "text": "the bridge loaded none of the page or the files that start it ()"
+        }
+      ],
+      "notes": [
+        "site modules the bridge loaded: /js/booking-page.js, /js/house-policies.js, /js/guesthouse-data.js, /js/reservation-book.js, /js/booking-facts.js, /js/price-calculator.js, /js/calendar.js, /js/stay-rules.js"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-guesthouse.json"
+    },
+    {
+      "id": "C5",
+      "direction": "tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page booted and ran the check (null)"
+        },
+        {
+          "ok": true,
+          "text": "the keyless read check returned succeeded (get_tours_state: succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the status shows \"8 website actions connected\" (\"8 website actions connected\")"
+        },
+        {
+          "ok": true,
+          "text": "every agentTools action is registered on the page or shared by the bridge (missing: )"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-tours.json"
+    },
+    {
+      "id": "C6",
+      "direction": "tours",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page loaded (null)"
+        },
+        {
+          "ok": true,
+          "text": "the body reads \"Open this page through an agent action.\" (\"Open this page through an agent action.\")"
+        },
+        {
+          "ok": true,
+          "text": "the console has no errors ()"
+        },
+        {
+          "ok": true,
+          "text": "the bridge loaded none of the page or the files that start it ()"
+        }
+      ],
+      "notes": [
+        "site modules the bridge loaded: /js/good-to-know.js, /js/tours-page.js, /js/trip-book.js, /js/calendar.js, /js/fare-calculator.js, /js/tour-data.js, /js/trip-rules.js"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-tours.json"
+    },
+    {
+      "id": "C5",
+      "direction": "pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page booted and ran the check (null)"
+        },
+        {
+          "ok": true,
+          "text": "the keyless read check returned succeeded (get_restaurant_state: succeeded)"
+        },
+        {
+          "ok": true,
+          "text": "the status shows \"4 website actions connected\" (\"4 website actions connected\")"
+        },
+        {
+          "ok": true,
+          "text": "every agentTools action is registered on the page or shared by the bridge (missing: )"
+        }
+      ],
+      "notes": [],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-pizza.json"
+    },
+    {
+      "id": "C6",
+      "direction": "pizza",
+      "status": "passed",
+      "checks": [
+        {
+          "ok": true,
+          "text": "the page loaded (null)"
+        },
+        {
+          "ok": true,
+          "text": "the body reads \"Open this page through an agent action.\" (\"Open this page through an agent action.\")"
+        },
+        {
+          "ok": true,
+          "text": "the console has no errors ()"
+        },
+        {
+          "ok": true,
+          "text": "the bridge loaded none of the page or the files that start it ()"
+        }
+      ],
+      "notes": [
+        "site modules the bridge loaded: /script.js"
+      ],
+      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-pizza.json"
+    }
+  ]
+}

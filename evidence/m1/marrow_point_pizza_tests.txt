@@ -1,0 +1,42 @@
+$ node --test "examples/marrow_point_pizza_agentified/tests/*.test.mjs"
+✔ network is valid, has no demo mode and keeps its grounding and partner rules (6.550784ms)
+✔ the shared action is a read for the callers it lists, with the page's input (2.810142ms)
+✔ the shared order is for the guesthouse and confirmed in this site's window (0.245582ms)
+✔ the shared order keeps the visitor's name and address in the window (0.880972ms)
+✔ the shared state read matches the page's, without the cart and the order (59.079231ms)
+✔ agentTools are local-only page actions or shared bridge actions, with no TODO left (1.614823ms)
+✔ the front agent is offered both partner networks (3.289779ms)
+✔ front agent reads page state through a website tool (4.929017ms)
+ℹ Each model call sends 6279 characters of system prompt and 4997 of tool definitions.
+✔ the read action gives today, the menu, the page facts and the cart (2.289988ms)
+✔ the add tool changes the cart and refuses an unknown ID (12.651562ms)
+✔ the set tool sets exact quantities and refuses bad lines (9.319254ms)
+✔ the cart operations refuse by returning and change nothing (3.551019ms)
+✔ line totals and the cart total match the menu prices (5.555444ms)
+✔ the page's own buttons use the same operations and keep focus in the cart (5.064059ms)
+✔ irreversible action needs confirmation and a decline changes nothing (4.593701ms)
+✔ each irreversible action has its own dialog words (0.378662ms)
+✔ the page has no template text left (0.151288ms)
+✔ the dialog shows the real call and changes nothing (3.512888ms)
+✔ only the dialog's confirm button confirms (2.861902ms)
+✔ a call the site would refuse opens no dialog (13.318776ms)
+✔ an order from an empty cart opens no dialog (3.304286ms)
+✔ the order takes only pickup or delivery (3.337874ms)
+✔ the page's own form shows the site's messages (2.838672ms)
+✔ a partner's action with the same name gets the runtime's dialog (3.037446ms)
+✔ a chat form that bundles the irreversible action runs nothing (3.522365ms)
+✔ other chat forms with several actions get the runtime's dialog (0.173265ms)
+✔ the consent card gets focus, and focus then returns to the chat (0.23973ms)
+✔ a visitor typing in the page's form keeps focus when a consent card appears (0.096997ms)
+✔ an add and an order work in one visitor message (4.259545ms)
+✔ each text field at its limit is accepted (10.526038ms)
+✔ an approved order stores the same record as the page's own form (6.925324ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.614025
+exit=0

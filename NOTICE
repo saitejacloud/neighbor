@@ -1,0 +1,9 @@
+Common Cause
+Copyright 2026 the Common Cause authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes, unchanged, the browser runtime from the agentify-website skill of
+https://github.com/cognizant-ai-labs/agentic-web (Apache License 2.0), copied
+from commit d6d15911048b46b74f7e5a212ebc55b3daf97951 into each site's runtime/
+folder. See THIRD_PARTY.md.

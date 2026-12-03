@@ -1,0 +1,67 @@
+# servers: serve_site.mjs guesthouse :18080 (--open-as 127.0.0.1), harbor_tours :18081 (--open-as localhost), pizza 127.0.0.1:18083 (ports shifted from README's 8080/8081/8083 to avoid clashes on the shared box)
+$ node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:18080/tidewhistle_guesthouse --origin http://localhost:18081
+Partner network: http://127.0.0.1:18080/tidewhistle_guesthouse
+Caller origin: http://localhost:18081
+Read: http://127.0.0.1:18080/agent-manifest.json (200)
+Read: http://127.0.0.1:18080/tidewhistle_guesthouse.network.json (200)
+Read: http://127.0.0.1:18080/links.json (200)
+Read: http://127.0.0.1:18080/bridge/action-bridge.html (200)
+Read: http://127.0.0.1:18080/runtime/action-bridge.js (200)
+Read: http://127.0.0.1:18080/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:18080/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads http://127.0.0.1:18080/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Tidewhistle Guesthouse website. You help visitors find, book and cancel room and suite stays, with extras like breakfast and parking."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - tidewhistle_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      partner network http://localhost:8081/marrow_point_harbor_tours (asks the visitor first)
+      partner network http://[::1]:8083/little_oven_pizza (asks the visitor first)
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:18080"
+  tools of the calling agent: "http://127.0.0.1:18080/tidewhistle_guesthouse"
+  link_labels in the .hocon: "http://127.0.0.1:18080/tidewhistle_guesthouse": "Tidewhistle Guesthouse Assistant" (suggested; write your own)
+  Tool name the model sees: tidewhistle_guesthouse
+
+OK: http://127.0.0.1:18080/tidewhistle_guesthouse can be called from http://localhost:18081.
+exit=0
+$ node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:18083/little_oven_pizza
+Partner network: http://127.0.0.1:18083/little_oven_pizza
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:18083/agent-manifest.json (200)
+Read: http://127.0.0.1:18083/little_oven_pizza.network.json (200)
+Read: http://127.0.0.1:18083/links.json (200)
+Read: http://127.0.0.1:18083/bridge/action-bridge.html (200)
+Read: http://127.0.0.1:18083/runtime/action-bridge.js (200)
+Read: http://127.0.0.1:18083/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:18083/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads http://127.0.0.1:18083/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Little Oven Pizza website. You help visitors of this pizza restaurant in Marrow Point with its pizzas, ingredients and allergens, pickup and delivery orders, its address and its opening hours."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - little_oven_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      partner network http://127.0.0.1:8080/tidewhistle_guesthouse (asks the visitor first)
+      partner network http://localhost:8081/marrow_point_harbor_tours (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:18083"
+  tools of the calling agent: "http://127.0.0.1:18083/little_oven_pizza"
+  link_labels in the .hocon: "http://127.0.0.1:18083/little_oven_pizza": "Little Oven Pizza Assistant" (suggested; write your own)
+  Tool name the model sees: little_oven_pizza
+
+OK: http://127.0.0.1:18083/little_oven_pizza can be called from other sites.
+exit=0
+$ curl -sI http://127.0.0.1:18083/agent-manifest.json
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Content-Length: 2400
+Date: Thu, 03 Dec 2026 07:25:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

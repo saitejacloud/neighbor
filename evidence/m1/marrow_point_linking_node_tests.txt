@@ -1,0 +1,94 @@
+$ node --test tests/linking/linking.test.mjs
+✔ L1 fixture caller -> guesthouse: one card, then the partner's files and bridge, on the caller's model (43.122399ms)
+✔ L2 fixture caller -> guesthouse: the visitor's model is used by both sites (9.203479ms)
+✔ L3 fixture caller -> guesthouse: a decline contacts no one (4.522628ms)
+✔ L5 fixture caller -> guesthouse: the partner is not offered a call back (6.550466ms)
+ℹ The partner's network does not call http://localhost:8082/marrow_point_visitor_desk, so the test adds that call.
+✔ L6 fixture caller -> guesthouse: a second call is skipped and the partner runs once (6.515448ms)
+ℹ Consent cards shown: 2
+✔ L7 fixture caller -> guesthouse: a partner missing from allowed_peers is refused (3.236297ms)
+ℹ Consent cards shown: 1
+✔ L9 fixture caller -> guesthouse: a partner that fails validation never runs (4.893979ms)
+﹣ L11 fixture caller -> guesthouse: the partner reads what its site shares, in a frame on its own origin (2.154686ms) # The partner's site does not share website_search_rooms with http://localhost:8082, so its agents never get it (L1 and L4 check that).
+✔ L4 guesthouse -> tour site: one card, then the partner's files and bridge, on the caller's model (11.292411ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 guesthouse -> tour site: the visitor's model is used by both sites (10.114456ms)
+✔ L3 guesthouse -> tour site: a decline contacts no one (4.813259ms)
+✔ L5 guesthouse -> tour site: the partner is not offered a call back (4.897908ms)
+✔ L6 guesthouse -> tour site: a second call is skipped and the partner runs once (6.313323ms)
+ℹ Consent cards shown: 2
+✔ L7 guesthouse -> tour site: a partner missing from allowed_peers is refused (4.232206ms)
+ℹ Consent cards shown: 1
+✔ L9 guesthouse -> tour site: a partner that fails validation never runs (4.205652ms)
+✔ L11 guesthouse -> tour site: the partner reads what its site shares, in a frame on its own origin (16.423734ms)
+✔ L4 tour site -> guesthouse: one card, then the partner's files and bridge, on the caller's model (7.223235ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 tour site -> guesthouse: the visitor's model is used by both sites (5.442916ms)
+✔ L3 tour site -> guesthouse: a decline contacts no one (3.310451ms)
+✔ L5 tour site -> guesthouse: the partner is not offered a call back (5.766844ms)
+✔ L6 tour site -> guesthouse: a second call is skipped and the partner runs once (5.245405ms)
+ℹ Consent cards shown: 2
+✔ L7 tour site -> guesthouse: a partner missing from allowed_peers is refused (3.179978ms)
+ℹ Consent cards shown: 1
+✔ L9 tour site -> guesthouse: a partner that fails validation never runs (4.748405ms)
+✔ L11 tour site -> guesthouse: the partner reads what its site shares, in a frame on its own origin (7.110391ms)
+✔ L4 guesthouse -> pizza site: one card, then the partner's files and bridge, on the caller's model (7.097186ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 guesthouse -> pizza site: the visitor's model is used by both sites (4.590942ms)
+✔ L3 guesthouse -> pizza site: a decline contacts no one (2.648826ms)
+✔ L5 guesthouse -> pizza site: the partner is not offered a call back (5.731818ms)
+✔ L6 guesthouse -> pizza site: a second call is skipped and the partner runs once (4.263145ms)
+ℹ Consent cards shown: 2
+✔ L7 guesthouse -> pizza site: a partner missing from allowed_peers is refused (3.064877ms)
+ℹ Consent cards shown: 1
+✔ L9 guesthouse -> pizza site: a partner that fails validation never runs (4.94215ms)
+﹣ L11 guesthouse -> pizza site: the partner reads what its site shares, in a frame on its own origin (2.254372ms) # The partner's only read also reads its page's HTML, which needs a browser. The Chrome check runs it.
+✔ L4 pizza site -> guesthouse: one card, then the partner's files and bridge, on the caller's model (4.40673ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 pizza site -> guesthouse: the visitor's model is used by both sites (5.585621ms)
+✔ L3 pizza site -> guesthouse: a decline contacts no one (4.683275ms)
+✔ L5 pizza site -> guesthouse: the partner is not offered a call back (4.464871ms)
+✔ L6 pizza site -> guesthouse: a second call is skipped and the partner runs once (4.794967ms)
+ℹ Consent cards shown: 2
+✔ L7 pizza site -> guesthouse: a partner missing from allowed_peers is refused (4.209115ms)
+ℹ Consent cards shown: 1
+✔ L9 pizza site -> guesthouse: a partner that fails validation never runs (3.703763ms)
+✔ L11 pizza site -> guesthouse: the partner reads what its site shares, in a frame on its own origin (5.967909ms)
+✔ L4 tour site -> pizza site: one card, then the partner's files and bridge, on the caller's model (6.758154ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 tour site -> pizza site: the visitor's model is used by both sites (4.781122ms)
+✔ L3 tour site -> pizza site: a decline contacts no one (2.66903ms)
+✔ L5 tour site -> pizza site: the partner is not offered a call back (4.834429ms)
+✔ L6 tour site -> pizza site: a second call is skipped and the partner runs once (6.305567ms)
+ℹ Consent cards shown: 2
+✔ L7 tour site -> pizza site: a partner missing from allowed_peers is refused (3.628494ms)
+ℹ Consent cards shown: 1
+✔ L9 tour site -> pizza site: a partner that fails validation never runs (4.738378ms)
+﹣ L11 tour site -> pizza site: the partner reads what its site shares, in a frame on its own origin (5.332842ms) # The partner's only read also reads its page's HTML, which needs a browser. The Chrome check runs it.
+✔ L4 pizza site -> tour site: one card, then the partner's files and bridge, on the caller's model (4.578834ms)
+ℹ Both sites name alibaba/qwen3.8-flash, so the partner's network is served naming gpt-4o-mini, to show which site chose the partner's model.
+✔ L2 pizza site -> tour site: the visitor's model is used by both sites (4.631826ms)
+✔ L3 pizza site -> tour site: a decline contacts no one (2.636751ms)
+✔ L5 pizza site -> tour site: the partner is not offered a call back (5.928698ms)
+✔ L6 pizza site -> tour site: a second call is skipped and the partner runs once (7.043777ms)
+ℹ Consent cards shown: 2
+✔ L7 pizza site -> tour site: a partner missing from allowed_peers is refused (5.112556ms)
+ℹ Consent cards shown: 1
+✔ L9 pizza site -> tour site: a partner that fails validation never runs (7.057407ms)
+✔ L11 pizza site -> tour site: the partner reads what its site shares, in a frame on its own origin (5.667968ms)
+✔ L10 fixture caller -> tour site -> guesthouse: each hop asks first, all on the caller's model (5.614516ms)
+✔ L10 fixture caller -> tour site -> guesthouse: the tour site's own allowed_peers refuses the second hop (3.475954ms)
+✔ L8 the guesthouse keeps the skill's runtime and rules, and builds clean (61.929243ms)
+✔ L8 the tour site keeps the skill's runtime and rules, and builds clean (64.571419ms)
+✔ L8 the pizza site keeps the skill's runtime and rules, and builds clean (63.564401ms)
+✔ L8 the caller test site keeps the template's rules and builds clean (47.648709ms)
+✔ L8 the partner test site keeps the template's rules and builds clean (47.069646ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 719.914588
+exit=0

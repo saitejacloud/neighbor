@@ -1,0 +1,12 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+# Rebuildable output only. Source and notes never go in these folders.
+dist/
+build/
+out/
+coverage/
+target/
+.cache/

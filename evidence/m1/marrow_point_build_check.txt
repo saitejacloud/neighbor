@@ -1,0 +1,67 @@
+$ git rev-parse HEAD
+d6d15911048b46b74f7e5a212ebc55b3daf97951
+$ node --version
+v24.22.1
+$ node skills/agentify-website/scripts/build_network.mjs examples/marrow_point_pizza_agentified/little_oven_pizza.hocon --manifest examples/marrow_point_pizza_agentified/agent-manifest.json --check
+Network: little_oven_pizza
+Front agent: little_oven_assistant
+Agents: 1
+  - little_oven_assistant: 4230 instruction chars (+1612 CRUSE context added by the runtime); tools: [http://127.0.0.1:8080/tidewhistle_guesthouse, http://localhost:8081/marrow_point_harbor_tours]
+Website tools from actions.agentTools: website_get_restaurant_state, website_add_to_cart, website_set_cart_quantities, website_place_demo_order, website_place_order
+  On this site's page, an agent gets the ones the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Added to every agent by the runtime: render_cruse
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
+Partner tools: tidewhistle_guesthouse -> http://127.0.0.1:8080/tidewhistle_guesthouse ("Tidewhistle Guesthouse")
+  Before hosting: http://127.0.0.1:8080/tidewhistle_guesthouse works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+Partner tools: marrow_point_harbor_tours -> http://localhost:8081/marrow_point_harbor_tours ("Marrow Point Harbor Tours")
+  Before hosting: http://localhost:8081/marrow_point_harbor_tours works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+OK: these files are up to date:
+  - examples/marrow_point_pizza_agentified/little_oven_pizza.network.json
+  - examples/marrow_point_pizza_agentified/agent-mcp.json
+  - examples/marrow_point_pizza_agentified/.well-known/nsdeploy.json
+  - examples/marrow_point_pizza_agentified/.well-known/nsdeploy-agent.json
+  - examples/marrow_point_pizza_agentified/bridge/action-bridge.html
+  - examples/marrow_point_pizza_agentified/bridge/agent-manifest.json
+exit=0
+$ node skills/agentify-website/scripts/build_network.mjs examples/harbor_tours_agentified/marrow_point_harbor_tours.hocon --manifest examples/harbor_tours_agentified/agent-manifest.json --check
+Network: marrow_point_harbor_tours
+Front agent: harbor_tours_assistant
+Agents: 1
+  - harbor_tours_assistant: 4187 instruction chars (+1612 CRUSE context added by the runtime); tools: [http://127.0.0.1:8080/tidewhistle_guesthouse, http://[::1]:8083/little_oven_pizza]
+Website tools from actions.agentTools: website_get_tours_state, website_get_good_to_know, website_find_departures, website_add_trip_to_basket, website_remove_trip_from_basket, website_reserve_basket, website_look_up_reservation, website_cancel_reservation, website_book_departure
+  On this site's page, an agent gets the ones the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Added to every agent by the runtime: render_cruse
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
+Partner tools: tidewhistle_guesthouse -> http://127.0.0.1:8080/tidewhistle_guesthouse ("Tidewhistle Guesthouse")
+  Before hosting: http://127.0.0.1:8080/tidewhistle_guesthouse works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+Partner tools: little_oven_pizza -> http://[::1]:8083/little_oven_pizza ("Little Oven Pizza")
+  Before hosting: http://[::1]:8083/little_oven_pizza works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+OK: these files are up to date:
+  - examples/harbor_tours_agentified/marrow_point_harbor_tours.network.json
+  - examples/harbor_tours_agentified/agent-mcp.json
+  - examples/harbor_tours_agentified/.well-known/nsdeploy.json
+  - examples/harbor_tours_agentified/.well-known/nsdeploy-agent.json
+  - examples/harbor_tours_agentified/bridge/action-bridge.html
+  - examples/harbor_tours_agentified/bridge/agent-manifest.json
+exit=0
+$ node skills/agentify-website/scripts/build_network.mjs examples/guesthouse_agentified/tidewhistle_guesthouse.hocon --manifest examples/guesthouse_agentified/agent-manifest.json --check
+Network: tidewhistle_guesthouse
+Front agent: tidewhistle_assistant
+Agents: 1
+  - tidewhistle_assistant: 4398 instruction chars (+1612 CRUSE context added by the runtime); tools: [http://localhost:8081/marrow_point_harbor_tours, http://[::1]:8083/little_oven_pizza]
+Website tools from actions.agentTools: website_get_guesthouse_state, website_get_house_policies, website_search_rooms, website_quote_stay, website_fill_booking_form, website_look_up_booking, website_place_booking, website_cancel_booking
+  On this site's page, an agent gets the ones the page registers as local-only. Called from another site, it gets the ones bridge/bridge-actions.js shares with that site.
+Added to every agent by the runtime: render_cruse
+Bridge: bridge/action-bridge.html (shares the actions in bridge/bridge-actions.js with the callers they list)
+Partner tools: marrow_point_harbor_tours -> http://localhost:8081/marrow_point_harbor_tours ("Marrow Point Harbor Tours")
+  Before hosting: http://localhost:8081/marrow_point_harbor_tours works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+Partner tools: little_oven_pizza -> http://[::1]:8083/little_oven_pizza ("Little Oven Pizza")
+  Before hosting: http://[::1]:8083/little_oven_pizza works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+OK: these files are up to date:
+  - examples/guesthouse_agentified/tidewhistle_guesthouse.network.json
+  - examples/guesthouse_agentified/agent-mcp.json
+  - examples/guesthouse_agentified/.well-known/nsdeploy.json
+  - examples/guesthouse_agentified/.well-known/nsdeploy-agent.json
+  - examples/guesthouse_agentified/bridge/action-bridge.html
+  - examples/guesthouse_agentified/bridge/agent-manifest.json
+exit=0
