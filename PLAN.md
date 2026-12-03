@@ -1,6 +1,6 @@
 # Plan
 
-Written 2026-12-03 ~1:45 AM CT. Hard deadline **Mon 11 Jan 2027, 10:00 am CT**; submit target
+Written 2026-12-03 ~1:34 AM CT. Hard deadline **Mon 11 Jan 2027, 10:00 am CT**; submit target
 **Fri 8 Jan**. Site must stay live until **Mon 18 Jan, 7:00 pm CT**.
 
 The shared contract is `kit/contract/CONTRACT.md` (+ `query.schema.json`, `cohort.json`).
