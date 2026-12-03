@@ -23,7 +23,8 @@
     "e2e": "node scripts/e2e/run.mjs",
     "e2e:stub": "node scripts/e2e/run.mjs --stub",
     "e2e:record": "node scripts/e2e/run.mjs --record",
-    "conformance": "node kit/test-kit/cc-conformance.mjs"
+    "conformance": "node kit/test-kit/cc-conformance.mjs",
+    "conformance:all": "node scripts/e2e/conformance-all.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

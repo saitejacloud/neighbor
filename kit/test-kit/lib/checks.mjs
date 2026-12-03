@@ -57,7 +57,7 @@ export async function checkOriginBasics(rep, id, base, { askerOrigin, expectTool
 }
 
 /** Responder conformance (contract 2.1, 3.1, 3.2). Side effect: answers one fresh query (submits shares to its tallies). */
-export async function checkResponder(rep, base, { askerOrigin = cohort().asker.origin, id = 'responder', tallies } = {}) {
+export async function checkResponder(rep, base, { askerOrigin = cohort().asker.origin, id = 'responder', tallies, queryOver = {} } = {}) {
   const ctx = await checkOriginBasics(rep, id, base, { askerOrigin, expectTools: ['cc_describe', 'cc_answer_query'], forbidTools: ['cc_submit_share', 'cc_open_query', 'cc_get_result'] });
   const s = (x) => `${id}.${x}`;
   let described, key;
@@ -75,7 +75,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     return `${d.responder_id} (${d.display_name})`;
   }, { needs: [s('mcp-init')] });
 
-  const q = makeQuery({ field: 'trade_count', deviation: 'null_rate', since: '2026-12-15T02:00:00Z', issued_at: '2026-12-15T09:14:27Z' });
+  const q = makeQuery({ field: 'trade_count', deviation: 'null_rate', since: '2026-12-15T02:00:00Z', issued_at: '2026-12-15T09:14:27Z', ...queryOver });
   let receipt;
   await rep.step(s('schema-valid'), `${id}: (setup) the test query validates against query.schema.json`, async () => { assert(validateQuery(q), JSON.stringify(validateQuery.errors)); });
   if (tallies) {
