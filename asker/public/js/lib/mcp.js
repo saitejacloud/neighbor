@@ -3,6 +3,8 @@
 import { UnknownOutcome } from "./ledger.js";
 
 export const PROTOCOL_VERSION = "2025-06-18";
+// Tools with effect "read" (contract section 2): safe to re-send after a network error.
+export const READ_TOOLS = new Set(["cc_get_result", "cc_describe", "vendor_read_changelog", "vendor_status"]);
 
 export class ToolRefused extends Error {
   constructor(result) { super(result.reason || "refused"); this.name = "ToolRefused"; this.result = result; }
@@ -29,7 +31,20 @@ export class LedgerMcpClient {
     };
     if (this.sessionId) headers["Mcp-Session-Id"] = this.sessionId;
     const body = JSON.stringify(msg);
-    const { resp, entry } = await this.ledger.send({ url: this.url, headers, body, purpose: purpose || method, consent, timeoutMs });
+    // Reads and discovery may be sent a second time after a network error (each attempt is its
+    // own ledger entry). Writes (tools/call of a write tool) are never re-sent automatically.
+    const retryable = method !== "tools/call" || READ_TOOLS.has(params && params.name);
+    let sent;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        sent = await this.ledger.send({ url: this.url, headers, body, purpose: (purpose || method) + (attempt ? ` (re-sent ${attempt}: read only)` : ""), consent, timeoutMs });
+        break;
+      } catch (err) {
+        if (!(retryable && attempt < 2 && err instanceof UnknownOutcome && !/no answer within/.test(err.message))) throw err;
+        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+      }
+    }
+    const { resp, entry } = sent;
     const sid = resp.headers.get("Mcp-Session-Id");
     if (sid) this.sessionId = sid;
     if (notification) { await resp.text().catch(() => ""); this.ledger.summarize(entry, `HTTP ${resp.status}`); return null; }

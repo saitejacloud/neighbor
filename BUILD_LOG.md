@@ -82,3 +82,13 @@ author on earlier commits or keep them as-is with this note.
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
   responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
+- 02:08 CT — S5 asker, second milestone: tally results verified in the browser with S3's
+  shared `tally/lib/verify-result.mjs` (keys fetched through the ledger) plus our own combine;
+  receipt statuses submitted/partial/failed and ALREADY_ANSWERED shown; "check the vendor's
+  incident page" and a manual same-key re-send after an unknown outcome; "Run with agent" hands
+  the code-built query to the spec runtime page (`/assistant.html`); optional env-key LLM
+  proposer (enum values only); `CC_NOW` scenario clock; read-only requests re-sent up to twice
+  after a network error (writes never). Headless Chrome against the real 11 origins (private
+  network namespace): count 4 of 7, signatures verified, filing signed, lose-response fault
+  shown as unknown, then replayed by a manual re-send. Tests on free ports. AI-assisted
+  (Grok Bot S5 executor), Sai directing.

@@ -32,7 +32,10 @@ export class AskerFlow {
    * @param {()=>Date} [o.now]
    * @param {(ms:number)=>Promise<void>} [o.sleep]
    */
-  constructor({ cohort, ledger, consent, onEvent, now, sleep, pollMs = 1000, maxPollMs = 200000, writeTimeoutMs = 20000 }) {
+  /** verifyResults: tally/lib/verify-result.mjs combineResults (checks both tally signatures). */
+  constructor({ cohort, ledger, consent, onEvent, now, sleep, verifyResults, pollMs = 1000, maxPollMs = 200000, writeTimeoutMs = 20000 }) {
+    if (typeof verifyResults !== "function") throw new Error("verifyResults (tally/lib/verify-result.mjs combineResults) is required");
+    this.verifyResults = verifyResults;
     this.cohort = cohort;
     this.ledger = ledger;
     this.askConsent = consent;
@@ -162,11 +165,35 @@ export class AskerFlow {
       this.onEvent({ type: "count", ...out });
       return out;
     }
+    // Signatures first (shared verifier from tally/), then our own consistency checks and maths.
+    const tallyKeys = await this.fetchTallyKeys();
+    const v = await this.verifyResults([a, b], { tallyKeys, expectedQueryHash: this.queryHash, k: this.cohort.k });
+    if (!v.ok) throw new Error(`tally results rejected (${v.code}): ${v.reason}`);
     const c = combineResults(a, b, { queryHash: this.queryHash, nMin: this.cohort.n_min });
-    const out = { status: "released", ...c, cohort_size: this.cohort.responders.length, k: this.cohort.k, filing_allowed: c.count >= this.cohort.k };
+    if (c.count !== v.count) throw new Error("internal: the two combine implementations disagree");
+    const out = { status: "released", ...c, cohort_size: this.cohort.responders.length, k: this.cohort.k, filing_allowed: v.filing_allowed, signatures_verified: true };
     this.count = out;
     this.onEvent({ type: "count", ...out });
     return out;
+  }
+
+  // Public signing keys of both tallies (GET /.well-known/common-cause.json), via the ledger.
+  async fetchTallyKeys() {
+    if (this.tallyKeys) return this.tallyKeys;
+    const keys = {};
+    for (const t of this.cohort.tallies) {
+      const url = `${t.origin}/.well-known/common-cause.json`;
+      const decision = await this.consent({ origin: t.origin, label: `Tally ${t.id.slice(-1).toUpperCase()}`, purpose: "read its public signing key to check its result", tool: "GET /.well-known/common-cause.json", args: {}, steps: [`GET ${url}`] });
+      if (decision === "declined") throw new Error(`You declined reading ${t.id}'s public key; its result cannot be checked.`);
+      const { resp, entry } = await this.ledger.send({ url, method: "GET", body: "", purpose: "public key (GET well-known)", consent: decision })
+        .catch(() => this.ledger.send({ url, method: "GET", body: "", purpose: "public key (GET well-known, re-sent: read only)", consent: decision }));
+      const wk = await resp.json();
+      if (wk.id !== t.id || typeof wk.signing_key !== "string") { this.ledger.summarize(entry, "bad well-known file"); throw new Error(`${t.id} well-known file is not valid`); }
+      this.ledger.summarize(entry, `signing key ${wk.signing_key.slice(0, 10)}…`);
+      keys[t.id] = wk.signing_key;
+    }
+    this.tallyKeys = keys;
+    return keys;
   }
 
   // Step 4: read the vendor's raw changelog and correlate times in code.

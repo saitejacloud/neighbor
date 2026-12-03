@@ -7,6 +7,7 @@ import { Ledger } from "../public/js/lib/ledger.js";
 import { AskerFlow } from "../public/js/lib/flow.js";
 import { buildQuery } from "../public/js/lib/query.js";
 import { testCohort } from "./helpers.mjs";
+import { combineResults as verifyResults } from "../../tally/lib/verify-result.mjs";
 
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
@@ -18,7 +19,7 @@ async function setup(opts = {}, consentFn) {
   const ledger = new Ledger();
   const asked = [];
   const flow = new AskerFlow({
-    cohort, ledger, pollMs: 20, writeTimeoutMs: opts.writeTimeoutMs || 3000,
+    cohort, ledger, verifyResults, pollMs: 20, writeTimeoutMs: opts.writeTimeoutMs || 3000,
     consent: async (req) => { asked.push(req); return consentFn ? consentFn(req) : "approved-once"; },
   });
   return { cohort, stubs, ledger, flow, query, asked };
@@ -73,6 +74,8 @@ test("demo scenario: count 4 of 7, filing allowed, v2.3.0 likely cause, incident
       const purposes = ledger.entries.filter((e) => e.origin === r.origin).map((e) => e.purpose);
       assert.deepEqual(purposes, ["discovery: initialize", "discovery: initialized", "discovery: tools/list", "cc_answer_query"]);
     }
+    assert.equal(count.signatures_verified, true);
+    assert.equal(ledger.entries.filter((e) => e.purpose === "public key (GET well-known)").length, 2);
     // No outbound byte carries the asker's own monitor data.
     assert.ok(!ledger.entries.some((e) => e.body.includes("observed_ratio")));
   } finally { await stubs.close(); }
@@ -173,4 +176,33 @@ test("after an unknown outcome the vendor's incident page is read through the le
     assert.equal(e.method, "GET"); assert.equal(e.body, ""); assert.match(e.url, /incidents\.json\?query_id=/);
     assert.equal(ledger.entries.length, stubs.log.length);
   } finally { await stubs.close(); }
+});
+
+test("a tally result with a bad signature stops the flow before any count is shown", async () => {
+  const { stubs, flow, query } = await setup();
+  try {
+    await flow.openQuery(query); await flow.askResponders();
+    flow.tallyKeys = { "tally-a": Buffer.alloc(32, 7).toString("base64url"), "tally-b": Buffer.alloc(32, 7).toString("base64url") };
+    await assert.rejects(flow.getCount(), /BAD_SIGNATURE/);
+    assert.equal(flow.count, undefined);
+  } finally { await stubs.close(); }
+});
+
+test("a network error on discovery is re-sent once (both in the ledger); a write is never re-sent", async () => {
+  const { Ledger: L } = await import("../public/js/lib/ledger.js");
+  const { LedgerMcpClient } = await import("../public/js/lib/mcp.js");
+  let calls = 0;
+  const flaky = async (url, init) => { calls++; if (calls === 1) throw new TypeError("Failed to fetch"); return new Response(JSON.stringify({ jsonrpc: "2.0", id: JSON.parse(init.body).id, result: { tools: [] } }), { headers: { "Content-Type": "application/json" } }); };
+  const ledger = new L({ fetchImpl: flaky });
+  const c = new LedgerMcpClient({ url: "http://127.0.0.1:9/mcp", ledger });
+  c.initialized = true;
+  await c.discover("approved-once");
+  assert.equal(ledger.entries.length, 2);
+  assert.match(ledger.entries[1].purpose, /re-sent 1: read only/);
+  calls = 0;
+  const ledger2 = new L({ fetchImpl: flaky });
+  const w = new LedgerMcpClient({ url: "http://127.0.0.1:9/mcp", ledger: ledger2 });
+  w.initialized = true; w.tools = [];
+  await assert.rejects(w.call("file_joint_incident", {}), /outcome unknown/);
+  assert.equal(ledger2.entries.length, 1);
 });

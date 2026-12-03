@@ -5,6 +5,7 @@ import { PRESETS, proposeFromText, checkProposal } from "./lib/symptoms.js";
 import { Ledger } from "./lib/ledger.js";
 import { AskerFlow } from "./lib/flow.js";
 import { parseField64LE, FIELD64_P } from "./lib/combine.js";
+import { combineResults as verifyResults } from "/shared/verify-result.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -161,7 +162,7 @@ function renderPeers() {
 function setPeer(id, cls, text) { const t = peerTiles.get(id); if (!t) return; t.className = "peer " + cls; t.querySelector(".st").textContent = text; }
 
 const flow = new AskerFlow({
-  cohort, ledger, consent: consentPrompt, now,
+  cohort, ledger, consent: consentPrompt, now, verifyResults,
   onEvent: (ev) => {
     state.events.push({ type: ev.type });
     if (ev.type === "responder-consent") setPeer(ev.responder, ev.declined ? "declined" : "", ev.declined ? "declined: nothing sent" : "asking…");
@@ -191,8 +192,24 @@ function fail(where, err) {
   $(where).append(el("div", { class: "result bad", text: "Stopped: " + state.error }));
 }
 
+// ---- "Run with agent": hand the code-built query to the spec runtime page -----------
+function agentMessage(query) {
+  return "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, then tell me the count and what changed in the Quillon changelog.\n" + canonicalQuery(query);
+}
+$("agent-mode").addEventListener("click", async () => {
+  let q;
+  try { q = buildQuery(choice(), { now: now(), asker: cohort.asker.origin }); } catch (err) { return fail("step-1", err); }
+  const msg = agentMessage(q);
+  $("agent-message").textContent = msg;
+  $("agent-box").hidden = false;
+  state.agentQuery = q;
+  try { await navigator.clipboard.writeText(msg); $("agent-copied").textContent = "Copied. Paste it into the assistant's chat."; }
+  catch { $("agent-copied").textContent = "Copy the message above, then paste it into the assistant's chat."; }
+});
+$("agent-open").addEventListener("click", () => { window.open("/assistant.html", "_blank", "noopener"); });
+
 $("ask").addEventListener("click", async () => {
-  $("ask").disabled = true;
+  $("ask").disabled = true; $("agent-mode").disabled = true;
   for (const id of ["f-field", "f-deviation", "f-baseline", "f-since", "suggest"]) $(id).disabled = true;
   let query;
   try {
@@ -235,7 +252,8 @@ function renderCount(c) {
     `tally-b aggregate share  ${b.agg_share}  = ${bv}\n` +
     `p = 2^64 - 2^32 + 1     = ${FIELD64_P}\n` +
     `count = (a + b) mod p   = ${(av + bv) % FIELD64_P}\n\n` +
-    `Each share alone looks random. Both results are for query_hash ${a.query_hash}.`;
+    `Each share alone looks random. Both results are for query_hash ${a.query_hash}.\n` +
+    `Both tally signatures verified (Ed25519, keys from each tally's /.well-known/common-cause.json).`;
 }
 
 function renderChangelog(cl) {

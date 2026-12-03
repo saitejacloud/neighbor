@@ -29,6 +29,8 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
     "/contract/cohort.json": async () => JSON.stringify(cohort),
     "/contract/query.schema.json": () => readFile(join(contractDir, "query.schema.json")),
     "/data/own-monitors.json": () => readFile(join(here, "data/own-monitors.json")),
+    // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), served as-is.
+    "/shared/verify-result.mjs": () => readFile(join(here, "../tally/lib/verify-result.mjs")),
     // Public, non-secret page settings. Never includes a key.
     "/config.json": async () => JSON.stringify({ scenario_now: env.CC_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
   };
@@ -50,7 +52,7 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, headers); return res.end(); }
     try {
       let body, type;
-      if (routes[path]) { body = await routes[path](); type = TYPES[".json"]; }
+      if (routes[path]) { body = await routes[path](); type = TYPES[extname(path)] || TYPES[".json"]; }
       else {
         const file = normalize(join(root, path === "/" ? "index.html" : path));
         if (!file.startsWith(root)) throw Object.assign(new Error("bad path"), { code: "ENOENT" });

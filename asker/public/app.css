@@ -52,3 +52,4 @@ dl.kv { display:grid; grid-template-columns: 150px 1fr; gap:4px 10px; margin:6px
 .modal .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .peer.partial { border-color:#f0c674; background:#fffaf0; }
 .llm-toggle { display:block; margin:6px 0; color:var(--muted); }
+.agent-box { margin-top:12px; border:1px dashed var(--accent); border-radius:8px; padding:10px 12px; background:#f7faf8; font-size:13.5px; }

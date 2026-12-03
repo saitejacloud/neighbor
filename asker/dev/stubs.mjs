@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, generateKeyPairSync, sign as edSign } from "node:crypto";
 import { mcpServer } from "./mcp-server.mjs";
 import { encodeField64LE, parseField64LE, FIELD64_P } from "../public/js/lib/combine.js";
 import { validateQuery, canonicalQuery } from "../public/js/lib/query.js";
@@ -27,7 +27,12 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
   // tallyDown: {r6: ["tally-a","tally-b"]} makes that responder's submits to those tallies fail (partial/failed receipts).
   const askerOrigin = cohort.asker.origin;
   const tallies = {};
-  for (const t of cohort.tallies) tallies[t.id] = { queries: new Map() };
+  for (const t of cohort.tallies) {
+    // Real Ed25519 keys (in memory only) so the asker's signature check runs against stubs too.
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    const pub = publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("base64url");
+    tallies[t.id] = { queries: new Map(), pub, signObj: (o) => ({ ...o, sig: edSign(null, Buffer.from(JSON.stringify(o)), privateKey).toString("base64url") }) };
+  }
 
   function tallyTools(id) {
     const st = tallies[id];
@@ -45,7 +50,7 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
         const closed = q.submitted.size === cohort.responders.length || Date.now() - q.opened > closeMs;
         if (!closed) return { ok: true, status: "open", submitted: q.submitted.size, cohort_size: cohort.responders.length, closes_at: "" };
         if (q.submitted.size < cohort.n_min) return { ok: true, status: "withheld", submitted: q.submitted.size, n_min: cohort.n_min };
-        return { ok: true, status: "released", submitted: q.submitted.size, rejected: 0, agg_share: encodeField64LE(q.sum), agg_param: null, query_hash: q.hash, tally: id, sig: "stub" };
+        return st.signObj({ ok: true, status: "released", submitted: q.submitted.size, rejected: 0, agg_share: encodeField64LE(q.sum), agg_param: null, query_hash: q.hash, tally: id });
       } },
     };
   }
@@ -114,7 +119,8 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
   const servers = [];
   const pageServerHandlers = { "/incidents.json": (url) => ({ ok: true, incidents: [...incidents.values()].map((x) => ({ incident_id: x.result.incident_id, query_id: x.query_id, status: "open" })).filter((i) => !url.searchParams.get("query_id") || i.query_id === url.searchParams.get("query_id")) }) };
   for (const r of cohort.responders) servers.push([r.port, mcpServer({ name: r.id, tools: responderTools(r), allowOrigin: askerOrigin, log })]);
-  for (const t of cohort.tallies) servers.push([t.port, mcpServer({ name: t.id, tools: tallyTools(t.id), allowOrigin: askerOrigin, log })]);
+  for (const t of cohort.tallies) servers.push([t.port, mcpServer({ name: t.id, tools: tallyTools(t.id), allowOrigin: askerOrigin, log,
+    gets: { "/.well-known/common-cause.json": () => ({ schema: "common-cause-wellknown/0.1", id: t.id, role: "tally", origin: t.origin, signing_key: tallies[t.id].pub, stub: true }) } })]);
   servers.push([cohort.vendor.port, mcpServer({
     name: "vendor", tools: vendorTools, allowOrigin: askerOrigin, log, gets: pageServerHandlers,
     // The delay applies to the first filing only, so a later manual re-send can succeed.
