@@ -82,7 +82,7 @@ author on earlier commits or keep them as-is with this note.
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
   responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
-- 2026-12-03 02:08 CT (S1 runtime stream) — Recorded runs of every spec §6 check:
+- 2026-12-03 01:58 CT (S1 runtime stream) — Recorded runs of every spec §6 check:
   `scripts/record-conformance.mjs` starts all 11 origins plus the hello site and writes
   `evidence/conformance/01_*`–`07_*` and `SUMMARY.md` (all PASS). The runs use the real
   runtime with a browser-like fetch (Origin, CORS preflight, exposed headers only) and a
@@ -90,3 +90,8 @@ author on earlier commits or keep them as-is with this note.
   (disclosed): an unreachable MCP server is skipped and reported instead of aborting the
   agent. The site front now drops a same-origin `Origin` header so a service's own page
   can call its MCP server. Sai directing, AI-assisted (Grok Bot executor, stream S1).
+- 2026-12-03 02:00 CT (S1 runtime stream) — Conformance run 08: the Common Cause flow
+  through the spec runtime on the asker's published network (cohort_agent calls both
+  tallies and all seven responders over MCP, polls until release; asker code unshards
+  count = 4; tally signatures verify). Fixed the 01:58 entry's time (it was first written
+  as 02:08 by mistake). Sai directing, AI-assisted (Grok Bot executor, stream S1).

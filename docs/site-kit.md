@@ -138,8 +138,11 @@ origins plus the hello site and writes one file per spec §6 bullet to
 browser-like fetch (`kit/site/conformance/browser-web.mjs`: Origin header, CORS
 preflight/response checks, exposed headers only, no cookies) and a scripted model router
 with a fake key (`scripted-router.mjs`), so no LLM key is needed and nothing leaves the
-machine. Scenarios are in `kit/site/conformance/scenarios.mjs`. Not yet covered: a real
-headless-Chrome run, and the full cohort fan-out once the tallies (S3) are wired in.
+machine. Scenarios are in `kit/site/conformance/scenarios.mjs`. Run 08 drives the product flow
+itself through the runtime (asker `cohort_agent` -> tallies and responders over MCP ->
+release -> count 4). Not yet covered: a real headless-Chrome run. The scripted router's
+steps are counted per model turn (a turn may ask for several tools); a step may be
+`{decide(ctx)}` to poll.
 
 ## Known gaps (for S5 / later)
 

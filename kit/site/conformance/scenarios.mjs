@@ -326,3 +326,76 @@ export async function scenarioErrors() {
   pass = check(lines, /declined/i.test(d3.result?.text || ""), "the decline is reported to the agent and in the answer") && pass;
   return { id: "07", slug: "stops-with-visible-errors", title: "Invalid network, cycle, over-budget and denied origin all stop with visible errors", spec: "§6 bullet 7; §3.1 bound execution; §5 fail closed", pass, lines };
 }
+
+// ---------- 08: the Common Cause flow itself through the spec runtime ----------
+function parseJsonIn(text) {
+  const s = String(text);
+  const i = s.indexOf("{");
+  if (i < 0) return null;
+  try { return JSON.parse(s.slice(i)); } catch { return null; }
+}
+
+export async function scenarioCohortThroughRuntime() {
+  const { makeQuery, unshard, aggShareToBigInt, verifyObjectSig, FORBIDDEN_KEYS, allKeys } = await import("../../test-kit/lib/common.mjs");
+  const { fetchPublicKey } = await import("../../test-kit/lib/checks.mjs");
+  const lines = [
+    'Not a separate spec §6 bullet: this runs the product\'s own flow on the asker\'s published network to show the partner-cap decision works in the spec runtime. The asker\'s cohort_agent calls the tallies\' and responders\' MCP tools directly (name_prefix tools, one discovery card per origin, a call card per write), never a responder network.',
+    "The scripted model passes the page-built query unchanged (the model never writes a query).",
+    "",
+  ];
+  const q = makeQuery();
+  lines.push(`Query (built by code, kit/test-kit makeQuery): ${JSON.stringify(q)}`);
+  const responders = sites.filter((s) => s.role === "responder").map((s) => s.id);
+  const tallies = ["tally_a", "tally_b"];
+  const captured = {};
+  const polls = { n: 0 };
+  const cohortRule = rule("cohort_agent", "You run one Common Cause query", [
+    { calls: tallies.map((t) => ({ name: `mcp_${t}_cc_open_query`, args: { query: q } })) },
+    { calls: responders.map((r) => ({ name: `mcp_${r}_cc_answer_query`, args: { query: q } })) },
+    ...Array.from({ length: 12 }, () => ({ decide: async (c) => {
+      const last = c.results.slice(-2).map(parseJsonIn);
+      const settled = c.results.length > 2 + responders.length && last.every((x) => x && x.status !== "open");
+      if (settled) return { final: () => { captured.results = c.results; captured.tools = c.tools; return `COHORT_FINAL: ${c.results.slice(-2).join(" | ")}`; } };
+      if (c.results.length > 2 + responders.length) { polls.n += 1; await new Promise((ok) => setTimeout(ok, 500)); }
+      return { calls: tallies.map((t) => ({ name: `mcp_${t}_cc_get_result`, args: { query_id: q.query_id } })) };
+    } })),
+  ]);
+  const r = await runVisitorTurn({
+    pageOrigin: ASKER,
+    message: `Run this query: ${JSON.stringify(q)}`,
+    rules: [askerFront([{ calls: [{ name: "cohort_agent", args: { request: JSON.stringify(q) } }] }, { final: (c) => `ASKER_FINAL: ${c.results[0]}` }]), cohortRule],
+  });
+  dumpRun(lines, r);
+  let pass = check(lines, !r.error, "the turn completed");
+  const res = (captured.results || []).map(parseJsonIn);
+  const opens = res.slice(0, 2), receipts = res.slice(2, 2 + responders.length), results = res.slice(-2);
+  lines.push("", `cohort_agent polled cc_get_result ${polls.n + 1} time(s) (0.5 s apart) until both tallies settled`);
+  lines.push("", `Tool offered to cohort_agent: [${(captured.tools || []).filter((t) => t !== "render_cruse").join(", ")}]`);
+  lines.push(`Open: ${JSON.stringify(opens)}`);
+  lines.push(`Receipts (status only): ${JSON.stringify(receipts.map((x) => x && { responder_id: x.responder_id, status: x.status, ok: x.ok }))}`);
+  lines.push(`Results: ${JSON.stringify(results)}`);
+  pass = check(lines, (captured.tools || []).filter((t) => t.startsWith("mcp_")).length === 2 * 2 + responders.length + 2, "cohort_agent was offered exactly the allowed tools (2 per tally, cc_answer_query per responder, 2 vendor tools); no cc_submit_share") && pass;
+  pass = check(lines, !(captured.tools || []).some((t) => /submit_share/.test(t)), "cc_submit_share (server-to-server only) was never offered to the model") && pass;
+  pass = check(lines, opens.every((o) => o?.ok), "both tallies opened the query") && pass;
+  pass = check(lines, receipts.length === responders.length && receipts.every((x) => x?.ok === true && x.status === "submitted"), "every responder returned a receipt with status submitted (both tallies acknowledged)") && pass;
+  const leaked = receipts.flatMap((x) => [...allKeys(x || {})].filter((k) => FORBIDDEN_KEYS.includes(k)));
+  pass = check(lines, leaked.length === 0, `no receipt carries a bit, salt, share or monitor field (forbidden keys found: ${JSON.stringify(leaked)})`) && pass;
+  pass = check(lines, results.every((x) => x?.status === "released" && x.submitted === responders.length), "both tallies released, with all 7 submitted") && pass;
+  if (results.length === 2 && results.every((x) => x?.agg_share)) {
+    for (const [i, id] of ["tally-a", "tally-b"].entries()) {
+      const key = await fetchPublicKey(`http://127.0.0.1:${byId[id].port}`, ASKER);
+      const v = key ? verifyObjectSig(results[i], key) : { ok: false, how: "no key" };
+      pass = check(lines, v.ok, `${id}'s result signature verifies against its published key`) && pass;
+    }
+    const count = Number(unshard(results[0].agg_share, results[1].agg_share));
+    lines.push(`Asker code unshards: count = (aggA + aggB) mod p = ${count}`);
+    pass = check(lines, count === 4, "the count is 4 (the synthetic data's ground truth for this query)") && pass;
+    pass = check(lines, results.every((x) => aggShareToBigInt(x.agg_share) > 7n), "neither tally's share alone looks like a count") && pass;
+  }
+  const cards = r.cards;
+  const disc = cards.filter((c) => c.phase === "discover").length;
+  lines.push(`Consent cards: ${disc} discovery, ${cards.length - disc} call (all approved by the scripted visitor)`);
+  pass = check(lines, !r.web.records.some((x) => /\/internal\//.test(x.url)), "the page never touched a tally's /internal/ prep endpoints") && pass;
+  pass = check(lines, !r.router.bodiesContaining('"bit"').length && !r.router.bodiesContaining("salt").length, "no bit or salt appears in any model request") && pass;
+  return { id: "08", slug: "cohort-through-runtime", title: "Common Cause flow through the spec runtime (direct MCP, partner-cap decision)", spec: "§2.1, §3.2, §4 (product flow; supports §6 bullet 3)", pass, lines };
+}

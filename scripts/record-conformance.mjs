@@ -44,6 +44,7 @@ const plan = [
   ["05", () => S.scenarioKeyIsolation(logDir)],
   ["06", () => S.scenarioPrivateContext()],
   ["07", () => S.scenarioErrors()],
+  ["08", () => S.scenarioCohortThroughRuntime()],
 ];
 const results = [];
 try {

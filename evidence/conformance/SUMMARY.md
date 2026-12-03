@@ -1,6 +1,6 @@
 # Spec §6 conformance runs
 
-Recorded Dec 3, 2026, 1:58 AM CT on repo commit `dd68cbc` with `scripts/record-conformance.mjs`
+Recorded Dec 3, 2026, 2:00 AM CT on repo commit `c951501` with `scripts/record-conformance.mjs`
 (spec repo pinned at `d6d15911048b46b74f7e5a212ebc55b3daf97951`). Command:
 
 ```shell
@@ -23,6 +23,7 @@ nothing leaves the machine. Error cases stage a modified file in the page's view
 | 05 | The second site never receives the key and cannot change the router | §6 bullet 5; §4 router-only disclosure | PASS | [05_key-isolation.txt](./05_key-isolation.txt) |
 | 06 | Private context (sly_data) absent at the peer unless a field is named | §6 bullet 6; §5 private context by exception | PASS | [06_private-context.txt](./06_private-context.txt) |
 | 07 | Invalid network, cycle, over-budget and denied origin all stop with visible errors | §6 bullet 7; §3.1 bound execution; §5 fail closed | PASS | [07_stops-with-visible-errors.txt](./07_stops-with-visible-errors.txt) |
+| 08 | Common Cause flow through the spec runtime (direct MCP, partner-cap decision) | §2.1, §3.2, §4 (product flow; supports §6 bullet 3) | PASS | [08_cohort-through-runtime.txt](./08_cohort-through-runtime.txt) |
 
 Origins during the run:
 

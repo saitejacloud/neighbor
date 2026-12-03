@@ -1,6 +1,6 @@
 # 02 Load and run a network in the browser runtime: BYOK path and default-router path
 # Spec: §6 bullet 2; §4 (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
-# Recorded Dec 3, 2026, 1:58 AM CT by scripts/record-conformance.mjs on repo dd68cbc; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
 # Result: PASS
 Spec §6: "Load and run that network in a browser with the site's published default router and model; if BYOK is offered, also demonstrate the user-selected path."
 
