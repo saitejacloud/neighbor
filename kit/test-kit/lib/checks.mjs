@@ -57,7 +57,7 @@ export async function checkOriginBasics(rep, id, base, { askerOrigin, expectTool
 }
 
 /** Responder conformance (contract 2.1, 3.1, 3.2). Side effect: answers one fresh query (submits shares to its tallies). */
-export async function checkResponder(rep, base, { askerOrigin = cohort().asker.origin, id = 'responder', tallies } = {}) {
+export async function checkResponder(rep, base, { askerOrigin = cohort().asker.origin, id = 'responder', tallies, queryOver = {} } = {}) {
   const ctx = await checkOriginBasics(rep, id, base, { askerOrigin, expectTools: ['cc_describe', 'cc_answer_query'], forbidTools: ['cc_submit_share', 'cc_open_query', 'cc_get_result'] });
   const s = (x) => `${id}.${x}`;
   let described, key;
@@ -75,7 +75,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     return `${d.responder_id} (${d.display_name})`;
   }, { needs: [s('mcp-init')] });
 
-  const q = makeQuery({ field: 'trade_count', deviation: 'null_rate', since: '2026-12-15T02:00:00Z', issued_at: '2026-12-15T09:14:27Z' });
+  const q = makeQuery({ field: 'trade_count', deviation: 'null_rate', since: '2026-12-15T02:00:00Z', issued_at: '2026-12-15T09:14:27Z', ...queryOver });
   let receipt;
   await rep.step(s('schema-valid'), `${id}: (setup) the test query validates against query.schema.json`, async () => { assert(validateQuery(q), JSON.stringify(validateQuery.errors)); });
   if (tallies) {
@@ -91,7 +91,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     assertEq(r.query_hash, queryHash(q), 'query_hash = sha256(canonical query bytes)');
     assert(HEX64.test(r.commitment || ''), 'commitment must be 64 hex chars');
     if (described) assertEq(r.responder_id, described.responder_id, 'responder_id matches cc_describe');
-    assert(['submitted', 'partial'].includes(r.status), `status ${r.status}`);
+    assert(['submitted', 'partial', 'failed'].includes(r.status), `status ${r.status}`);
     assert(Array.isArray(r.tallies), 'tallies array');
     for (const t of r.tallies) assert(HEX16.test(t.report_id || '') && t.tally && t.ack_sig, 'tally ack needs tally, report_id (16 hex), ack_sig');
     if (tallies) assertEq(r.status, 'submitted', 'status with both tallies up');
@@ -114,7 +114,7 @@ export async function checkResponder(rep, base, { askerOrigin = cohort().asker.o
     const { value: r2 } = await ctx.client.callTool('cc_answer_query', { query: q }, { timeoutMs: 30000 });
     assertEq(r2.ok, false, 'second answer must be refused');
     assertEq(r2.code, 'ALREADY_ANSWERED', 'code');
-    assertEq(r2.commitment, receipt.commitment, 'original receipt returned (same commitment)');
+    assertEq((r2.receipt || r2).commitment, receipt.commitment, 'original receipt returned (same commitment; at top level or under `receipt`)');
   }, { needs: [s('answer')] });
   await rep.step(s('refuse-invalid'), `${id}: every invalid example query is refused with ok:false and a code`, async () => {
     const bads = invalidQueries();
@@ -152,11 +152,20 @@ export async function checkTally(rep, base, { askerOrigin = cohort().asker.origi
     assertEq(v.ok, true, 'ok'); assertEq(v.status, 'open', 'status');
     assert(!('agg_share' in v), 'no agg_share while open');
   }, { needs: [s('open')] });
-  await rep.step(s('reject-garbage'), `${id}: cc_submit_share refuses a malformed report and the count stays 0`, async () => {
-    const { value: v } = await ctx.client.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, responder_id: 'r1', sig: 'AAAA' } });
-    assertEq(v.ok, false, 'garbage report must be refused');
+  await rep.step(s('submit-not-for-browsers'), `${id}: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused`, async () => {
+    const names = (await ctx.client.listTools()).map((t) => t.name);
+    if (!names.includes('cc_submit_share')) return 'hidden from the browser tool list';
+    const { value: v } = await ctx.client.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, responder_id: 'r1' } }).catch((e) => ({ value: { ok: false, code: 'THREW', reason: e.message } }));
+    assertEq(v.ok, false, 'a browser call to cc_submit_share must be refused');
+    return `refused: ${v.code}`;
+  }, { needs: [s('open')] });
+  await rep.step(s('reject-garbage'), `${id}: server-to-server cc_submit_share refuses a forged report and the count stays 0`, async () => {
+    const srv = await connect(base); // no browser Origin header = a server caller
+    const { value: v } = await srv.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } });
+    assertEq(v.ok, false, 'forged report must be refused'); assert(v.code, 'refusal needs a code');
     const { value: st } = await ctx.client.callTool('cc_get_result', { query_id: q.query_id });
     assertEq(st.submitted, 0, 'submitted count unchanged');
+    return v.code;
   }, { needs: [s('open')] });
   await rep.step(s('unknown'), `${id}: cc_get_result for an unknown query_id is refused`, async () => {
     const { value: v } = await ctx.client.callTool('cc_get_result', { query_id: newUuid() });

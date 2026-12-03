@@ -16,13 +16,19 @@
     "kit/*"
   ],
   "scripts": {
-    "test": "node --test \"kit/contract/test/*.test.mjs\" \"kit/test-kit/test/*.test.mjs\" \"scripts/e2e/test/*.test.mjs\" \"vendor/test/*.test.mjs\"",
+    "test": "node --test \"*/test/*.test.mjs\" \"kit/*/test/*.test.mjs\" \"scripts/e2e/test/*.test.mjs\"",
+    "test:responder": "node --test \"responder/test/*.test.mjs\"",
     "test:contract": "node --test \"kit/contract/test/*.test.mjs\"",
     "test:vendor": "node --test \"vendor/test/*.test.mjs\"",
     "e2e": "node scripts/e2e/run.mjs",
     "e2e:stub": "node scripts/e2e/run.mjs --stub",
     "e2e:record": "node scripts/e2e/run.mjs --record",
-    "conformance": "node kit/test-kit/cc-conformance.mjs"
+    "conformance": "node kit/test-kit/cc-conformance.mjs",
+    "conformance:all": "node scripts/e2e/conformance-all.mjs",
+    "test:isolated": "unshare -rn sh -c 'ip link set lo up && npm test'",
+    "test:site": "node --test \"kit/site/test/*.test.mjs\"",
+    "sites:check": "node kit/site/generate.mjs --check",
+    "start": "node scripts/start-all.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

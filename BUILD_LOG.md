@@ -38,3 +38,47 @@ author on earlier commits or keep them as-is with this note.
   idempotent replay, conflict, never stored on refusal), incidents page, a seeded synthetic
   feed with the ×1000 notional change, and a test-only fault mode for "outcome unknown".
   31 tests. Sai directing, AI-assisted (Grok Bot executor, stream S4).
+- 01:46 CT — S2 (responder): first working responder in `responder/`. One template serves r1–r7 from
+  `cohort.json`; seeded synthetic feed + monitor data (v2.3.0 unit change at 02:05, alerts at
+  02:10/02:15/02:10/02:25 for r1–r4, none for r5–r7); `cc_describe` and `cc_answer_query` over MCP HTTP;
+  deterministic evaluator, salted commitment, Prio3Count sharding (`@divviup/prio3` 0.8.0),
+  `cc-share-json/0` envelopes, signed receipts, per-tally submit with partial/failed handling. 42 tests,
+  including real Prio3 preparation over a stub tally giving count 4. Sai directing, AI-assisted.
+- 01:47 CT — S6 (integration, kit, docs, tests): contract v0.1.1 (section 5.1 test-harness env knobs);
+  `kit/test-kit/` (conformance checks for responder, tally and vendor, CLI `cc-conformance.mjs`, MCP
+  client, and a test-only stub of all 11 origins); `scripts/e2e/` end-to-end harness (query, 7 receipts, both
+  tally results, unshard to 4, changelog correlation, idempotent filing, replay, unknown-outcome via a
+  fault proxy, below-cohort withholding, duplicates, query budget) green against the stubs; kit docs,
+  `docs/architecture.md` (mermaid), `docs/e2e.md`, `docs/demo-script.md`, README layout/how-to-run.
+  Sai directing, AI-assisted (Grok Bot executor, stream S6).
+- 01:46 CT — **S5 asker (Ashgrove Outfitters), first clickable version** on branch
+  `stream/s5-asker`: page + static server on 127.0.0.1:8700; no-key symptom picker and
+  keyword matcher that only propose enum values; query built and validated in code
+  (validator proven equal to ajv on the contract examples and mutations); per-origin consent
+  cards; direct-MCP fan-out to r1–r7 with receipt checks; BigInt unshard mod p; changelog
+  correlation in code; irreversible filing card with idempotency key, single send, timeout
+  shown as "outcome unknown"; disclosure ledger with exact bytes. Contract stubs in
+  `asker/dev/` until the real services land. 18 Node tests + a headless-Chrome run
+  (screenshots in `evidence/s5/`). AI-assisted (Grok Bot S5 executor), Sai directing.
+- 2026-12-03 CT (S2 responder stream) — Added the optional onboarding helper (`responder/bin/onboard.mjs`,
+  rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
+  CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
+  picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).
+- 01:48 CT — S1 (runtime and conformance), milestone 1: shared site kit `kit/site/`
+  (MCP Streamable HTTP server with CORS exposing `Mcp-Session-Id`, origin and Host guards,
+  server-only tools; static server for the published agent bundle; generator that writes
+  each origin's manifest, HOCON, links.json and runs the spec's `build_network.mjs`);
+  all 11 origins' bundles in `sites/`; hello-world site passing `build_network.mjs --check`
+  and `check_partner.mjs` (`evidence/conformance/00_*`, `01_*`); `scripts/start-all.mjs`
+  launcher (smoke-tested in a private network namespace); runtime change for MCP tool
+  allow-lists and `name_prefix` (disclosed in `runtime/README.md`); `docs/site-kit.md`.
+  AI-assisted (Grok Bot executor agent), Sai directing.
+- 2026-12-03 01:50 CT (S3 tally stream) — Built `tally/`: Tally A (leader) and Tally B
+  (helper) from one codebase. MCP `cc_open_query`/`cc_submit_share`/`cc_get_result`,
+  leader-helper VDAF prep over `/internal/*`, signed acks and results, N_MIN withholding,
+  duplicate/replay refusal, query budget, restart-safe state, and a browser-safe result
+  verifier for the asker and vendor. Risk R1 closed: `cc-share-json/0` decodes and
+  round-trips through prepare/aggregate, with every field element re-derived from the wire
+  bytes. 17 tally tests (including single-tally privacy tests and interop with the
+  responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
+  Sai directing, AI-assisted (Grok Bot executor, stream S3).

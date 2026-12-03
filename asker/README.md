@@ -1,3 +1,52 @@
-# sites/asker
+# asker/ — Ashgrove Outfitters (the company that asks)
 
-Planned. See `PLAN.md` for the milestone that builds it.
+Port 8700, browser origin `http://asker.cc.localhost:8700` (see `kit/contract/cohort.json`).
+
+## What the page does
+
+1. **Symptom → query.** No-key mode (default): a picker and a keyword matcher propose
+   enum values; the visitor can change them in plain dropdowns. The text the visitor types
+   never leaves the browser. Code builds the query (`public/js/lib/query.js`) from the
+   schema's enums and checks it before anything is sent.
+2. **Consent per origin.** A card before each site is contacted, listing every request it
+   will send (`initialize`, `tools/list`, `tools/call …`) and the exact arguments.
+   "Always allow this site" is an explicit per-origin choice for this visit only and never
+   applies to the irreversible write.
+3. **Fan-out.** `cc_open_query` on both tallies, then `cc_answer_query` on r1–r7 by direct
+   MCP. Each responder returns a receipt only; the page checks that no bit, salt or share
+   is in it and that `query_hash` matches.
+4. **Count.** Polls `cc_get_result` on both tallies and unshards with BigInt:
+   `count = (a + b) mod p`, `p = 2^64 − 2^32 + 1` (`public/js/lib/combine.js`).
+5. **Changelog.** `vendor_read_changelog`; code flags entries released ≤ 60 min before our
+   first alert that list the queried field (`public/js/lib/correlate.js`). Vendor text is
+   rendered as text, never interpreted.
+6. **Joint incident.** If `count ≥ k`: a draft with destination, tool and arguments, and an
+   idempotency key made when the draft opens. An irreversible-write card, one send, no
+   automatic retry. A timeout or dropped connection is shown as **outcome unknown**; a manual
+   re-send reuses the same key.
+7. **Disclosure ledger.** Every request to another origin goes through `Ledger.send()`
+   (`public/js/lib/ledger.js`), which records the exact body, byte count, SHA-256, consent
+   and a response summary before the request leaves. Same-origin loads of the page's own
+   files are not listed (they leave nothing with another site).
+
+The protocol logic is in `public/js/lib/` with no DOM, so it runs in Node tests too.
+
+## Run
+
+```shell
+node asker/server.mjs                 # the page on 127.0.0.1:8700
+node asker/dev/stubs.mjs              # contract stubs on the r1–r7 / tally / vendor ports (dev only)
+```
+Open `http://asker.cc.localhost:8700/` in Chrome.
+
+`dev/stubs.mjs` is a stand-in that follows the contract's message formats with hard-coded
+demo answers and no cryptography. It exists so this page could be built before the real
+services landed; the real demo uses `responder/`, `tally/` and `vendor/`.
+
+## Tests
+
+```shell
+node --test asker/test/*.test.mjs            # query building/validation, combine maths, flow + ledger completeness
+node asker/test/browser/run.mjs              # headless Chrome against the stubs; screenshots in evidence/s5/
+node asker/test/browser/run.mjs --timeout-write   # same, with a vendor that never answers the write in time
+```

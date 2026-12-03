@@ -1,0 +1,28 @@
+{
+  "responder_id": "r2",
+  "monitors": [
+    {
+      "monitor_id": "m-notional-unit",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "notional",
+      "deviation": "unit_shift",
+      "baseline_hours": 72,
+      "rule": "median ratio of notional > 100 (or < 0.01) vs baseline",
+      "alerts": [
+        {
+          "fired_at": "2026-12-15T02:15:00Z",
+          "observed_ratio": 856.6
+        }
+      ]
+    },
+    {
+      "monitor_id": "m-trades-distribution",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "trade_count",
+      "deviation": "distribution_shift",
+      "baseline_hours": 24,
+      "rule": "mean log trade_count more than 4 sigma from baseline",
+      "alerts": []
+    }
+  ]
+}

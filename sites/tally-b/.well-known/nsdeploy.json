@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tally_b_desk",
+      "front_man": "tally_b_assistant",
+      "aliases": [
+        "tally_b_desk",
+        "tally_b_assistant"
+      ],
+      "url": "tally_b_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

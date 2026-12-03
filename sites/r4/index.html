@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberlow Home | Common Cause</title>
+<link rel="stylesheet" href="./cc-site/assistant.css">
+<script type="module" src="./cc-site/assistant-mount.js"></script>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f2f2f2;padding:0 .25em}h1{color:#2f5d50}</style>
+</head>
+<body>
+<h1>Emberlow Home</h1>
+<p>Emberlow Home is a fictional company that takes the Quillon fx_spot feed. Its site answers one fixed yes/no Common Cause question over MCP; the answer goes only to two tally servers as secret shares, never back to the asker.</p>
+<p><strong>Fictional company, synthetic data.</strong> Part of the Common Cause demo of the Worldwide Agentic Web MVP profile.</p>
+<h2>Open agentic website</h2>
+<ul>
+<li>Agent manifest: <a href="./agent-manifest.json">agent-manifest.json</a></li>
+<li>Network: <a href="./emberlow_home.network.json">emberlow_home</a> (source <a href="./emberlow_home.hocon">HOCON</a>)</li>
+<li>Peer links: <a href="./links.json">links.json</a></li>
+<li>MCP server: <code>http://r4.cc.localhost:8714/mcp</code> (Streamable HTTP, protocol 2025-06-18)</li>
+</ul>
+<h2>Tools offered to browsers</h2><ul><li><code>cc_describe</code></li><li><code>cc_answer_query</code></li></ul>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+<h2 id="assistant-heading">Ask Emberlow Home</h2>
+<p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Before this assistant contacts another site, it shows you that site and the request.</p>
+<p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+<div id="agent-app">
+<div data-ns-slot="header"></div>
+<div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+<div data-ns-slot="settings"></div>
+</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "responder_id": "r7",
+  "monitors": [
+    {
+      "monitor_id": "m-publish-lag",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "published_at",
+      "deviation": "staleness",
+      "baseline_hours": 24,
+      "rule": "median publish lag > baseline lag + 180 s",
+      "alerts": [
+        {
+          "fired_at": "2026-12-12T04:35:00Z",
+          "observed": 499
+        }
+      ]
+    },
+    {
+      "monitor_id": "m-trades-null",
+      "feed_id": "quillon.fx_spot.5m",
+      "field": "trade_count",
+      "deviation": "null_rate",
+      "baseline_hours": 72,
+      "rule": "share of null trade_count > baseline share + 0.2",
+      "alerts": []
+    }
+  ]
+}
