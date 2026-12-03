@@ -1,6 +1,6 @@
 # 01 Two-agent network + manifest published by every origin
 # Spec: §6 bullet 1; §3.3 minimum public files (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
-# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-conformance.mjs on repo 492f105; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
 # Result: PASS
 Spec §6: "Publish a two-agent HOCON network and a manifest from an ordinary HTTPS web host."
 
@@ -33,7 +33,7 @@ OK: these files are up to date:
   - sites/tally-a/.well-known/nsdeploy.json
   - sites/tally-a/.well-known/nsdeploy-agent.json
 
-PASS  tally-a: build_network.mjs --check OK
+PASS  tally-a: build_network.mjs --check OK, zero warnings
 PASS  tally-a: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/tally-b/tally_b_desk.hocon --manifest sites/tally-b/agent-manifest.json --runtime runtime --check
 Network: tally_b_desk
@@ -48,7 +48,7 @@ OK: these files are up to date:
   - sites/tally-b/.well-known/nsdeploy.json
   - sites/tally-b/.well-known/nsdeploy-agent.json
 
-PASS  tally-b: build_network.mjs --check OK
+PASS  tally-b: build_network.mjs --check OK, zero warnings
 PASS  tally-b: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/vendor/quillon_feed_desk.hocon --manifest sites/vendor/agent-manifest.json --runtime runtime --check
 Network: quillon_feed_desk
@@ -63,7 +63,7 @@ OK: these files are up to date:
   - sites/vendor/.well-known/nsdeploy.json
   - sites/vendor/.well-known/nsdeploy-agent.json
 
-PASS  vendor: build_network.mjs --check OK
+PASS  vendor: build_network.mjs --check OK, zero warnings
 PASS  vendor: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r1/brackenridge_grocers.hocon --manifest sites/r1/agent-manifest.json --runtime runtime --check
 Network: brackenridge_grocers
@@ -78,7 +78,7 @@ OK: these files are up to date:
   - sites/r1/.well-known/nsdeploy.json
   - sites/r1/.well-known/nsdeploy-agent.json
 
-PASS  r1: build_network.mjs --check OK
+PASS  r1: build_network.mjs --check OK, zero warnings
 PASS  r1: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r2/cindervale_foods.hocon --manifest sites/r2/agent-manifest.json --runtime runtime --check
 Network: cindervale_foods
@@ -93,7 +93,7 @@ OK: these files are up to date:
   - sites/r2/.well-known/nsdeploy.json
   - sites/r2/.well-known/nsdeploy-agent.json
 
-PASS  r2: build_network.mjs --check OK
+PASS  r2: build_network.mjs --check OK, zero warnings
 PASS  r2: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r3/duskmere_freight.hocon --manifest sites/r3/agent-manifest.json --runtime runtime --check
 Network: duskmere_freight
@@ -108,7 +108,7 @@ OK: these files are up to date:
   - sites/r3/.well-known/nsdeploy.json
   - sites/r3/.well-known/nsdeploy-agent.json
 
-PASS  r3: build_network.mjs --check OK
+PASS  r3: build_network.mjs --check OK, zero warnings
 PASS  r3: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r4/emberlow_home.hocon --manifest sites/r4/agent-manifest.json --runtime runtime --check
 Network: emberlow_home
@@ -123,7 +123,7 @@ OK: these files are up to date:
   - sites/r4/.well-known/nsdeploy.json
   - sites/r4/.well-known/nsdeploy-agent.json
 
-PASS  r4: build_network.mjs --check OK
+PASS  r4: build_network.mjs --check OK, zero warnings
 PASS  r4: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r5/fallowfield_travel.hocon --manifest sites/r5/agent-manifest.json --runtime runtime --check
 Network: fallowfield_travel
@@ -138,7 +138,7 @@ OK: these files are up to date:
   - sites/r5/.well-known/nsdeploy.json
   - sites/r5/.well-known/nsdeploy-agent.json
 
-PASS  r5: build_network.mjs --check OK
+PASS  r5: build_network.mjs --check OK, zero warnings
 PASS  r5: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r6/gorsebrook_energy.hocon --manifest sites/r6/agent-manifest.json --runtime runtime --check
 Network: gorsebrook_energy
@@ -153,7 +153,7 @@ OK: these files are up to date:
   - sites/r6/.well-known/nsdeploy.json
   - sites/r6/.well-known/nsdeploy-agent.json
 
-PASS  r6: build_network.mjs --check OK
+PASS  r6: build_network.mjs --check OK, zero warnings
 PASS  r6: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r7/hollinshaw_pay.hocon --manifest sites/r7/agent-manifest.json --runtime runtime --check
 Network: hollinshaw_pay
@@ -168,25 +168,29 @@ OK: these files are up to date:
   - sites/r7/.well-known/nsdeploy.json
   - sites/r7/.well-known/nsdeploy-agent.json
 
-PASS  r7: build_network.mjs --check OK
+PASS  r7: build_network.mjs --check OK, zero warnings
 PASS  r7: network has 2 agents (two-agent minimum)
 $ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/asker/ashgrove_data_desk.hocon --manifest sites/asker/agent-manifest.json --runtime runtime --check
 Network: ashgrove_data_desk
 Front agent: ashgrove_assistant
 Agents: 2
-  - ashgrove_assistant: 1329 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_agent, http://127.0.0.1:8720/quillon_feed_desk]
+  - ashgrove_assistant: 2203 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_agent, http://127.0.0.1:8720/quillon_feed_desk]
   - cohort_agent: 1104 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://tally-a.cc.localhost:8731/mcp, http://tally-b.cc.localhost:8732/mcp, http://r1.cc.localhost:8711/mcp, http://r2.cc.localhost:8712/mcp, http://r3.cc.localhost:8713/mcp, http://r4.cc.localhost:8714/mcp, http://r5.cc.localhost:8715/mcp, http://r6.cc.localhost:8716/mcp, http://r7.cc.localhost:8717/mcp, http://vendor.cc.localhost:8720/mcp]
+Website tools from actions.agentTools: website_get_partner_links
+  On this site's page, an agent gets the ones the page registers as local-only. Called from another site, it gets none, because no bridge shares actions.
 Added to every agent by the runtime: render_cruse
+Bridge: bridge/action-bridge.html (shares no actions)
 Partner tools: quillon_feed_desk -> http://127.0.0.1:8720/quillon_feed_desk ("Quillon Market Data")
   Before hosting: http://127.0.0.1:8720/quillon_feed_desk works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
-WARNING: ashgrove_assistant: calls a partner, but its instructions lack {partner_rules}. Keep the template's partner rules.
 OK: these files are up to date:
   - sites/asker/ashgrove_data_desk.network.json
   - sites/asker/agent-mcp.json
   - sites/asker/.well-known/nsdeploy.json
   - sites/asker/.well-known/nsdeploy-agent.json
+  - sites/asker/bridge/action-bridge.html
+  - sites/asker/bridge/agent-manifest.json
 
-PASS  asker: build_network.mjs --check OK
+PASS  asker: build_network.mjs --check OK, zero warnings
 PASS  asker: network has 2 agents (two-agent minimum)
 $ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8731/tally_a_desk
 Partner network: http://127.0.0.1:8731/tally_a_desk
@@ -454,6 +458,9 @@ Caller origin: any site. Pass --origin <this site's origin> to check yours.
 Read: http://127.0.0.1:8700/agent-manifest.json (200)
 Read: http://127.0.0.1:8700/ashgrove_data_desk.network.json (200)
 Read: http://127.0.0.1:8700/links.json (200)
+Read: http://127.0.0.1:8700/bridge/action-bridge.html (200)
+Read: http://127.0.0.1:8700/runtime/action-bridge.js (200)
+Read: http://127.0.0.1:8700/bridge/agent-manifest.json (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
 Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.

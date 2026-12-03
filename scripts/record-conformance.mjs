@@ -18,6 +18,7 @@ import { SPEC_COMMIT, specDir } from "../kit/site/spec.mjs";
 import { startAll } from "./start-all.mjs";
 import { startHello } from "../kit/site/examples/hello/server.mjs";
 import * as S from "../kit/site/conformance/scenarios.mjs";
+import { saveResults } from "../kit/site/conformance/summary.mjs";
 
 const argv = process.argv.slice(2);
 const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1].split(",") : null;
@@ -78,38 +79,11 @@ try {
 }
 
 if (write && !only) {
-  const origins = all.results.map((r) => `| ${r.id} | ${r.origin} | ${r.entry} | ${r.ok ? "up" : "DOWN"} | ${r.mcp} |`).join("\n");
-  const rows = results.map((r) => `| ${r.id} | ${r.title} | ${r.spec} | ${r.pass ? "PASS" : "**FAIL**"} | [${r.id}_${r.slug}.txt](./${r.id}_${r.slug}.txt) |`).join("\n");
-  writeFileSync(path.join(outDir, "SUMMARY.md"), `# Spec §6 conformance runs
-
-Recorded ${ct} CT on repo commit \`${head}\` with \`scripts/record-conformance.mjs\`
-(spec repo pinned at \`${SPEC_COMMIT}\`). Command:
-
-\`\`\`shell
-unshare -rn sh -c 'ip link set lo up; node scripts/record-conformance.mjs'
-\`\`\`
-
-How: every origin was started by \`scripts/start-all.mjs\` (site front + the service's own
-server). Browser-side runs use the real runtime (\`runtime/engine.js\`) in Node with a
-browser-like fetch (Origin header, CORS preflight and response checks, exposed-header
-filtering, no cookies) and a scripted model router with a fake key, so no LLM is called and
-nothing leaves the machine. Error cases stage a modified file in the page's view only
-(the servers are not changed). A headless-Chrome run of the same flows is a separate item.
-
-| # | Check | Spec | Result | Evidence |
-|---|---|---|---|---|
-${rows}
-
-Origins during the run:
-
-| id | origin | server | state | MCP |
-|---|---|---|---|---|
-${origins}
-
-Honest limits: loopback HTTP, not HTTPS (hosting is milestone B4, needs Sai's host decision);
-one person runs every origin (see README threat model); the browser here is a Node
-emulation of fetch/CORS, not Chrome.
-`);
+  saveResults("node", {
+    stamp: ct, head,
+    results: results.map((r) => ({ id: r.id, title: r.title, spec: r.spec, pass: r.pass, file: `${r.id}_${r.slug}.txt` })),
+    origins: all.results.map((r) => ({ id: r.id, origin: r.origin, entry: r.entry, ok: r.ok, mcp: r.mcp })),
+  });
 }
 const failed = results.filter((r) => !r.pass).length;
 console.log(failed ? `${failed} scenario(s) FAILED` : "All scenarios PASS");

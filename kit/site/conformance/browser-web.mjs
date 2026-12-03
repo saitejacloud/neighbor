@@ -14,6 +14,14 @@ const SAFELISTED_REQ = new Set(["accept", "accept-language", "content-language",
 const SAFELISTED_RES = new Set(["cache-control", "content-language", "content-length", "content-type", "expires", "last-modified", "pragma"]);
 const SIMPLE_CT = ["application/x-www-form-urlencoded", "multipart/form-data", "text/plain"];
 
+// Node cannot import() a module over http, so this harness serves manifests without their
+// `actions` block (site-action modules run in real Chrome only; see chrome.mjs).
+function withoutActions(value) {
+  if (!value || typeof value !== "object" || !value.actions) return value;
+  const { actions, ...rest } = value;
+  return rest;
+}
+
 export class BrowserWeb {
   /**
    * :param pageOrigin: origin of the visitor's page, e.g. http://asker.cc.localhost:8700
@@ -58,7 +66,7 @@ export class BrowserWeb {
     if (this.replaced.has(url.href)) {
       record.status = 200;
       record.outcome = "staged";
-      return new Response(JSON.stringify(this.replaced.get(url.href)), {
+      return new Response(JSON.stringify(url.pathname === "/agent-manifest.json" ? withoutActions(this.replaced.get(url.href)) : this.replaced.get(url.href)), {
         status: 200, headers: { "content-type": "application/json", "access-control-allow-origin": "*" },
       });
     }
@@ -112,6 +120,10 @@ export class BrowserWeb {
       throw new TypeError("Failed to fetch");
     }
     record.status = resp.status;
+    if (url.pathname === "/agent-manifest.json" && resp.ok) {
+      const json = withoutActions(await resp.json());
+      resp = new Response(JSON.stringify(json), { status: resp.status, headers: resp.headers });
+    }
     if (!cross) { record.outcome = "same-origin"; return resp; }
     const allowOrigin = resp.headers.get("access-control-allow-origin");
     if (!(allowOrigin === "*" || allowOrigin === this.pageOrigin)) {

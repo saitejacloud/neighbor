@@ -30,6 +30,7 @@
     "sites:check": "node kit/site/generate.mjs --check",
     "start": "node scripts/start-all.mjs",
     "conformance:record": "node scripts/record-conformance.mjs",
+    "conformance:chrome": "node scripts/record-chrome-conformance.mjs",
     "e2e:browser": "sh scripts/e2e/browser.sh"
   },
   "devDependencies": {

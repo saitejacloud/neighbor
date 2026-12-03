@@ -110,6 +110,18 @@ author on earlier commits or keep them as-is with this note.
   network namespace): count 4 of 7, signatures verified, filing signed, lose-response fault
   shown as unknown, then replayed by a manual re-send. Tests on free ports. AI-assisted
   (Grok Bot S5 executor), Sai directing.
+- 2026-12-03 02:12 CT (S1 runtime stream) — Real headless Chrome run of the §6 checks:
+  `scripts/record-chrome-conformance.mjs` (inside `unshare -rn`, `--no-sandbox`) loads each
+  site's `/assistant.html`, runs the spec runtime, clicks the runtime's own consent cards, and
+  records `evidence/conformance/chrome_C*` (C1 public files + MCP CORS + Mcp-Session-Id +
+  unlisted origin refused; C02–C07 the §6 scenarios; C08 the asker's assistant through the
+  chat box to count = 4, with a screenshot). All PASS; `SUMMARY.md` now indexes the Node and
+  Chrome runs. Real-Chrome finding: tallies and the vendor answer any origin at the CORS
+  layer (by contract: any asker site may use them), so C1 checks their application guards
+  (ASKER_ORIGIN_MISMATCH, ORIGIN_NOT_ALLOWED) from an unlisted page; responders refuse at CORS.
+  The asker bundle now carries the template's partner rules and a real read action
+  (`website_get_partner_links`, with the spec build's bridge page), so all 11 bundles build with
+  zero warnings. Sai directing, AI-assisted (Grok Bot executor, stream S1).
 - 02:12 CT — S6 integration pass on `main` (all five streams merged): `npm test` 166 pass; `npm run e2e`
   against the real 11 origins 35/35 steps green (count 4 of 7, idempotent filing, replay, lost-request and
   lost-response unknown outcomes, below-cohort withholding, duplicates, query budget); `npm run

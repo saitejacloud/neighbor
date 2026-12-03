@@ -1,6 +1,6 @@
 # 03 Internal agent + grounded MCP capability
 # Spec: §6 bullet 3 (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
-# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-conformance.mjs on repo 492f105; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
 # Result: PASS
 Spec §6: "Call an internal agent and at least one grounded capability through MCP or a registered local site action."
 
