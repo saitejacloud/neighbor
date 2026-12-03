@@ -1,0 +1,122 @@
+# 08 Common Cause flow through the spec runtime (direct MCP, partner-cap decision)
+# Spec: §2.1, §3.2, §4 (product flow; supports §6 bullet 3) (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Not a separate spec §6 bullet: this runs the product's own flow on the asker's published network to show the partner-cap decision works in the spec runtime. The asker's cohort_agent calls the tallies' and responders' MCP tools directly (name_prefix tools, one discovery card per origin, a call card per write), never a responder network.
+The scripted model passes the page-built query unchanged (the model never writes a query).
+
+Query (built by code, kit/test-kit makeQuery): {"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot.5m","field":"notional","deviation":"unit_shift","since":"2026-12-15T02:00:00Z","baseline_hours":72,"issued_at":"2026-12-15T09:14:27Z","asker":"http://asker.cc.localhost:8700"}
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - mcp/discover tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=5; request: (discover available tools)
+  - mcp/discover tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=8; request: (discover available tools)
+  - mcp/discover r1.cc.localhost:8711 "Destination service" -> allow; requestsBefore=11; request: (discover available tools)
+  - mcp/discover r2.cc.localhost:8712 "Destination service" -> allow; requestsBefore=14; request: (discover available tools)
+  - mcp/discover r3.cc.localhost:8713 "Destination service" -> allow; requestsBefore=17; request: (discover available tools)
+  - mcp/discover r4.cc.localhost:8714 "Destination service" -> allow; requestsBefore=20; request: (discover available tools)
+  - mcp/discover r5.cc.localhost:8715 "Destination service" -> allow; requestsBefore=23; request: (discover available tools)
+  - mcp/discover r6.cc.localhost:8716 "Destination service" -> allow; requestsBefore=26; request: (discover available tools)
+  - mcp/discover r7.cc.localhost:8717 "Destination service" -> allow; requestsBefore=29; request: (discover available tools)
+  - mcp/discover vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=32; request: (discover available tools)
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=36; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=36; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r1.cc.localhost:8711 "Destination service" -> allow; requestsBefore=39; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r2.cc.localhost:8712 "Destination service" -> allow; requestsBefore=39; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r3.cc.localhost:8713 "Destination service" -> allow; requestsBefore=40; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r4.cc.localhost:8714 "Destination service" -> allow; requestsBefore=41; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r5.cc.localhost:8715 "Destination service" -> allow; requestsBefore=43; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r6.cc.localhost:8716 "Destination service" -> allow; requestsBefore=44; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call r7.cc.localhost:8717 "Destination service" -> allow; requestsBefore=45; request: {"query":{"schema":"common-cause-query/0.1","query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","feed_id":"quillon.fx_spot
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=47; request: {"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4"}
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=47; request: {"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4"}
+  - mcp/call tally-a.cc.localhost:8731 "Destination service" -> allow; requestsBefore=50; request: {"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4"}
+  - mcp/call tally-b.cc.localhost:8732 "Destination service" -> allow; requestsBefore=50; request: {"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4"}
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+   7 POST http://tally-a.cc.localhost:8731/mcp -> 202 cors-ok
+   8 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+   9 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  10 POST http://tally-b.cc.localhost:8732/mcp -> 202 cors-ok
+  11 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  12 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  13 POST http://r1.cc.localhost:8711/mcp -> 202 cors-ok
+  14 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  15 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  16 POST http://r2.cc.localhost:8712/mcp -> 202 cors-ok
+  17 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  18 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  19 POST http://r3.cc.localhost:8713/mcp -> 202 cors-ok
+  20 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  21 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  22 POST http://r4.cc.localhost:8714/mcp -> 202 cors-ok
+  23 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  24 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  25 POST http://r5.cc.localhost:8715/mcp -> 202 cors-ok
+  26 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  27 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  28 POST http://r6.cc.localhost:8716/mcp -> 202 cors-ok
+  29 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  30 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  31 POST http://r7.cc.localhost:8717/mcp -> 202 cors-ok
+  32 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  33 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  34 POST http://vendor.cc.localhost:8720/mcp -> 202 cors-ok
+  35 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  36 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  37 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  38 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  39 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  40 POST http://r1.cc.localhost:8711/mcp -> 200 cors-ok
+  41 POST http://r2.cc.localhost:8712/mcp -> 200 cors-ok
+  42 POST http://r3.cc.localhost:8713/mcp -> 200 cors-ok
+  43 POST http://r4.cc.localhost:8714/mcp -> 200 cors-ok
+  44 POST http://r5.cc.localhost:8715/mcp -> 200 cors-ok
+  45 POST http://r6.cc.localhost:8716/mcp -> 200 cors-ok
+  46 POST http://r7.cc.localhost:8717/mcp -> 200 cors-ok
+  47 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  48 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  49 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  50 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  51 POST http://tally-a.cc.localhost:8731/mcp -> 200 cors-ok
+  52 POST http://tally-b.cc.localhost:8732/mcp -> 200 cors-ok
+  53 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  54 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["cohort_agent"]}
+   2 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident] -> {"calls":["mcp_tally_a_cc_open_query","mcp_tally_b_cc_open_query"]}
+   3 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident] -> {"calls":["mcp_r1_cc_answer_query","mcp_r2_cc_answer_query","mcp_r3_cc_answer_query","mcp_r4_cc_answer_query","mcp_r5_cc_answer_query","mcp_r6_cc_answer_query",
+   4 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident] -> {"calls":["mcp_tally_a_cc_get_result","mcp_tally_b_cc_get_result"]}
+   5 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident] -> {"calls":["mcp_tally_a_cc_get_result","mcp_tally_b_cc_get_result"]}
+   6 cohort_agent model=alibaba/qwen3.8-flash key=caller's tools=[mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident] -> {"text":"COHORT_FINAL: {\"ok\":true,\"status\":\"released\",\"submitted\":7,\"rejected\":0,\"agg_share\":\"601fbc6f57eea0ab\",\"agg_param\":null,\"query_hash\":
+   7 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"COHORT_FINAL: {\\\"ok\\\":true,\\\"status\\\":\\\"released\\\",\\\"submitted\\\":7,\\\"rejected\\\":0,\\\"agg_shar
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"COHORT_FINAL: {\"ok\":true,\"status\":\"released\",\"submitted\":7,\"rejected\":0,\"agg_share\":\"601fbc6f57eea0ab\",\"agg_param\":null,\"query_hash\":\"b04d46baf27e5b656a2ac3138973f90381aaa4cc72307655bf373a3254570564\",\"tally\":\"tally-a\",\"sig\":\"IuSp_2gbNVXL2rUkjgoU19h9n4w7BF9YKkKbmCuwpZGA-swFS4ejR_jxolbwC-B1vtwTToBMOwsZ7lA_QOaoDg\"} | {\"ok\":true,\"status\":
+PASS  the turn completed
+
+cohort_agent polled cc_get_result 2 time(s) (0.5 s apart) until both tallies settled
+
+Tool offered to cohort_agent: [mcp_tally_a_cc_open_query, mcp_tally_a_cc_get_result, mcp_tally_b_cc_open_query, mcp_tally_b_cc_get_result, mcp_r1_cc_answer_query, mcp_r2_cc_answer_query, mcp_r3_cc_answer_query, mcp_r4_cc_answer_query, mcp_r5_cc_answer_query, mcp_r6_cc_answer_query, mcp_r7_cc_answer_query, mcp_vendor_vendor_read_changelog, mcp_vendor_file_joint_incident]
+Open: [{"ok":true,"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","closes_at":"2026-12-03T08:03:44Z","n_min":5,"k":3,"cohort_size":7},{"ok":true,"query_id":"cacdb258-d016-437c-94bc-fe9c782e71d4","closes_at":"2026-12-03T08:03:44Z","n_min":5,"k":3,"cohort_size":7}]
+Receipts (status only): [{"responder_id":"r1","status":"submitted","ok":true},{"responder_id":"r2","status":"submitted","ok":true},{"responder_id":"r3","status":"submitted","ok":true},{"responder_id":"r4","status":"submitted","ok":true},{"responder_id":"r5","status":"submitted","ok":true},{"responder_id":"r6","status":"submitted","ok":true},{"responder_id":"r7","status":"submitted","ok":true}]
+Results: [{"ok":true,"status":"released","submitted":7,"rejected":0,"agg_share":"601fbc6f57eea0ab","agg_param":null,"query_hash":"b04d46baf27e5b656a2ac3138973f90381aaa4cc72307655bf373a3254570564","tally":"tally-a","sig":"IuSp_2gbNVXL2rUkjgoU19h9n4w7BF9YKkKbmCuwpZGA-swFS4ejR_jxolbwC-B1vtwTToBMOwsZ7lA_QOaoDg"},{"ok":true,"status":"released","submitted":7,"rejected":0,"agg_share":"a5e04390a7115f54","agg_param":null,"query_hash":"b04d46baf27e5b656a2ac3138973f90381aaa4cc72307655bf373a3254570564","tally":"tally-b","sig":"Q20nLWhUDiUmta_WjgOE2IEUhbJ_hJGWUyUuOaqUO5E0BAnXfJB1UMXfgzu9-tzRBLfNr6xupdA_03dAZSSmAQ"}]
+PASS  cohort_agent was offered exactly the allowed tools (2 per tally, cc_answer_query per responder, 2 vendor tools); no cc_submit_share
+PASS  cc_submit_share (server-to-server only) was never offered to the model
+PASS  both tallies opened the query
+PASS  every responder returned a receipt with status submitted (both tallies acknowledged)
+PASS  no receipt carries a bit, salt, share or monitor field (forbidden keys found: [])
+PASS  both tallies released, with all 7 submitted
+PASS  tally-a's result signature verifies against its published key
+PASS  tally-b's result signature verifies against its published key
+Asker code unshards: count = (aggA + aggB) mod p = 4
+PASS  the count is 4 (the synthetic data's ground truth for this query)
+PASS  neither tally's share alone looks like a count
+Consent cards: 10 discovery, 13 call (all approved by the scripted visitor)
+PASS  the page never touched a tally's /internal/ prep endpoints
+PASS  no bit or salt appears in any model request

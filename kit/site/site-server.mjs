@@ -285,8 +285,14 @@ export function createSiteHandler(options = {}) {
 
   function proxy(req, res, urlPath, { fallbackFile = null } = {}) {
     return new Promise((resolve) => {
+      // A request from this origin's own page is same-origin: a browser needs no CORS grant
+      // for it, so the Origin header is dropped before the service sees it. Services then
+      // allow their own page's assistant without listing their own origin (contract §2
+      // lists only the asker origin).
+      const headers = { ...req.headers };
+      if (headers.origin === site.origin) delete headers.origin;
       const up = http.request({
-        host: "127.0.0.1", port: upstreamPort, method: req.method, path: req.url, headers: req.headers,
+        host: "127.0.0.1", port: upstreamPort, method: req.method, path: req.url, headers,
       }, (upRes) => {
         if (fallbackFile && upRes.statusCode === 404) {
           upRes.resume();
