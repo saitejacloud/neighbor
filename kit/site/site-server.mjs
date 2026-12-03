@@ -273,6 +273,44 @@ export function createSiteHandler(options = {}) {
     return send(req, res, urlPath, result.status, headers, JSON.stringify(result.body), extra);
   }
 
+  // Front mode: this server owns the published agent bundle, the runtime and the
+  // assistant page; every other request goes to the service's own server on upstreamPort.
+  const upstreamPort = options.upstreamPort ? Number(options.upstreamPort) : null;
+
+  async function frontOwns(urlPath) {
+    if (urlPath.startsWith("/runtime/") || urlPath.startsWith("/cc-site/") || urlPath === "/assistant.html") return true;
+    if ((await publicPaths()).has(urlPath)) return true;
+    return /^\/[A-Za-z0-9_]+\.hocon$/.test(urlPath) && existsSync(path.join(publicDir, urlPath.slice(1)));
+  }
+
+  function proxy(req, res, urlPath, { fallbackFile = null } = {}) {
+    return new Promise((resolve) => {
+      const up = http.request({
+        host: "127.0.0.1", port: upstreamPort, method: req.method, path: req.url, headers: req.headers,
+      }, (upRes) => {
+        if (fallbackFile && upRes.statusCode === 404) {
+          upRes.resume();
+          readFile(fallbackFile).then((body) => {
+            const headers = { "Content-Type": TYPES[".html"] };
+            if (csp) headers["Content-Security-Policy"] = csp;
+            send(req, res, urlPath, 200, headers, body, { via: "bundle-fallback" });
+          }, () => send(req, res, urlPath, 404, {}, "Not found")).finally(resolve);
+          return;
+        }
+        logRequest(req, urlPath, upRes.statusCode, { via: "service", mcp: urlPath === "/mcp" ? "proxied" : undefined });
+        res.writeHead(upRes.statusCode, upRes.headers);
+        upRes.pipe(res);
+        upRes.on("end", resolve);
+        upRes.on("error", resolve);
+      });
+      up.on("error", (error) => {
+        if (!res.headersSent) send(req, res, urlPath, 502, { "Content-Type": "text/plain; charset=utf-8" }, `The service behind this origin is not answering (${error.code || error.message}).`);
+        resolve();
+      });
+      req.pipe(up);
+    });
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, "http://placeholder");
     const urlPath = url.pathname;
@@ -281,6 +319,20 @@ export function createSiteHandler(options = {}) {
     const loopbackHost = lp && [`127.0.0.1:${lp}`, `localhost:${lp}`, `[::1]:${lp}`].includes(host);
     if (!allowedHosts.has(host) && !loopbackHost) {
       return send(req, res, urlPath, 421, { "Content-Type": "text/plain; charset=utf-8" }, `Unexpected Host header: ${host}`);
+    }
+    if (upstreamPort) {
+      if (urlPath === "/assistant.html" && (req.method === "GET" || req.method === "HEAD")) {
+        const file = path.join(publicDir, "index.html");
+        if (existsSync(file)) {
+          const headers = { "Content-Type": TYPES[".html"] };
+          if (csp) headers["Content-Security-Policy"] = csp;
+          return send(req, res, urlPath, 200, headers, await readFile(file));
+        }
+      }
+      if (!(await frontOwns(urlPath))) {
+        const fallback = urlPath === "/" && (req.method === "GET" || req.method === "HEAD") ? path.join(publicDir, "index.html") : null;
+        return proxy(req, res, urlPath, { fallbackFile: fallback && existsSync(fallback) ? fallback : null });
+      }
     }
     const routeKey = `${req.method} ${urlPath}`;
     const route = routes[routeKey] || (req.method === "HEAD" ? routes[`GET ${urlPath}`] : null);

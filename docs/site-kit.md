@@ -16,7 +16,7 @@ files):
 | `<network>.network.json` | spec `build_network.mjs` | validated by the runtime's own parser and validator |
 | `links.json` | generator | publisher-owned link map (empty: partners are named by full URL) |
 | `agent-mcp.json`, `.well-known/nsdeploy*.json` | spec `build_network.mjs` | optional discovery |
-| `index.html` | generator | landing page with the runtime assistant mounted (not for the asker, whose page S5 owns) |
+| `index.html` | generator | landing page with the runtime assistant mounted; the front serves it at `/assistant.html` (and at `/` only when the service has no page of its own) |
 | `runtime` | symlink to `../../runtime` | lets the spec's unmodified build command run on the folder |
 
 Every network has two agents (front + one specialist) with a grounded MCP tool on the
@@ -37,6 +37,23 @@ The spec checkout is found at `$CC_SPEC_DIR`, `../agentic-web-spec` or
 `/workspace/agentic-web-spec` (pinned commit in `docs/spec-pin.md`). On the shared build
 box other servers may hold some cohort ports; run the launcher inside a private network
 namespace: `unshare -rn sh -c 'ip link set lo up; node scripts/start-all.mjs --smoke'`.
+
+## How the launcher runs each origin (front + service)
+
+`scripts/start-all.mjs` starts one process per origin, `kit/site/front.mjs` with `CC_ID`:
+
+- the **site front** listens on the cohort port and serves the published agent bundle
+  (`sites/<id>/`: manifest, network JSON, HOCON, links.json, discovery files) with
+  `Access-Control-Allow-Origin: *`, the runtime at `/runtime/`, the runtime assistant page at
+  `/assistant.html` (and at `/` when the service has no page), and writes the request log;
+- everything else (`/mcp`, the service's own pages, `/.well-known/common-cause.json`,
+  `/internal/*`) is proxied unchanged to the service's own `<service>/server.mjs`, which the
+  front starts in the same process on cohort port + 1000 (`CC_PORT` is set for it).
+
+So a service keeps its own server and CORS; it gets spec §3.3 public files without code
+changes. Services that want to serve everything themselves can instead use `startSite`
+(below) directly. Each origin gets its own `CC_STATE_DIR/<id>` when `CC_STATE_DIR` is set.
+Fronts exit when the launcher dies; the launcher exits when its parent dies.
 
 ## Plugging a service in (S2 responder, S3 tally, S4 vendor, S5 asker)
 

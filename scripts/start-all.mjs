@@ -5,8 +5,11 @@
 //   node scripts/start-all.mjs --only r1,tally-a,tally-b
 //   node scripts/start-all.mjs --log-dir /tmp/cc-logs --fresh-state
 //
-// Each origin runs `node <service>/server.mjs` with CC_ID set (contract §5.1). A service
-// without server.mjs yet is served by kit/site/serve-bundle.mjs (published bundle only).
+// Each origin runs as one process, kit/site/front.mjs with CC_ID set: a site front on the
+// cohort port (published agent bundle from sites/<id>/, /runtime/, /assistant.html, request
+// log) that proxies everything else (/mcp, the service's pages, /.well-known/common-cause.json,
+// /internal/*) to the service's own `<service>/server.mjs` (contract §5.1), which listens on
+// cohort port + 1000. A service without server.mjs yet gets the bundle alone.
 // Passes through CC_STATE_DIR, CC_KEY_DIR, CC_LOG_DIR, CC_QUERY_WINDOW_SECONDS, CC_NOW.
 // --fresh-state makes a new temp CC_STATE_DIR for this run (keys stay where they are
 // unless CC_KEY_DIR is set). Origins start in order: tallies, vendor, responders, asker.
@@ -88,9 +91,12 @@ export async function startAll(opts = {}) {
   for (const s of sites) {
     const own = path.join(REPO_ROOT, s.dir, "server.mjs");
     const entry = existsSync(own) ? own : path.join(REPO_ROOT, "kit", "site", "serve-bundle.mjs");
-    const child = spawn(process.execPath, [entry], {
+    const childEnv = { ...env, CC_ID: s.id, CC_PORT: String(s.port) };
+    // One state folder per origin, so seven responders never share state files.
+    if (env.CC_STATE_DIR) childEnv.CC_STATE_DIR = path.join(env.CC_STATE_DIR, s.id);
+    const child = spawn(process.execPath, [path.join(REPO_ROOT, "kit", "site", "front.mjs")], {
       cwd: REPO_ROOT,
-      env: { ...env, CC_ID: s.id, CC_PORT: String(s.port) },
+      env: childEnv,
       stdio: ["ignore", "pipe", "pipe"],
     });
     const tag = `[${s.id}]`.padEnd(10);
@@ -113,7 +119,8 @@ export async function startAll(opts = {}) {
     });
     children.push(child);
     const ready = await waitReady(s, Date.now() + (opts.timeoutMs || 20000));
-    const mcp = ready.ok ? await mcpProbe(s) : "-";
+    // The asker is an MCP client only; every other origin must answer MCP initialize.
+    const mcp = !ready.ok ? "-" : s.role === "asker" ? "n/a" : await mcpProbe(s);
     results.push({ id: s.id, port: s.port, origin: s.origin, entry: path.relative(REPO_ROOT, entry), ...ready, mcp });
   }
   let stopping = false;
@@ -142,7 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(1);
   }
   printTable(handle.results);
-  const allOk = handle.results.every((r) => r.ok && r.mcp === "ok");
+  const allOk = handle.results.every((r) => r.ok && (r.mcp === "ok" || r.mcp === "n/a"));
   if (opts.smoke) {
     await handle.stop();
     console.log(allOk ? "SMOKE OK: every origin served its manifest and answered MCP initialize." : "SMOKE FAILED");
@@ -152,4 +159,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const shutdown = async () => { await handle.stop(); process.exit(0); };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
+  process.on("SIGHUP", shutdown);
+  // If whoever started us dies without a signal (e.g. a test harness was killed), stop too.
+  const parent = process.ppid;
+  setInterval(() => { if (process.ppid !== parent) shutdown(); }, 500).unref();
 }

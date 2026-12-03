@@ -34,7 +34,6 @@ export default function askerSite({ site, cohort, kit }) {
     ],
     theme: "#22543d",
     maxSteps: 24,
-    page: false,
     mcp: null,
     linkLabels: { [vendorNetwork]: "Quillon Market Data" },
     agents: [
