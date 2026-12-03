@@ -1,0 +1,23 @@
+{
+  "name": "common-cause-tally",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Common Cause tally servers (Prio3Count leader and helper) and the shared share codec.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./codec": "./lib/codec.mjs",
+    "./vdaf": "./lib/vdaf.mjs",
+    "./verify-result": "./lib/verify-result.mjs",
+    "./server": "./lib/server.mjs"
+  },
+  "scripts": {
+    "start:a": "node server.mjs --id tally-a",
+    "start:b": "node server.mjs --id tally-b",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@divviup/prio3": "0.8.0",
+    "ajv": "8.17.1"
+  }
+}
