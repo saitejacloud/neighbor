@@ -53,7 +53,8 @@ export async function launchOrigins({ windowSeconds = 3, readyMs = 20000, logDir
     }
   }
   const notUp = [];
-  for (const o of all) { if (!(await wait(o.port, missing.length === all.length ? 500 : readyMs))) notUp.push(o.id); }
+  const skipped = new Set(missing.map((m) => m.split(':')[0]));
+  for (const o of all) { if (skipped.has(o.id) || !(await wait(o.port, readyMs))) notUp.push(o.id); }
   const topology = Object.fromEntries(all.map((o) => [o.id, { base: `http://127.0.0.1:${o.port}`, port: o.port }]));
   return {
     topology, mode, root, logDir, missing, notUp,
