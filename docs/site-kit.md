@@ -31,6 +31,7 @@ node kit/site/generate.mjs --only r3
 node kit/site/examples/hello/build.mjs --check   # the hello-world site
 node scripts/start-all.mjs              # start all 11 origins (Ctrl+C stops)
 node scripts/start-all.mjs --smoke      # start, check manifest + MCP initialize on each, stop
+node scripts/record-conformance.mjs     # start all, run the spec §6 checks, write evidence/conformance/
 ```
 
 The spec checkout is found at `$CC_SPEC_DIR`, `../agentic-web-spec` or
@@ -117,9 +118,28 @@ Fronts exit when the launcher dies; the launcher exits when its parent dies.
   asker names the vendor network as `http://127.0.0.1:8720/quillon_feed_desk` (same
   server as `vendor.cc.localhost:8720`). MCP endpoints keep the `*.cc.localhost` origins.
   Hosted, both become the vendor's https origin.
+- **Same-origin MCP through the front:** a request whose `Origin` is the site's own origin
+  is same-origin for a browser, so the front drops that header before proxying. A
+  service's own page assistant can then call its MCP server even though the service only
+  grants CORS to the asker origin (contract §2). Other origins still reach the service's
+  own CORS check unchanged.
+- **Unavailable MCP servers (second runtime change):** discovery failure on one server is
+  skipped and reported (trace `mcp_unavailable` + a system-message line) instead of
+  aborting the agent, so one offline responder does not take down `cohort_agent`.
 - **sly_data:** the asker's agents declare `allow.to_downstream.sly_data: []` and
   `to_upstream: []`: private context never crosses to the vendor network. Responder
   monitor data never enters any network; it stays server-side (contract §2.1).
+
+## Conformance evidence
+
+`node scripts/record-conformance.mjs` (inside `unshare -rn` on the shared box) starts all
+origins plus the hello site and writes one file per spec §6 bullet to
+`evidence/conformance/` with `SUMMARY.md`. The runs use the real runtime in Node with a
+browser-like fetch (`kit/site/conformance/browser-web.mjs`: Origin header, CORS
+preflight/response checks, exposed headers only, no cookies) and a scripted model router
+with a fake key (`scripted-router.mjs`), so no LLM key is needed and nothing leaves the
+machine. Scenarios are in `kit/site/conformance/scenarios.mjs`. Not yet covered: a real
+headless-Chrome run, and the full cohort fan-out once the tallies (S3) are wired in.
 
 ## Known gaps (for S5 / later)
 

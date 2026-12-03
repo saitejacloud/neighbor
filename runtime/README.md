@@ -132,7 +132,7 @@ Added files:
 ## Common Cause changes
 
 This copy is the agentic-web skill's runtime at spec commit
-`d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the change below
+`d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the changes below
 (Common Cause owns this copy, as the paragraph above allows). Diff it against
 `skills/agentify-website/runtime/` in the pinned spec checkout to see exactly this.
 
@@ -146,6 +146,14 @@ This copy is the agentic-web skill's runtime at spec commit
   still collide now throws, so the agent fails closed instead of the later server
   silently replacing the earlier one. Consent, CORS and the partner-network cap are
   unchanged. Tests: `kit/site/test/runtime-mcp-tools.test.mjs`.
+- `runner.js`, `buildToolTable` and `runAgent`: an MCP server that cannot be reached or
+  refuses the page (CORS, HTTP error) during tool discovery is now skipped and reported:
+  a `mcp_unavailable` trace note, plus a line in that agent's system message naming the
+  unavailable service and telling the agent not to claim results from it. Before, the
+  first such failure threw and aborted the whole agent, so one offline responder took
+  down the asker's cohort agent (spec §4.6: unavailable MCP servers MUST fail closed and
+  report unavailable capabilities clearly). Nothing from the failed server is offered.
+  Test: same file; evidence: `evidence/conformance/07_stops-with-visible-errors.txt` (4b).
 
 Protocol name: `nsdeploy`. Use it for `<protocol_name>` in `agent-manifest.json`. It
 names the discovery files, such as `.well-known/nsdeploy.json`, that nsdeploy's tools read.

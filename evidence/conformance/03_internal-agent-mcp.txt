@@ -1,0 +1,36 @@
+# 03 Internal agent + grounded MCP capability
+# Spec: §6 bullet 3 (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 1:58 AM CT by scripts/record-conformance.mjs on repo dd68cbc; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Spec §6: "Call an internal agent and at least one grounded capability through MCP or a registered local site action."
+
+Visitor on responder r3's own page (http://r3.cc.localhost:8713): front agent delegates to the internal agent cohort_facts, which calls r3's MCP tool cc_describe (stream S2's real server, behind the S1 front).
+
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  (none)
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://r3.cc.localhost:8713/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://r3.cc.localhost:8713/duskmere_freight.network.json -> 200 same-origin
+   4 GET  http://r3.cc.localhost:8713/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 POST http://r3.cc.localhost:8713/mcp -> 200 same-origin
+   7 POST http://r3.cc.localhost:8713/mcp -> 202 same-origin
+   8 POST http://r3.cc.localhost:8713/mcp -> 200 same-origin
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  10 POST http://r3.cc.localhost:8713/mcp -> 200 same-origin
+  11 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  12 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 r3_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_facts] -> {"calls":["cohort_facts"]}
+   2 r3_cohort_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_cc_describe] -> {"calls":["mcp_cc_describe"]}
+   3 r3_cohort_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_cc_describe] -> {"text":"{\"ok\":true,\"responder_id\":\"r3\",\"display_name\":\"Duskmere Freight\",\"schema\":\"common-cause-query/0.1\",\"feeds\":[\"quillon.fx_spot.5m\"],\"s
+   4 r3_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_facts] -> {"text":"R3_FRONT: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"responder_id\\\":\\\"r3\\\",\\\"display_name\\\":\\\"Duskmere Freight\\\",\\\"schema\\\":\\\"com
+
+Turn result: R3_FRONT: {"cruse":1,"text":"{\"ok\":true,\"responder_id\":\"r3\",\"display_name\":\"Duskmere Freight\",\"schema\":\"common-cause-query/0.1\",\"feeds\":[\"quillon.fx_spot.5m\"],\"signing_key\":\"LfMG_EwcYlYvCLmw99U24TkGnrzoLEI1YyCRwS86ivY\",\"tallies\":[\"http://tally-a.cc.localhost:8731\",\"http://tally-b.cc.localhost:8732\"]}","presentation":null,"source":{"origin":"r3.cc.localhost:8713","networ
+PASS  internal agent cohort_facts ran and returned cc_describe's grounded facts
+PASS  the internal agent got its own model call (delegation happened)
+PASS  the MCP call stayed on the site's own origin (no consent card needed)

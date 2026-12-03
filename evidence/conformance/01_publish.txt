@@ -1,0 +1,485 @@
+# 01 Two-agent network + manifest published by every origin
+# Spec: §6 bullet 1; §3.3 minimum public files (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 1:58 AM CT by scripts/record-conformance.mjs on repo dd68cbc; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Spec §6: "Publish a two-agent HOCON network and a manifest from an ordinary HTTPS web host."
+
+Local HTTP on loopback here (spec 3.3 allows loopback HTTP for development). HTTPS hosting is milestone B4 and needs Sai's host decision (D3).
+
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs kit/site/examples/hello/public/hello_common_cause.hocon --manifest kit/site/examples/hello/public/agent-manifest.json --runtime runtime --check --check
+Network: hello_common_cause
+Front agent: hello_assistant
+Agents: 2
+  - hello_assistant: 1087 instruction chars (+1612 CRUSE context added by the runtime); tools: [greeter]
+  - greeter: 873 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://127.0.0.1:8740/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - kit/site/examples/hello/public/hello_common_cause.network.json
+  - kit/site/examples/hello/public/agent-mcp.json
+  - kit/site/examples/hello/public/.well-known/nsdeploy.json
+  - kit/site/examples/hello/public/.well-known/nsdeploy-agent.json
+
+PASS  hello site passes build_network.mjs --check
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/tally-a/tally_a_desk.hocon --manifest sites/tally-a/agent-manifest.json --runtime runtime --check
+Network: tally_a_desk
+Front agent: tally_a_assistant
+Agents: 2
+  - tally_a_assistant: 1096 instruction chars (+1612 CRUSE context added by the runtime); tools: [result_reader]
+  - result_reader: 988 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://tally-a.cc.localhost:8731/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/tally-a/tally_a_desk.network.json
+  - sites/tally-a/agent-mcp.json
+  - sites/tally-a/.well-known/nsdeploy.json
+  - sites/tally-a/.well-known/nsdeploy-agent.json
+
+PASS  tally-a: build_network.mjs --check OK
+PASS  tally-a: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/tally-b/tally_b_desk.hocon --manifest sites/tally-b/agent-manifest.json --runtime runtime --check
+Network: tally_b_desk
+Front agent: tally_b_assistant
+Agents: 2
+  - tally_b_assistant: 1096 instruction chars (+1612 CRUSE context added by the runtime); tools: [result_reader]
+  - result_reader: 988 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://tally-b.cc.localhost:8732/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/tally-b/tally_b_desk.network.json
+  - sites/tally-b/agent-mcp.json
+  - sites/tally-b/.well-known/nsdeploy.json
+  - sites/tally-b/.well-known/nsdeploy-agent.json
+
+PASS  tally-b: build_network.mjs --check OK
+PASS  tally-b: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/vendor/quillon_feed_desk.hocon --manifest sites/vendor/agent-manifest.json --runtime runtime --check
+Network: quillon_feed_desk
+Front agent: quillon_desk
+Agents: 2
+  - quillon_desk: 1288 instruction chars (+1612 CRUSE context added by the runtime); tools: [feed_facts]
+  - feed_facts: 1050 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://vendor.cc.localhost:8720/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/vendor/quillon_feed_desk.network.json
+  - sites/vendor/agent-mcp.json
+  - sites/vendor/.well-known/nsdeploy.json
+  - sites/vendor/.well-known/nsdeploy-agent.json
+
+PASS  vendor: build_network.mjs --check OK
+PASS  vendor: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r1/brackenridge_grocers.hocon --manifest sites/r1/agent-manifest.json --runtime runtime --check
+Network: brackenridge_grocers
+Front agent: brackenridge_grocers_desk
+Agents: 2
+  - brackenridge_grocers_desk: 1268 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 892 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r1.cc.localhost:8711/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r1/brackenridge_grocers.network.json
+  - sites/r1/agent-mcp.json
+  - sites/r1/.well-known/nsdeploy.json
+  - sites/r1/.well-known/nsdeploy-agent.json
+
+PASS  r1: build_network.mjs --check OK
+PASS  r1: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r2/cindervale_foods.hocon --manifest sites/r2/agent-manifest.json --runtime runtime --check
+Network: cindervale_foods
+Front agent: cindervale_foods_desk
+Agents: 2
+  - cindervale_foods_desk: 1264 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 888 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r2.cc.localhost:8712/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r2/cindervale_foods.network.json
+  - sites/r2/agent-mcp.json
+  - sites/r2/.well-known/nsdeploy.json
+  - sites/r2/.well-known/nsdeploy-agent.json
+
+PASS  r2: build_network.mjs --check OK
+PASS  r2: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r3/duskmere_freight.hocon --manifest sites/r3/agent-manifest.json --runtime runtime --check
+Network: duskmere_freight
+Front agent: duskmere_freight_desk
+Agents: 2
+  - duskmere_freight_desk: 1264 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 888 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r3.cc.localhost:8713/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r3/duskmere_freight.network.json
+  - sites/r3/agent-mcp.json
+  - sites/r3/.well-known/nsdeploy.json
+  - sites/r3/.well-known/nsdeploy-agent.json
+
+PASS  r3: build_network.mjs --check OK
+PASS  r3: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r4/emberlow_home.hocon --manifest sites/r4/agent-manifest.json --runtime runtime --check
+Network: emberlow_home
+Front agent: emberlow_home_desk
+Agents: 2
+  - emberlow_home_desk: 1261 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 885 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r4.cc.localhost:8714/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r4/emberlow_home.network.json
+  - sites/r4/agent-mcp.json
+  - sites/r4/.well-known/nsdeploy.json
+  - sites/r4/.well-known/nsdeploy-agent.json
+
+PASS  r4: build_network.mjs --check OK
+PASS  r4: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r5/fallowfield_travel.hocon --manifest sites/r5/agent-manifest.json --runtime runtime --check
+Network: fallowfield_travel
+Front agent: fallowfield_travel_desk
+Agents: 2
+  - fallowfield_travel_desk: 1266 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 890 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r5.cc.localhost:8715/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r5/fallowfield_travel.network.json
+  - sites/r5/agent-mcp.json
+  - sites/r5/.well-known/nsdeploy.json
+  - sites/r5/.well-known/nsdeploy-agent.json
+
+PASS  r5: build_network.mjs --check OK
+PASS  r5: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r6/gorsebrook_energy.hocon --manifest sites/r6/agent-manifest.json --runtime runtime --check
+Network: gorsebrook_energy
+Front agent: gorsebrook_energy_desk
+Agents: 2
+  - gorsebrook_energy_desk: 1265 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 889 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r6.cc.localhost:8716/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r6/gorsebrook_energy.network.json
+  - sites/r6/agent-mcp.json
+  - sites/r6/.well-known/nsdeploy.json
+  - sites/r6/.well-known/nsdeploy-agent.json
+
+PASS  r6: build_network.mjs --check OK
+PASS  r6: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/r7/hollinshaw_pay.hocon --manifest sites/r7/agent-manifest.json --runtime runtime --check
+Network: hollinshaw_pay
+Front agent: hollinshaw_pay_desk
+Agents: 2
+  - hollinshaw_pay_desk: 1262 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_facts]
+  - cohort_facts: 886 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://r7.cc.localhost:8717/mcp]
+Added to every agent by the runtime: render_cruse
+OK: these files are up to date:
+  - sites/r7/hollinshaw_pay.network.json
+  - sites/r7/agent-mcp.json
+  - sites/r7/.well-known/nsdeploy.json
+  - sites/r7/.well-known/nsdeploy-agent.json
+
+PASS  r7: build_network.mjs --check OK
+PASS  r7: network has 2 agents (two-agent minimum)
+$ node ../../agentic-web-spec/skills/agentify-website/scripts/build_network.mjs sites/asker/ashgrove_data_desk.hocon --manifest sites/asker/agent-manifest.json --runtime runtime --check
+Network: ashgrove_data_desk
+Front agent: ashgrove_assistant
+Agents: 2
+  - ashgrove_assistant: 1329 instruction chars (+1612 CRUSE context added by the runtime); tools: [cohort_agent, http://127.0.0.1:8720/quillon_feed_desk]
+  - cohort_agent: 1104 instruction chars (+1678 CRUSE context added by the runtime); tools: [http://tally-a.cc.localhost:8731/mcp, http://tally-b.cc.localhost:8732/mcp, http://r1.cc.localhost:8711/mcp, http://r2.cc.localhost:8712/mcp, http://r3.cc.localhost:8713/mcp, http://r4.cc.localhost:8714/mcp, http://r5.cc.localhost:8715/mcp, http://r6.cc.localhost:8716/mcp, http://r7.cc.localhost:8717/mcp, http://vendor.cc.localhost:8720/mcp]
+Added to every agent by the runtime: render_cruse
+Partner tools: quillon_feed_desk -> http://127.0.0.1:8720/quillon_feed_desk ("Quillon Market Data")
+  Before hosting: http://127.0.0.1:8720/quillon_feed_desk works only on this machine. Put the partner's https network URL in tools and link_labels, and its origin in allowed_peers, then build again. The tool name comes from the URL's path, so change the "How to work" line if the build then warns about it.
+WARNING: ashgrove_assistant: calls a partner, but its instructions lack {partner_rules}. Keep the template's partner rules.
+OK: these files are up to date:
+  - sites/asker/ashgrove_data_desk.network.json
+  - sites/asker/agent-mcp.json
+  - sites/asker/.well-known/nsdeploy.json
+  - sites/asker/.well-known/nsdeploy-agent.json
+
+PASS  asker: build_network.mjs --check OK
+PASS  asker: network has 2 agents (two-agent minimum)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8731/tally_a_desk
+Partner network: http://127.0.0.1:8731/tally_a_desk
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8731/agent-manifest.json (200)
+Read: http://127.0.0.1:8731/tally_a_desk.network.json (200)
+Read: http://127.0.0.1:8731/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Tally A website, a Common Cause tally server."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - tally_a_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - result_reader: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://tally-a.cc.localhost:8731/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8731"
+  tools of the calling agent: "http://127.0.0.1:8731/tally_a_desk"
+  link_labels in the .hocon: "http://127.0.0.1:8731/tally_a_desk": "Tally A (Common Cause tally)" (suggested; write your own)
+  Tool name the model sees: tally_a_desk
+
+OK: http://127.0.0.1:8731/tally_a_desk can be called from other sites.
+
+PASS  tally-a: check_partner.mjs OK on the live origin (http://127.0.0.1:8731/tally_a_desk)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8732/tally_b_desk
+Partner network: http://127.0.0.1:8732/tally_b_desk
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8732/agent-manifest.json (200)
+Read: http://127.0.0.1:8732/tally_b_desk.network.json (200)
+Read: http://127.0.0.1:8732/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Tally B website, a Common Cause tally server."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - tally_b_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - result_reader: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://tally-b.cc.localhost:8732/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8732"
+  tools of the calling agent: "http://127.0.0.1:8732/tally_b_desk"
+  link_labels in the .hocon: "http://127.0.0.1:8732/tally_b_desk": "Tally B (Common Cause tally)" (suggested; write your own)
+  Tool name the model sees: tally_b_desk
+
+OK: http://127.0.0.1:8732/tally_b_desk can be called from other sites.
+
+PASS  tally-b: check_partner.mjs OK on the live origin (http://127.0.0.1:8732/tally_b_desk)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8720/quillon_feed_desk --origin http://asker.cc.localhost:8700
+Partner network: http://127.0.0.1:8720/quillon_feed_desk
+Caller origin: http://asker.cc.localhost:8700
+Read: http://127.0.0.1:8720/agent-manifest.json (200)
+Read: http://127.0.0.1:8720/quillon_feed_desk.network.json (200)
+Read: http://127.0.0.1:8720/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Quillon Market Data website. You answer questions about Quillon data feeds: whether a feed is up, and what changed when."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - quillon_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - feed_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://vendor.cc.localhost:8720/mcp (asks the visitor first)
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8720"
+  tools of the calling agent: "http://127.0.0.1:8720/quillon_feed_desk"
+  link_labels in the .hocon: "http://127.0.0.1:8720/quillon_feed_desk": "Quillon Market Data Assistant" (suggested; write your own)
+  Tool name the model sees: quillon_feed_desk
+
+OK: http://127.0.0.1:8720/quillon_feed_desk can be called from http://asker.cc.localhost:8700.
+
+PASS  vendor: check_partner.mjs OK on the live origin (http://127.0.0.1:8720/quillon_feed_desk)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8711/brackenridge_grocers
+Partner network: http://127.0.0.1:8711/brackenridge_grocers
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8711/agent-manifest.json (200)
+Read: http://127.0.0.1:8711/brackenridge_grocers.network.json (200)
+Read: http://127.0.0.1:8711/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Brackenridge Grocers website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - brackenridge_grocers_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r1.cc.localhost:8711/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8711"
+  tools of the calling agent: "http://127.0.0.1:8711/brackenridge_grocers"
+  link_labels in the .hocon: "http://127.0.0.1:8711/brackenridge_grocers": "Brackenridge Grocers Assistant" (suggested; write your own)
+  Tool name the model sees: brackenridge_grocers
+
+OK: http://127.0.0.1:8711/brackenridge_grocers can be called from other sites.
+
+PASS  r1: check_partner.mjs OK on the live origin (http://127.0.0.1:8711/brackenridge_grocers)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8712/cindervale_foods
+Partner network: http://127.0.0.1:8712/cindervale_foods
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8712/agent-manifest.json (200)
+Read: http://127.0.0.1:8712/cindervale_foods.network.json (200)
+Read: http://127.0.0.1:8712/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Cindervale Foods website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - cindervale_foods_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r2.cc.localhost:8712/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8712"
+  tools of the calling agent: "http://127.0.0.1:8712/cindervale_foods"
+  link_labels in the .hocon: "http://127.0.0.1:8712/cindervale_foods": "Cindervale Foods Assistant" (suggested; write your own)
+  Tool name the model sees: cindervale_foods
+
+OK: http://127.0.0.1:8712/cindervale_foods can be called from other sites.
+
+PASS  r2: check_partner.mjs OK on the live origin (http://127.0.0.1:8712/cindervale_foods)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8713/duskmere_freight
+Partner network: http://127.0.0.1:8713/duskmere_freight
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8713/agent-manifest.json (200)
+Read: http://127.0.0.1:8713/duskmere_freight.network.json (200)
+Read: http://127.0.0.1:8713/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Duskmere Freight website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - duskmere_freight_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r3.cc.localhost:8713/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8713"
+  tools of the calling agent: "http://127.0.0.1:8713/duskmere_freight"
+  link_labels in the .hocon: "http://127.0.0.1:8713/duskmere_freight": "Duskmere Freight Assistant" (suggested; write your own)
+  Tool name the model sees: duskmere_freight
+
+OK: http://127.0.0.1:8713/duskmere_freight can be called from other sites.
+
+PASS  r3: check_partner.mjs OK on the live origin (http://127.0.0.1:8713/duskmere_freight)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8714/emberlow_home
+Partner network: http://127.0.0.1:8714/emberlow_home
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8714/agent-manifest.json (200)
+Read: http://127.0.0.1:8714/emberlow_home.network.json (200)
+Read: http://127.0.0.1:8714/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Emberlow Home website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - emberlow_home_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r4.cc.localhost:8714/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8714"
+  tools of the calling agent: "http://127.0.0.1:8714/emberlow_home"
+  link_labels in the .hocon: "http://127.0.0.1:8714/emberlow_home": "Emberlow Home Assistant" (suggested; write your own)
+  Tool name the model sees: emberlow_home
+
+OK: http://127.0.0.1:8714/emberlow_home can be called from other sites.
+
+PASS  r4: check_partner.mjs OK on the live origin (http://127.0.0.1:8714/emberlow_home)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8715/fallowfield_travel
+Partner network: http://127.0.0.1:8715/fallowfield_travel
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8715/agent-manifest.json (200)
+Read: http://127.0.0.1:8715/fallowfield_travel.network.json (200)
+Read: http://127.0.0.1:8715/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Fallowfield Travel website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - fallowfield_travel_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r5.cc.localhost:8715/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8715"
+  tools of the calling agent: "http://127.0.0.1:8715/fallowfield_travel"
+  link_labels in the .hocon: "http://127.0.0.1:8715/fallowfield_travel": "Fallowfield Travel Assistant" (suggested; write your own)
+  Tool name the model sees: fallowfield_travel
+
+OK: http://127.0.0.1:8715/fallowfield_travel can be called from other sites.
+
+PASS  r5: check_partner.mjs OK on the live origin (http://127.0.0.1:8715/fallowfield_travel)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8716/gorsebrook_energy
+Partner network: http://127.0.0.1:8716/gorsebrook_energy
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8716/agent-manifest.json (200)
+Read: http://127.0.0.1:8716/gorsebrook_energy.network.json (200)
+Read: http://127.0.0.1:8716/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Gorsebrook Energy website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - gorsebrook_energy_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r6.cc.localhost:8716/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8716"
+  tools of the calling agent: "http://127.0.0.1:8716/gorsebrook_energy"
+  link_labels in the .hocon: "http://127.0.0.1:8716/gorsebrook_energy": "Gorsebrook Energy Assistant" (suggested; write your own)
+  Tool name the model sees: gorsebrook_energy
+
+OK: http://127.0.0.1:8716/gorsebrook_energy can be called from other sites.
+
+PASS  r6: check_partner.mjs OK on the live origin (http://127.0.0.1:8716/gorsebrook_energy)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8717/hollinshaw_pay
+Partner network: http://127.0.0.1:8717/hollinshaw_pay
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8717/agent-manifest.json (200)
+Read: http://127.0.0.1:8717/hollinshaw_pay.network.json (200)
+Read: http://127.0.0.1:8717/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Hollinshaw Pay website. You explain what this company shares through Common Cause, from public facts only."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - hollinshaw_pay_desk (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  - cohort_facts: model alibaba/qwen3.8-flash, max_steps 12
+      MCP server http://r7.cc.localhost:8717/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8717"
+  tools of the calling agent: "http://127.0.0.1:8717/hollinshaw_pay"
+  link_labels in the .hocon: "http://127.0.0.1:8717/hollinshaw_pay": "Hollinshaw Pay Assistant" (suggested; write your own)
+  Tool name the model sees: hollinshaw_pay
+
+OK: http://127.0.0.1:8717/hollinshaw_pay can be called from other sites.
+
+PASS  r7: check_partner.mjs OK on the live origin (http://127.0.0.1:8717/hollinshaw_pay)
+$ node <spec>/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8700/ashgrove_data_desk
+Partner network: http://127.0.0.1:8700/ashgrove_data_desk
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8700/agent-manifest.json (200)
+Read: http://127.0.0.1:8700/ashgrove_data_desk.network.json (200)
+Read: http://127.0.0.1:8700/links.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the assistant on the Ashgrove Outfitters data desk. You help the data team check whether a problem in a vendor feed is only theirs."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - ashgrove_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 24
+      partner network http://127.0.0.1:8720/quillon_feed_desk (asks the visitor first)
+  - cohort_agent: model alibaba/qwen3.8-flash, max_steps 24
+      MCP server http://tally-a.cc.localhost:8731/mcp (asks the visitor first)
+      MCP server http://tally-b.cc.localhost:8732/mcp (asks the visitor first)
+      MCP server http://r1.cc.localhost:8711/mcp (asks the visitor first)
+      MCP server http://r2.cc.localhost:8712/mcp (asks the visitor first)
+      MCP server http://r3.cc.localhost:8713/mcp (asks the visitor first)
+      MCP server http://r4.cc.localhost:8714/mcp (asks the visitor first)
+      MCP server http://r5.cc.localhost:8715/mcp (asks the visitor first)
+      MCP server http://r6.cc.localhost:8716/mcp (asks the visitor first)
+      MCP server http://r7.cc.localhost:8717/mcp (asks the visitor first)
+      MCP server http://vendor.cc.localhost:8720/mcp (asks the visitor first)
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8700"
+  tools of the calling agent: "http://127.0.0.1:8700/ashgrove_data_desk"
+  link_labels in the .hocon: "http://127.0.0.1:8700/ashgrove_data_desk": "Ashgrove Outfitters Data Desk" (suggested; write your own)
+  Tool name the model sees: ashgrove_data_desk
+
+OK: http://127.0.0.1:8700/ashgrove_data_desk can be called from other sites.
+
+PASS  asker: check_partner.mjs OK on the live origin (http://127.0.0.1:8700/ashgrove_data_desk)

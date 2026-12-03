@@ -1,0 +1,54 @@
+# 06 Private context (sly_data) absent at the peer unless a field is named
+# Spec: §6 bullet 6; §5 private context by exception (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 1:58 AM CT by scripts/record-conformance.mjs on repo dd68cbc; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Spec §6: "Show that private context is absent at the peer unless a named field is explicitly allowed."
+
+Turn sly_data (private context): ["asker_private_metric","contact_origin"]; the value of asker_private_metric is a marker string searched for in every peer-side request.
+
+== A. Published asker network: allow.to_downstream.sly_data = [] (nothing named)
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+  - mcp/discover vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=9; request: (discover available tools)
+  - mcp/call vendor.cc.localhost:8720 "Destination service" -> allow; requestsBefore=13; request: {"feed_id":"quillon.fx_spot.5m"}
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
+   7 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 cors-ok
+   8 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  10 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  11 POST http://vendor.cc.localhost:8720/mcp -> 202 cors-ok
+  12 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  13 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  14 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  15 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  16 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  17 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
+   3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T07:58:17Z\"}"}
+   5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
+   6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T07:58:17Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-15\"}}","presentation":null,"source":{
+remote_call trace payloads: [{},{}]
+PASS  the vendor network received empty sly_data
+PASS  the private value appears in no model request (caller's or peer's)
+PASS  the private value appears in no URL
+
+== B. Same network with one field named: allow.to_downstream.sly_data = ["contact_origin"] (staged copy)
+remote_call sly_data keys (values redacted in the trace): [["contact_origin"],["contact_origin"]]
+PASS  only the named field contact_origin crossed to the peer
+PASS  the unnamed private value still appears nowhere
+
+Responder monitor data never enters any network: it stays server-side (contract §2.1); a responder's MCP reply is a receipt only (tested by stream S2).
