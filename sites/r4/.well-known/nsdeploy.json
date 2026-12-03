@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "emberlow_home",
+      "front_man": "emberlow_home_desk",
+      "aliases": [
+        "emberlow_home",
+        "emberlow_home_desk"
+      ],
+      "url": "emberlow_home"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

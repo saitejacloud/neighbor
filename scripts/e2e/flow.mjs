@@ -214,8 +214,11 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     assertEq(v.ok, false, 'ok'); assertEq(v.code, 'ALREADY_ANSWERED', 'code'); assertEq((v.receipt || v).commitment, receipts.r1.commitment, 'original receipt (top level or under `receipt`)');
     const after = await waitResult('tally-a', q.query_id); assertEq(after.submitted, 7, 'submitted still 7');
   }, { needs: ['responders.answer', 'tally.results'] });
-  await rep.step('neg.tally-garbage', 'cc_submit_share with a forged report is refused and changes nothing', async () => {
-    const { value: v } = await client['tally-a'].callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } }).catch((e) => ({ value: { ok: false, reason: e.message } }));
+  await rep.step('neg.tally-garbage', 'a browser cannot see cc_submit_share; a server-side forged report is refused and changes nothing', async () => {
+    const srv = await connect(base('tally-a')); // no browser Origin = a server-side caller
+    const browserView = (await client['tally-a'].listTools()).map((t) => t.name);
+    assert(!browserView.includes('cc_submit_share'), 'cc_submit_share must not be offered to the asker browser');
+    const { value: v } = await srv.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } });
     assertEq(v.ok, false, 'forged report must be refused');
     const after = await waitResult('tally-a', q.query_id); assertEq(after.submitted, 7, 'submitted unchanged');
   }, { needs: ['tally.results'] });

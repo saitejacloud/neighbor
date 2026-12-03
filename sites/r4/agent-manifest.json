@@ -1,0 +1,78 @@
+{
+  "brand": "Emberlow Home Assistant",
+  "networks": [
+    {
+      "name": "emberlow_home",
+      "front_man": "emberlow_home_desk",
+      "hocon": "./emberlow_home.network.json",
+      "description": "Ask what Emberlow Home shares through Common Cause: the feeds it answers about and where its answers go.",
+      "tags": [
+        "agentified-website",
+        "common-cause",
+        "common-cause-responder"
+      ],
+      "sample_queries": [
+        "Which vendor feeds does Emberlow Home answer Common Cause questions about?",
+        "Which tally servers receive your answer shares?",
+        "Did your notional field break last night?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://r4.cc.localhost:8714"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the origins in allowed_peers, each after the visitor agrees on a card naming the origin and the request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "emberlow_home",
+    "front_man": "emberlow_home_desk",
+    "available": false,
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+  },
+  "theme": {
+    "primary": "#2f5d50"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "emberlow_home",
+        "front_man": "emberlow_home_desk",
+        "aliases": [
+          "emberlow_home",
+          "emberlow_home_desk"
+        ],
+        "url": "emberlow_home"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "common_cause": {
+    "schema": "common-cause-site/0.1",
+    "id": "r4",
+    "role": "responder",
+    "origin": "http://r4.cc.localhost:8714",
+    "mcp": "http://r4.cc.localhost:8714/mcp",
+    "contract": "kit/contract/CONTRACT.md"
+  }
+}

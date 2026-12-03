@@ -64,6 +64,15 @@ author on earlier commits or keep them as-is with this note.
   rules first, LLM optional and validated, human confirms), a script-free landing page per responder,
   CC_ID/CC_KEY_DIR/CC_STATE_DIR/CC_NOW support (contract 5.1), and one root `npm test` glob that
   picks up every stream's `*/test/*.test.mjs`. Sai directing, AI-assisted (Grok Bot executor, stream S2).
+- 01:48 CT — S1 (runtime and conformance), milestone 1: shared site kit `kit/site/`
+  (MCP Streamable HTTP server with CORS exposing `Mcp-Session-Id`, origin and Host guards,
+  server-only tools; static server for the published agent bundle; generator that writes
+  each origin's manifest, HOCON, links.json and runs the spec's `build_network.mjs`);
+  all 11 origins' bundles in `sites/`; hello-world site passing `build_network.mjs --check`
+  and `check_partner.mjs` (`evidence/conformance/00_*`, `01_*`); `scripts/start-all.mjs`
+  launcher (smoke-tested in a private network namespace); runtime change for MCP tool
+  allow-lists and `name_prefix` (disclosed in `runtime/README.md`); `docs/site-kit.md`.
+  AI-assisted (Grok Bot executor agent), Sai directing.
 - 2026-12-03 01:50 CT (S3 tally stream) — Built `tally/`: Tally A (leader) and Tally B
   (helper) from one codebase. MCP `cc_open_query`/`cc_submit_share`/`cc_get_result`,
   leader-helper VDAF prep over `/internal/*`, signed acks and results, N_MIN withholding,

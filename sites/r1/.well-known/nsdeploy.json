@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "brackenridge_grocers",
+      "front_man": "brackenridge_grocers_desk",
+      "aliases": [
+        "brackenridge_grocers",
+        "brackenridge_grocers_desk"
+      ],
+      "url": "brackenridge_grocers"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

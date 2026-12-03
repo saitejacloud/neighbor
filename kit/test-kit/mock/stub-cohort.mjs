@@ -34,9 +34,10 @@ function startOrigin({ port, tools, wellKnown, allowOrigin = '*', routes = {} })
     const send = (obj, extra = {}) => { res.writeHead(200, { ...cors, ...extra, 'content-type': 'application/json' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, ...obj })); };
     if (msg.id === undefined) { res.writeHead(202, cors); return res.end(); }
     if (msg.method === 'initialize') return send({ result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'cc-stub', version: '0' } } }, { 'mcp-session-id': randomBytes(8).toString('hex') });
-    if (msg.method === 'tools/list') return send({ result: { tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description || name, inputSchema: { type: 'object' }, annotations: { effect: t.effect } })) } });
+    if (msg.method === 'tools/list') return send({ result: { tools: Object.entries(tools).filter(([, t]) => !(t.serverOnly && req.headers.origin)).map(([name, t]) => ({ name, description: t.description || name, inputSchema: { type: 'object' }, annotations: { effect: t.effect } })) } });
     if (msg.method === 'tools/call') {
       const t = tools[msg.params?.name];
+      if (t && t.serverOnly && req.headers.origin) return send({ error: { code: -32602, message: 'unknown tool' } });
       if (!t) return send({ error: { code: -32602, message: 'unknown tool' } });
       let out;
       try { out = await t.run(msg.params.arguments || {}); } catch (e) { res.writeHead(500, cors); return res.end(String(e)); }
@@ -78,7 +79,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
         st.queries.set(query.query_id, { query, hash: queryHash(query), reports: new Map(), closesAt });
         return ok({ query_id: query.query_id, closes_at: new Date(closesAt).toISOString().replace(/\.\d{3}Z$/, 'Z'), n_min: c.n_min, k: c.k, cohort_size: c.responders.length });
       } },
-      cc_submit_share: { effect: 'write', run: async ({ report }) => {
+      cc_submit_share: { effect: 'write', serverOnly: true, run: async ({ report }) => {
         if (!report || typeof report !== 'object') return refuse('INVALID_REPORT', 'report missing');
         const q = st.queries.get(report.query_id);
         if (!q) return refuse('UNKNOWN_QUERY', 'query is not open');
