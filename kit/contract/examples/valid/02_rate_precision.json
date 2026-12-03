@@ -1,0 +1,1 @@
+{"schema":"common-cause-query/0.1","query_id":"0b9e8d7c-6a5b-4f3e-8d2c-1b0a9f8e7d6c","feed_id":"quillon.fx_spot.5m","field":"rate","deviation":"precision_loss","since":"2026-12-14T23:55:00Z","baseline_hours":24,"issued_at":"2026-12-15T01:02:03Z","asker":"https://asker.example.org"}
