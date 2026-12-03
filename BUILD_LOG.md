@@ -69,7 +69,7 @@ author on earlier commits or keep them as-is with this note.
   server-only tools; static server for the published agent bundle; generator that writes
   each origin's manifest, HOCON, links.json and runs the spec's `build_network.mjs`);
   all 11 origins' bundles in `sites/`; hello-world site passing `build_network.mjs --check`
-  and `check_partner.mjs` (`evidence/conformance/00_*`, `01_*`); `scripts/start-all.mjs`
+  and `check_partner.mjs` (`evidence/conformance/00_*`); `scripts/start-all.mjs`
   launcher (smoke-tested in a private network namespace); runtime change for MCP tool
   allow-lists and `name_prefix` (disclosed in `runtime/README.md`); `docs/site-kit.md`.
   AI-assisted (Grok Bot executor agent), Sai directing.
@@ -82,6 +82,25 @@ author on earlier commits or keep them as-is with this note.
   bytes. 17 tally tests (including single-tally privacy tests and interop with the
   responder stream's report code). Contract v0.1.5 adds section 2.2.1 (additive).
   Sai directing, AI-assisted (Grok Bot executor, stream S3).
+- 2026-12-03 01:58 CT (S1 runtime stream) — Recorded runs of every spec §6 check:
+  `scripts/record-conformance.mjs` starts all 11 origins plus the hello site and writes
+  `evidence/conformance/01_*`–`07_*` and `SUMMARY.md` (all PASS). The runs use the real
+  runtime with a browser-like fetch (Origin, CORS preflight, exposed headers only) and a
+  scripted model router with a fake key, so no LLM key is needed. Second runtime change
+  (disclosed): an unreachable MCP server is skipped and reported instead of aborting the
+  agent. The site front now drops a same-origin `Origin` header so a service's own page
+  can call its MCP server. Sai directing, AI-assisted (Grok Bot executor, stream S1).
+- 2026-12-03 02:00 CT (S1 runtime stream) — Conformance run 08: the Common Cause flow
+  through the spec runtime on the asker's published network (cohort_agent calls both
+  tallies and all seven responders over MCP, polls until release; asker code unshards
+  count = 4; tally signatures verify). Fixed the 01:58 entry's time (it was first written
+  as 02:08 by mistake). Sai directing, AI-assisted (Grok Bot executor, stream S1).
+- 2026-12-03 CT (S4 vendor stream) — Vendor now runs behind S1's site front (checked with
+  `start-all.mjs --only vendor,tally-a,tally-b`: bundle, `check_partner.mjs` OK, S6 vendor
+  conformance 7/7 green). Added a cross-stream test: the vendor accepts results released by the
+  real S3 tallies (real Prio3Count shares and signatures, keys read from their well-known
+  files), refuses below-threshold, mixed-query and altered results. 35 vendor tests.
+  Sai directing, AI-assisted (Grok Bot executor, stream S4).
 - 02:08 CT — S5 asker, second milestone: tally results verified in the browser with S3's
   shared `tally/lib/verify-result.mjs` (keys fetched through the ledger) plus our own combine;
   receipt statuses submitted/partial/failed and ALREADY_ANSWERED shown; "check the vendor's

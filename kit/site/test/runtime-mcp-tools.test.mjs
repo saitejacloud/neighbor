@@ -61,3 +61,21 @@ test("a colliding MCP tool name fails closed instead of replacing the first tool
   const { ctx, spec } = ctxFor([a, b], { [a]: answer, [b]: answer });
   await assert.rejects(() => buildToolTable(ctx, spec, [], {}), /name_prefix/);
 });
+
+test("an unreachable MCP server is skipped and reported, the others stay available", async () => {
+  const a = "http://r1.cc.localhost:8711/mcp";
+  const b = "http://r2.cc.localhost:8712/mcp";
+  const { ctx, spec } = ctxFor([{ url: a, name_prefix: "r1" }, { url: b, name_prefix: "r2" }], { [b]: answer });
+  const notes = [];
+  ctx.trace.note = (kind, fields) => notes.push({ kind, ...fields });
+  const inner = ctx.resolveMcp;
+  ctx.resolveMcp = async (ref) => {
+    if (ref.url === a) return { url: a, listTools: async () => { throw new Error("Failed to fetch"); } };
+    return inner(ref);
+  };
+  const { toolSchemas, unavailable } = await buildToolTable(ctx, spec, [], {});
+  assert.deepEqual(toolSchemas.map((s) => s.function.name), ["mcp_r2_cc_answer_query"]);
+  assert.equal(unavailable.length, 1);
+  assert.match(unavailable[0], /r1\.cc\.localhost:8711 \(r1\): Failed to fetch/);
+  assert.equal(notes.filter((n) => n.kind === "mcp_unavailable").length, 1);
+});

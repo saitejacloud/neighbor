@@ -1,0 +1,154 @@
+recorded 12/3/2026, 02:06:15 CT (folder name is UTC), commit fcd2dae
+
+# conformance: responder r1
+PASS  r1.mcp-init            r1: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r1.cors-expose         r1: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r1.cors-preflight      r1: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r1.tools-list          r1: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r1.describe            r1: cc_describe returns public facts only  -- r1 (Brackenridge Grocers)
+PASS  r1.schema-valid        r1: (setup) the test query validates against query.schema.json
+PASS  r1.open-query          r1: (setup) cc_open_query accepted by both tallies
+PASS  r1.answer              r1: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r1.receipt-sig         r1: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r1.no-leak             r1: the response never contains the bit, salt, a share or monitor details
+PASS  r1.replay              r1: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r1.refuse-invalid      r1: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r2
+PASS  r2.mcp-init            r2: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r2.cors-expose         r2: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r2.cors-preflight      r2: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r2.tools-list          r2: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r2.describe            r2: cc_describe returns public facts only  -- r2 (Cindervale Foods)
+PASS  r2.schema-valid        r2: (setup) the test query validates against query.schema.json
+PASS  r2.open-query          r2: (setup) cc_open_query accepted by both tallies
+PASS  r2.answer              r2: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r2.receipt-sig         r2: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r2.no-leak             r2: the response never contains the bit, salt, a share or monitor details
+PASS  r2.replay              r2: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r2.refuse-invalid      r2: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r3
+PASS  r3.mcp-init            r3: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r3.cors-expose         r3: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r3.cors-preflight      r3: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r3.tools-list          r3: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r3.describe            r3: cc_describe returns public facts only  -- r3 (Duskmere Freight)
+PASS  r3.schema-valid        r3: (setup) the test query validates against query.schema.json
+PASS  r3.open-query          r3: (setup) cc_open_query accepted by both tallies
+PASS  r3.answer              r3: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r3.receipt-sig         r3: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r3.no-leak             r3: the response never contains the bit, salt, a share or monitor details
+PASS  r3.replay              r3: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r3.refuse-invalid      r3: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r4
+PASS  r4.mcp-init            r4: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r4.cors-expose         r4: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r4.cors-preflight      r4: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r4.tools-list          r4: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r4.describe            r4: cc_describe returns public facts only  -- r4 (Emberlow Home)
+PASS  r4.schema-valid        r4: (setup) the test query validates against query.schema.json
+PASS  r4.open-query          r4: (setup) cc_open_query accepted by both tallies
+PASS  r4.answer              r4: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r4.receipt-sig         r4: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r4.no-leak             r4: the response never contains the bit, salt, a share or monitor details
+PASS  r4.replay              r4: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r4.refuse-invalid      r4: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r5
+PASS  r5.mcp-init            r5: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r5.cors-expose         r5: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r5.cors-preflight      r5: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r5.tools-list          r5: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r5.describe            r5: cc_describe returns public facts only  -- r5 (Fallowfield Travel)
+PASS  r5.schema-valid        r5: (setup) the test query validates against query.schema.json
+PASS  r5.open-query          r5: (setup) cc_open_query accepted by both tallies
+PASS  r5.answer              r5: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r5.receipt-sig         r5: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r5.no-leak             r5: the response never contains the bit, salt, a share or monitor details
+PASS  r5.replay              r5: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r5.refuse-invalid      r5: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r6
+PASS  r6.mcp-init            r6: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r6.cors-expose         r6: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r6.cors-preflight      r6: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r6.tools-list          r6: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r6.describe            r6: cc_describe returns public facts only  -- r6 (Gorsebrook Energy)
+PASS  r6.schema-valid        r6: (setup) the test query validates against query.schema.json
+PASS  r6.open-query          r6: (setup) cc_open_query accepted by both tallies
+PASS  r6.answer              r6: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r6.receipt-sig         r6: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r6.no-leak             r6: the response never contains the bit, salt, a share or monitor details
+PASS  r6.replay              r6: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r6.refuse-invalid      r6: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: responder r7
+PASS  r7.mcp-init            r7: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  r7.cors-expose         r7: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  r7.cors-preflight      r7: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  r7.tools-list          r7: tools/list exposes cc_describe, cc_answer_query  -- cc_describe, cc_answer_query
+PASS  r7.describe            r7: cc_describe returns public facts only  -- r7 (Hollinshaw Pay)
+PASS  r7.schema-valid        r7: (setup) the test query validates against query.schema.json
+PASS  r7.open-query          r7: (setup) cc_open_query accepted by both tallies
+PASS  r7.answer              r7: cc_answer_query returns a well-formed signed receipt  -- status submitted, 2 tally acks
+PASS  r7.receipt-sig         r7: receipt signature verifies with the published signing_key  -- verified (as received)
+PASS  r7.no-leak             r7: the response never contains the bit, salt, a share or monitor details
+PASS  r7.replay              r7: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission
+PASS  r7.refuse-invalid      r7: every invalid example query is refused with ok:false and a code  -- 10 invalid queries refused
+
+summary: 12 pass  =>  GREEN
+
+# conformance: tally-a
+PASS  tally-a.mcp-init       tally-a: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  tally-a.cors-expose    tally-a: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  tally-a.cors-preflight tally-a: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  tally-a.tools-list     tally-a: tools/list exposes cc_open_query, cc_get_result  -- cc_open_query, cc_get_result
+PASS  tally-a.open           tally-a: cc_open_query registers a query
+PASS  tally-a.budget         tally-a: a second query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET
+PASS  tally-a.open-status    tally-a: cc_get_result before close reports status open with a count of submissions only
+PASS  tally-a.submit-not-for-browsers tally-a: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused  -- hidden from the browser tool list
+PASS  tally-a.reject-garbage tally-a: server-to-server cc_submit_share refuses a forged report and the count stays 0  -- BAD_SIGNATURE
+PASS  tally-a.unknown        tally-a: cc_get_result for an unknown query_id is refused
+
+summary: 10 pass  =>  GREEN
+
+# conformance: tally-b
+PASS  tally-b.mcp-init       tally-b: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  tally-b.cors-expose    tally-b: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  tally-b.cors-preflight tally-b: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  tally-b.tools-list     tally-b: tools/list exposes cc_open_query, cc_get_result  -- cc_open_query, cc_get_result
+PASS  tally-b.open           tally-b: cc_open_query registers a query
+PASS  tally-b.budget         tally-b: a second query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET
+PASS  tally-b.open-status    tally-b: cc_get_result before close reports status open with a count of submissions only
+PASS  tally-b.submit-not-for-browsers tally-b: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused  -- hidden from the browser tool list
+PASS  tally-b.reject-garbage tally-b: server-to-server cc_submit_share refuses a forged report and the count stays 0  -- BAD_SIGNATURE
+PASS  tally-b.unknown        tally-b: cc_get_result for an unknown query_id is refused
+
+summary: 10 pass  =>  GREEN
+
+# conformance: vendor
+PASS  vendor.mcp-init        vendor: MCP initialize over POST /mcp  -- protocol 2025-06-18
+PASS  vendor.cors-expose     vendor: Access-Control-Expose-Headers includes Mcp-Session-Id
+PASS  vendor.cors-preflight  vendor: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept
+PASS  vendor.tools-list      vendor: tools/list exposes vendor_status, vendor_read_changelog, file_joint_incident  -- vendor_status, vendor_read_changelog, file_joint_incident
+PASS  vendor.status          vendor: vendor_status is green ("is it down?" says fine)
+PASS  vendor.changelog       vendor: vendor_read_changelog returns the raw v2.3.0 entry
+PASS  vendor.refuse-forged   vendor: file_joint_incident refuses forged evidence and changes nothing  -- BAD_EVIDENCE
+
+summary: 7 pass  =>  GREEN
+
+ALL: GREEN (111 checks across 10 services)

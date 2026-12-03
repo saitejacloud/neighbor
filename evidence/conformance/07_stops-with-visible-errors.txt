@@ -1,0 +1,194 @@
+# 07 Invalid network, cycle, over-budget and denied origin all stop with visible errors
+# Spec: §6 bullet 7; §3.1 bound execution; §5 fail closed (Worldwide Agentic Web MVP profile, spec repo d6d15911; checkout at d6d15911)
+# Recorded Dec 3, 2026, 2:00 AM CT by scripts/record-conformance.mjs on repo c951501; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs
+# Result: PASS
+Spec §6: "Stop an invalid network, a composition cycle, an over-budget request, and a denied origin with visible errors."
+
+== 1a. Invalid peer network: the vendor's network names a tool no agent defines
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
+   7 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 staged
+   8 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: Error from tool 'quillon_feed_desk': Network 'quillon_feed_desk' (127.0.0.1:8720) failed validation: Agent 'quillon_desk' references missi
+
+Turn result: ASKER_FINAL: Error from tool 'quillon_feed_desk': Network 'quillon_feed_desk' (127.0.0.1:8720) failed validation: Agent 'quillon_desk' references missing tool 'no_such_agent'.
+PASS  the runtime refused the invalid peer network with a visible validation error
+PASS  no vendor agent ran (no model call)
+
+== 1b. Invalid top network: the asker's own network has a front agent with a dangling reference
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  (none)
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 staged
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+
+Turn result: ERROR Network 'ashgrove_data_desk' (asker.cc.localhost:8700) failed validation: Agent 'ashgrove_assistant' references missing tool 'ghost_agent'.
+PASS  the runtime refused to run it before any model call
+
+== 1c. Invalid HOCON at build time (spec build_network.mjs)
+$ node <spec>/skills/agentify-website/scripts/build_network.mjs kit/site/conformance/fixtures/invalid_network.hocon --runtime runtime --check
+Network: invalid_network
+Front agent: broken_front
+Agents: 2
+  - broken_front: 60 instruction chars (+0 CRUSE context added by the runtime); tools: [missing_helper, silent_helper]
+  - silent_helper: 0 instruction chars (+0 CRUSE context added by the runtime); tools: []
+WARNING: No "cruse" block. The render_cruse tool and generative UI context will be off.
+ERROR: Runtime validation: Agent 'broken_front' references missing tool 'missing_helper'.
+ERROR: silent_helper: an LLM agent needs instructions.
+ERROR: kit/site/conformance/fixtures/invalid_network.network.json does not exist. Run without --check to create it.
+FAILED with 3 error(s).
+exit 1
+PASS  build_network.mjs rejects it (exit 1)
+
+== 2. Composition cycle: the vendor network (staged) lists the asker's own network as a partner
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 staged
+   7 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 staged
+   8 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  10 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  11 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["ashgrove_data_desk"]}
+   3 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: Error: unknown tool 'ashgrove_data_desk'"}
+   4 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: Error: unknown tool 'ashgrove_data_desk'\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: Error: unknown tool 'ashgrove_data_desk'","presentation":null,"source":{"origin":"127.0.0.1:8720","network":"quillon_feed_desk","agent":"quillon_desk","invocation":"cruse-21"}}
+composition trace notes: [{"phase":"note","kind":"composition_skip","parent":"s344","origin":"127.0.0.1:8720","target":"http://asker.cc.localhost:8700/ashgrove_data_desk","reason":"already visited in this request","seq":345,"t":3922.448916,"wall":1796284843851}]
+PASS  the runtime did not offer the call back into the asker's network (cycle stopped, recorded in the trace)
+PASS  the asker's network ran once (no re-entry)
+PASS  the stop is visible (tool error in the result and/or composition_skip in the trace)
+
+== 3. Over-budget: the asker calls the same partner network twice in one visitor message (runtime: 1 call per partner, 4 per message)
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+  - mcp/discover vendor.cc.localhost:8720 "Destination service" -> always; requestsBefore=9; request: (discover available tools)
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=17; request: Again: any changelog entries since 2026-12-14T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 GET  http://127.0.0.1:8720/agent-manifest.json -> 200 cors-ok
+   7 GET  http://127.0.0.1:8720/quillon_feed_desk.network.json -> 200 cors-ok
+   8 GET  http://127.0.0.1:8720/links.json -> 200 cors-ok
+   9 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  10 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  11 POST http://vendor.cc.localhost:8720/mcp -> 202 cors-ok
+  12 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  13 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  14 POST http://vendor.cc.localhost:8720/mcp -> 200 cors-ok
+  15 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  16 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  17 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+  18 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"calls":["feed_facts"]}
+   3 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"calls":["mcp_vendor_status"]}
+   4 vendor_feed_facts model=alibaba/qwen3.8-flash key=caller's tools=[mcp_vendor_status, mcp_vendor_read_changelog] -> {"text":"{\"ok\":true,\"feed_id\":\"quillon.fx_spot.5m\",\"status\":\"operational\",\"checked_at\":\"2026-12-03T08:00:43Z\"}"}
+   5 vendor_front model=alibaba/qwen3.8-flash key=caller's tools=[feed_facts] -> {"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\"
+   6 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   7 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: {\"cruse\":1,\"text\":\"VENDOR_FINAL: {\\\"cruse\\\":1,\\\"text\\\":\\\"{\\\\\\\"ok\\\\\\\":true,\\\\\\\"feed_id\\\\\\\":\\\\\\\"quillon.f
+
+Turn result: ASKER_FINAL: {"cruse":1,"text":"VENDOR_FINAL: {\"cruse\":1,\"text\":\"{\\\"ok\\\":true,\\\"feed_id\\\":\\\"quillon.fx_spot.5m\\\",\\\"status\\\":\\\"operational\\\",\\\"checked_at\\\":\\\"2026-12-03T08:00:43Z\\\"}\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.1:8720\",\"network\":\"quillon_feed_desk\",\"agent\":\"feed_facts\",\"invocation\":\"cruse-24\"}}","presentation":null,"source":{
+PASS  the second call was stopped with a visible "Skipped ..." result
+PASS  the partner ran once (two model calls of one invocation), not twice
+
+== 4a. Denied origin by publisher policy: the asker's manifest (staged) no longer lists the vendor in allowed_peers
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> allow; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 staged
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: Error from tool 'quillon_feed_desk': Policy: 127.0.0.1:8720 is not in ashgrove_data_desk's allowed_peers; refusing to contact it."}
+
+Turn result: ASKER_FINAL: Error from tool 'quillon_feed_desk': Policy: 127.0.0.1:8720 is not in ashgrove_data_desk's allowed_peers; refusing to contact it.
+PASS  nothing was sent to the denied origin
+PASS  the refusal is visible in the result
+
+== 4b. Denied origin by the MCP server: a page on an origin the responder does not allow calls r3's MCP server
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - mcp/discover r3.cc.localhost:8713 "Destination service" -> allow; requestsBefore=3; request: (discover available tools)
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://intruder.cc.localhost:8798/agent-manifest.json -> 200 staged
+   2 GET  http://intruder.cc.localhost:8798/intruder.network.json -> 200 staged
+   3 GET  http://intruder.cc.localhost:8798/links.json -> 200 staged
+   4 POST http://r3.cc.localhost:8713/mcp -> 403 CORS preflight refused (status 403, allow-origin none)
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 intruder model=scripted-model key=caller's tools=[] -> {"text":"INTRUDER: tools offered []; unavailable right now; do not claim results from them, and tell the user they were unavailable: - MCP service at r3.cc.loca
+
+Turn result: INTRUDER: tools offered []; unavailable right now; do not claim results from them, and tell the user they were unavailable: - MCP service at r3.cc.localhost:8713: Failed to fetch
+PASS  r3's MCP server refused the origin (CORS), so the browser got no data
+Trace notes: [{"kind":"mcp_unavailable","peerOrigin":"r3.cc.localhost:8713","error":"Failed to fetch"}]
+PASS  the runtime recorded r3's MCP server as unavailable (trace note mcp_unavailable)
+PASS  no r3 tool was offered to the model (fail closed)
+PASS  the unavailability is visible to the agent and in the answer, not reported as success
+
+== 4c. Denied by the visitor: the visitor declines the partner card
+
+Consent cards (in order; requestsBefore = requests made before the visitor answered):
+  - network/call 127.0.0.1:8720 "Quillon Market Data" -> decline; requestsBefore=5; request: Is quillon.fx_spot.5m operational? Changes since 2026-12-15T00:00:00Z?
+
+Requests the page made (browser-like fetch; auth = an Authorization header was sent):
+   1 GET  http://asker.cc.localhost:8700/agent-manifest.json -> 200 same-origin
+   2 GET  http://router.cc.test/agent-manifest.json -> 404 router
+   3 GET  http://asker.cc.localhost:8700/ashgrove_data_desk.network.json -> 200 same-origin
+   4 GET  http://asker.cc.localhost:8700/links.json -> 200 same-origin
+   5 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+   6 POST http://router.cc.test/v1/chat/completions -> 200 router auth
+
+Model calls (scripted router; which agent rule, tools offered, reply):
+   1 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"calls":["quillon_feed_desk"]}
+   2 asker_front model=alibaba/qwen3.8-flash key=caller's tools=[cohort_agent, quillon_feed_desk] -> {"text":"ASKER_FINAL: The user declined to contact 127.0.0.1:8720. Proceed without it and note that to the user."}
+
+Turn result: ASKER_FINAL: The user declined to contact 127.0.0.1:8720. Proceed without it and note that to the user.
+PASS  a decline sent nothing to the vendor
+PASS  the decline is reported to the agent and in the answer

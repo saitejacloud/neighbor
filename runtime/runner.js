@@ -160,6 +160,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
   const { network } = ctx;
   const toolByName = new Map();
   const toolSchemas = [];
+  const unavailable = [];
   for (const ref of spec.tools || []) {
     const c = network.classifyTool(ref);
     if (c.kind === "missing") continue;
@@ -181,7 +182,20 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
           continue;
         }
       }
-      const client = await ctx.resolveMcp(ref, parentSpan);
+      // Common Cause change: an MCP server that cannot be reached or refuses this page
+      // (CORS, HTTP error) is skipped and reported as unavailable (trace note plus a line
+      // in the agent's system message) instead of aborting the whole agent, so one offline
+      // service does not take down an agent that uses several. Nothing from it is offered.
+      let client, listed;
+      try {
+        client = await ctx.resolveMcp(ref, parentSpan);
+        listed = await client.listTools(parentSpan);
+      } catch (error) {
+        const reason = String(error && error.message ? error.message : error);
+        ctx.trace.note("mcp_unavailable", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, error: reason });
+        unavailable.push(`MCP service at ${host}${typeof ref === "object" && ref.name_prefix ? ` (${ref.name_prefix})` : ""}: ${reason}`);
+        continue;
+      }
       // Common Cause change (see README.md, "Common Cause changes"): an MCP descriptor
       // object may restrict the exposed tools ({url, tools: [...]}, spec 2.1) and may set
       // name_prefix so several servers offering the same tool name stay distinct
@@ -189,7 +203,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       // silently replacing the earlier tool.
       const allowList = (typeof ref === "object" && Array.isArray(ref.tools)) ? new Set(ref.tools) : null;
       const prefix = (typeof ref === "object" && typeof ref.name_prefix === "string" && ref.name_prefix) ? `${ref.name_prefix}_` : "";
-      for (const t of await client.listTools(parentSpan)) {
+      for (const t of listed) {
         if (allowList && !allowList.has(t.name)) continue;
         const name = safeName(`mcp_${prefix}${t.name}`);
         if (toolByName.has(name)) {
@@ -255,7 +269,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       },
     }));
   }
-  return { toolByName, toolSchemas };
+  return { toolByName, toolSchemas, unavailable };
 }
 
 // Merge a coded tool's returned sly_data back into the context with output
@@ -569,11 +583,14 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
   });
 
   try {
-    const { toolByName, toolSchemas } = await buildToolTable(ctx, spec, chain, agentSpan);
+    const { toolByName, toolSchemas, unavailable } = await buildToolTable(ctx, spec, chain, agentSpan);
 
     const sysParts = [];
     if (spec.instructions) sysParts.push(spec.instructions.trim());
     if (spec.command) sysParts.push(spec.command.trim());
+    if (unavailable?.length) {
+      sysParts.push(`These capabilities are unavailable right now; do not claim results from them, and tell the user they were unavailable:\n- ${unavailable.join("\n- ")}`);
+    }
     const messages = [{ role: "system", content: sysParts.join("\n\n") || "You are a helpful agent." }];
     if (isTopFrontMan && ctx.history?.length) messages.push(...ctx.history);
     messages.push({ role: "user", content: userText });
