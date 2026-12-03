@@ -17,6 +17,8 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const chrome = opt("--chrome", process.env.CHROME || "/usr/bin/google-chrome");
 const out = resolve(opt("--out", join(here, "../../../evidence/s5")));
 const real = args.includes("--real");
+const clickMode = opt("--click", "cdp"); // cdp: harness clicks consent cards through DevTools; page: an in-page timer clicks them
+const noNetworkDomain = args.includes("--no-network-domain");
 const loseResponse = args.includes("--lose-response");
 const slowWrite = args.includes("--timeout-write") || loseResponse;
 mkdirSync(out, { recursive: true });
@@ -52,10 +54,10 @@ if (real) {
 }
 
 const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
-const port = 9300 + Math.floor(Math.random() * 500);
-const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
+const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
 const cleanup = async () => { proc.kill("SIGKILL"); if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
+let traceEvents = [], traceDone = false;
 let ws, id = 0; const pending = new Map(); const consoleLines = []; const reqUrls = new Map();
 async function cdp(method, params = {}) {
   return new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -82,10 +84,17 @@ async function waitFor(expr, ms = 30000) {
 const report = { started: new Date().toISOString(), mode: real ? "real services" : "contract stubs", checks: [] };
 const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`); };
 try {
-  let target;
-  for (let i = 0; i < 50 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { await sleep(200); }
+  // Chrome picks a free debugging port itself (no collisions with other streams' runs) and
+  // writes it to <profile>/DevToolsActivePort.
+  let target, port;
+  for (let i = 0; i < 100 && !target; i++) {
+    try {
+      port = port || Number(readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+      target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page");
+    } catch { /* not up yet */ }
+    if (!target) await sleep(200);
   }
+  if (!target) throw new Error("Chrome did not expose a page target within 20 s");
   ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r));
   ws.addEventListener("message", (m) => {
@@ -94,10 +103,38 @@ try {
     if (msg.method === "Runtime.consoleAPICalled") consoleLines.push(msg.params.args.map((a) => a.value ?? a.description).join(" "));
     if (msg.method === "Runtime.exceptionThrown") consoleLines.push("EXCEPTION " + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
     if (msg.method === "Network.requestWillBeSent") reqUrls.set(msg.params.requestId, `${msg.params.request.method} ${msg.params.request.url} ${(msg.params.request.postData || "").slice(0, 80)}`);
+    if (process.env.TRACE_PAGE && /^Network\./.test(msg.method) && msg.method !== "Network.dataReceived" && msg.method !== "Network.loadingFinished") {
+      const q = msg.params.requestId; const known = reqUrls.get(q);
+      if (msg.method === "Network.requestWillBeSent" || known) consoleLines.push(`CDP ${Math.round(msg.params.timestamp * 1000) % 100000} ${msg.method} ${q} ${known ? known.slice(0, 90) : ""} ${msg.method === "Network.loadingFailed" ? JSON.stringify(msg.params) : ""}`);
+    }
     if (msg.method === "Network.loadingFailed") consoleLines.push(`NETFAIL ${reqUrls.get(msg.params.requestId) || "?"} ${msg.params.errorText} ${msg.params.blockedReason || ""} ${msg.params.corsErrorStatus ? JSON.stringify(msg.params.corsErrorStatus) : ""}`);
+    if (msg.method === "Tracing.dataCollected") traceEvents.push(...msg.params.value);
+    if (msg.method === "Tracing.tracingComplete") traceDone = true;
     if (msg.method === "Log.entryAdded") consoleLines.push(`${msg.params.entry.level} ${msg.params.entry.text}`);
   });
-  await cdp("Page.enable"); await cdp("Runtime.enable"); await cdp("Log.enable"); await cdp("Network.enable");
+  await cdp("Page.enable"); await cdp("Runtime.enable"); await cdp("Log.enable"); if (!noNetworkDomain) await cdp("Network.enable");
+  if (process.env.TRACE_PAGE) {
+    // Diagnostic only: log every fetch, every AbortController.abort() (with a stack) and page lifecycle events.
+    await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+      const L = (m) => console.log("TRACE " + Math.round(performance.now()) + " " + m);
+      const of = window.fetch; let n = 0;
+      window.fetch = function (u, o) { const id = ++n; L("fetch#" + id + " " + (o && o.method) + " " + u + " " + String((o && o.body) || "").slice(0, 60));
+        return of.apply(this, arguments).then((r) => { L("fetch#" + id + " -> " + r.status); return r; }, (e) => { L("fetch#" + id + " FAILED " + e + " signal.aborted=" + !!(o && o.signal && o.signal.aborted)); throw e; }); };
+      const oa = AbortController.prototype.abort;
+      AbortController.prototype.abort = function () { L("ABORT() " + new Error().stack.split("\\n").slice(1, 4).join(" | ")); return oa.apply(this, arguments); };
+      for (const ev of ["pagehide", "beforeunload", "unload", "freeze", "visibilitychange", "resize", "scroll", "focus", "blur", "securitypolicyviolation", "error", "unhandledrejection", "online", "offline", "popstate", "hashchange", "pageshow"]) addEventListener(ev, () => L("event " + ev + " vis=" + document.visibilityState + " " + innerWidth + "x" + innerHeight), true);
+      new MutationObserver((ms) => { for (const m of ms) if (m.target.id === "consent" || (m.target.className && String(m.target.className).includes && String(m.target.className).includes("modal"))) L("mut " + m.target.id + " " + m.attributeName); }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden", "open", "class"] });
+    })()` });
+  }
+  if (process.env.ABLATE) {
+    // Diagnostic only: neutralise one suspect page behaviour (comma list: scroll, focus, smooth).
+    await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const a = ${JSON.stringify(process.env.ABLATE)}.split(",");
+      if (a.includes("scroll")) Element.prototype.scrollIntoView = function () {};
+      if (a.includes("smooth")) { const o = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (x) { return o.call(this, { block: "start" }); }; }
+      if (a.includes("focus")) HTMLElement.prototype.focus = function () {};
+    })()` });
+  }
+  if (process.env.TRACE_CHROME) await cdp("Tracing.start", { traceConfig: { recordMode: "recordUntilFull", includedCategories: process.env.TRACE_CHROME.split(",") } });
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: cohort.asker.origin + "/" });
   await waitFor("window.__cc && window.__cc.phase === 'ready'");
@@ -113,9 +150,14 @@ try {
   await evaluate(`document.getElementById('ask').click(); true`);
   // Click consent cards: "always" for responders and tallies (one card per origin), so the poll needs no more cards.
   let cards = 0, firstCardShot = false;
+  if (clickMode === "page") {
+    // The visitor's clicks come from the page's own event loop, with no DevTools call in flight.
+    await evaluate(`window.__autoclicks = 0; setInterval(() => { const m = document.getElementById('consent'); const b = document.getElementById('c-always'); if (m && !m.hidden && b && !b.hidden) { window.__autoclicks++; b.click(); } }, 40); true`);
+  }
   while (true) {
     const phase = await evaluate("window.__cc.phase");
     if (["ready-to-file", "done", "error"].includes(phase)) break;
+    if (clickMode === "page") { await sleep(clickMode === "page" ? 250 : 60); continue; }
     const open = await evaluate("!document.getElementById('consent').hidden");
     if (open) {
       if (!firstCardShot && cards === 2) { await shot("02-consent-card.png", { full: false }); firstCardShot = true; }
@@ -123,6 +165,13 @@ try {
     }
     await sleep(60);
   }
+  if (clickMode === "page") cards = await evaluate("window.__autoclicks");
+  report.retried_reads = await evaluate("window.__cc.ledger.entries.filter((e) => /re-sent/.test(e.purpose)).map((e) => e.purpose + ' ' + e.origin)");
+  if (process.env.TRACE_CHROME) {
+    await cdp("Tracing.end"); for (let i = 0; i < 100 && !traceDone; i++) await sleep(100);
+    if (report.retried_reads.length) writeFileSync(join(out, "chrome-trace.json"), JSON.stringify(traceEvents));
+  }
+  console.log("RETRIED " + report.retried_reads.length + " " + JSON.stringify(report.retried_reads));
   check("flow reached the filing step", (await evaluate("window.__cc.phase")) === "ready-to-file", `${cards} consent cards clicked; error: ${await evaluate("window.__cc.error || 'none'")}`);
   await evaluate(`document.getElementById('step-2').scrollIntoView(); true`);
   await shot("03-receipts-count.png");
@@ -188,6 +237,34 @@ try {
   check("no CSP violations or page exceptions", csp.length === 0, csp.join(" | "));
   await evaluate(`window.scrollTo(0,0); true`);
   await shot("07-ledger.png");
+  if (real && !slowWrite) {
+    // One-click handoff: the button opens /assistant.html in a new tab with its chat box already
+    // holding the code-built query. Nothing is sent from there; the visitor presses Send.
+    const sentBefore = await evaluate("window.__cc.ledger.entries.length");
+    await cdp("Runtime.evaluate", { expression: `document.getElementById('agent-open').click(); true`, userGesture: true }); // popups need a user gesture
+    let tab;
+    for (let i = 0; i < 100 && !tab; i++) {
+      tab = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page" && /\/assistant\.html/.test(t.url));
+      if (!tab) await sleep(100);
+    }
+    check("'Open the assistant' opens /assistant.html in a new tab", !!tab, tab && tab.url);
+    if (tab) {
+      const ws2 = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => ws2.addEventListener("open", r));
+      const pend2 = new Map(); let id2 = 0;
+      ws2.addEventListener("message", (m) => { const msg = JSON.parse(m.data); if (msg.id && pend2.has(msg.id)) { pend2.get(msg.id)(msg.result || msg.error); pend2.delete(msg.id); } });
+      const cdp2 = (method, params = {}) => new Promise((res) => { const i = ++id2; pend2.set(i, res); ws2.send(JSON.stringify({ id: i, method, params })); });
+      const ev2 = async (expr) => (await cdp2("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.value;
+      for (let i = 0; i < 100 && !(await ev2("(document.querySelector('#ns-input') || {}).value || ''")); i++) await sleep(150);
+      const filled = await ev2("(document.querySelector('#ns-input') || {}).value || ''");
+      let q = null; try { q = JSON.parse(filled.slice(filled.indexOf("{"))); } catch {}
+      check("assistant chat box is pre-filled with the same code-built query (not sent)", q && q.schema === "common-cause-query/0.1" && q.asker === cohort.asker.origin && q.field === "notional" && !(await ev2("document.querySelectorAll('.ns-msg, .ns-bubble, [class*=\"user\"]').length > 99")), filled.slice(0, 100));
+      check("handoff message left no copy behind in the tab's sessionStorage", (await ev2("sessionStorage.getItem('cc-handoff-message')")) === null);
+      await cdp2("Page.enable"); await cdp2("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+      if (!process.env.NOSHOT) { const r = await cdp2("Page.captureScreenshot", { format: "png" }); writeFileSync(join(out, "08-assistant-handoff.png"), Buffer.from(r.data, "base64")); }
+      ws2.close();
+    }
+    check("handoff sent nothing: no new asker ledger entries", (await evaluate("window.__cc.ledger.entries.length")) === sentBefore);
+  }
 } catch (err) {
   check("browser run", false, err.message);
   try { await shot("99-failure.png"); } catch {}
