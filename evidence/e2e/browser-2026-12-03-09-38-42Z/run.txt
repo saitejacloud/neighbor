@@ -1,0 +1,22 @@
+PASS query preview built from enums
+PASS 'Run with agent' hands over a code-built query (canonical JSON, asker origin) — Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, 
+RETRIED 0 []
+PASS no read had to be re-sent (no request was aborted by the browser) — []
+PASS flow reached the filing step — 10 consent cards clicked; error: none
+PASS count is 4 of 7 and filing allowed — {"status":"released","count":4,"submitted":7,"rejected":0,"cohort_size":7,"k":3,"filing_allowed":true,"signatures_verified":true}
+PASS all 7 receipts show both tallies acknowledged and no answer — receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it
+PASS count text shown
+PASS changelog flags v2.3.0
+PASS irreversible card shows destination, key and arguments
+PASS incident filed — {"status":"filed","result":{"ok":true,"incident_id":"QMD-INC-0001","affected_count":4,"cohort_size":7,"status":"open","replayed":false,"sig":"ZtKXLOq9WPyTEcRDmlUTbkq2OTFbumKS0govv6h8ANgJXWs_KwXnu7sU9TH3Ja2aJ_hIhx4dlKpHxRTznEEPAA"}}
+PASS every ledger entry has a consent value
+PASS ledger panel rendered all entries
+PASS consent modal is really invisible when closed
+PASS LLM checkbox not shown without a server key
+PASS no CSP violations or page exceptions
+PASS 'Open the assistant' opens /assistant.html in a new tab — http://asker.cc.localhost:8700/assistant.html
+PASS assistant chat box is pre-filled with the same code-built query (not sent) — Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it uncha
+PASS handoff message left no copy behind in the tab's sessionStorage
+PASS handoff sent nothing: no new asker ledger entries
+all browser checks passed
+recorded 2026-12-03 03:38:49 CT (folder name is UTC), commit a69ab46

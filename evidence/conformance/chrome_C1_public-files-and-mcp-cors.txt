@@ -1,6 +1,6 @@
 # C1 Real Chrome: public files, MCP CORS, Mcp-Session-Id exposure, unlisted origin refused
 # Spec: §3.3; §6 bullets 1, 3, 7 (denied origin) (spec repo d6d15911)
-# Recorded Dec 3, 2026, 2:12 AM CT by scripts/record-chrome-conformance.mjs on repo 492f105; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
+# Recorded Dec 3, 2026, 3:38 AM CT by scripts/record-chrome-conformance.mjs on repo 283a285; Chrome/156.0.8078.47; node v24.22.1; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key
 # Result: PASS
 Spec §3.3 / §6 bullets 1 and 3 as a browser sees them: the public agent files are readable cross-origin, and each MCP endpoint answers the asker origin, exposes Mcp-Session-Id, and refuses a page from another origin.
 

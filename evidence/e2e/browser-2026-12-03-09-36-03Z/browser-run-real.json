@@ -1,0 +1,94 @@
+{
+  "started": "2026-12-03T09:36:05.541Z",
+  "mode": "real services",
+  "checks": [
+    {
+      "name": "query preview built from enums",
+      "ok": true
+    },
+    {
+      "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "no read had to be re-sent (no request was aborted by the browser)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "flow reached the filing step",
+      "ok": true,
+      "detail": "10 consent cards clicked; error: none"
+    },
+    {
+      "name": "count is 4 of 7 and filing allowed",
+      "ok": true,
+      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true,\"signatures_verified\":true}"
+    },
+    {
+      "name": "all 7 receipts show both tallies acknowledged and no answer",
+      "ok": true,
+      "detail": "receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it"
+    },
+    {
+      "name": "count text shown",
+      "ok": true
+    },
+    {
+      "name": "changelog flags v2.3.0",
+      "ok": true
+    },
+    {
+      "name": "irreversible card shows destination, key and arguments",
+      "ok": true
+    },
+    {
+      "name": "incident filed",
+      "ok": true,
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"fWOjP-RshsgoWSAhTKzjbKbeKyas4MwfZHMP8IlPLogn99Sw8AetxyaU7lgglRjuZnFSSEayU0FEy2IWN7WYCg\"}}"
+    },
+    {
+      "name": "every ledger entry has a consent value",
+      "ok": true
+    },
+    {
+      "name": "ledger panel rendered all entries",
+      "ok": true
+    },
+    {
+      "name": "consent modal is really invisible when closed",
+      "ok": true
+    },
+    {
+      "name": "LLM checkbox not shown without a server key",
+      "ok": true
+    },
+    {
+      "name": "no CSP violations or page exceptions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "'Open the assistant' opens /assistant.html in a new tab",
+      "ok": true,
+      "detail": "http://asker.cc.localhost:8700/assistant.html"
+    },
+    {
+      "name": "assistant chat box is pre-filled with the same code-built query (not sent)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it uncha"
+    },
+    {
+      "name": "handoff message left no copy behind in the tab's sessionStorage",
+      "ok": true
+    },
+    {
+      "name": "handoff sent nothing: no new asker ledger entries",
+      "ok": true
+    }
+  ],
+  "retried_reads": [],
+  "console": [],
+  "finished": "2026-12-03T09:36:11.299Z"
+}

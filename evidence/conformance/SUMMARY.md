@@ -28,7 +28,7 @@ exposed-header rules like a browser.
 
 ## 2. Real headless Chrome
 
-Recorded Dec 3, 2026, 2:12 AM CT on repo `492f105`, Chrome/156.0.8078.47, `node scripts/record-chrome-conformance.mjs`
+Recorded Dec 3, 2026, 3:38 AM CT on repo `283a285`, Chrome/156.0.8078.47, `node scripts/record-chrome-conformance.mjs`
 (inside `unshare -rn`, `--no-sandbox` because Chrome cannot create its sandbox in that
 user namespace). Chrome loads each site's `/assistant.html`, runs the spec runtime from
 `/runtime/` with the visitor's router and a fake key set in the tab's sessionStorage,
