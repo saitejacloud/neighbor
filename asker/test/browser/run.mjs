@@ -194,8 +194,8 @@ try {
   const filing = await evaluate("JSON.stringify(window.__cc.filing)");
   if (slowWrite) check("timeout shown as outcome unknown", filing.includes('"status":"unknown"') && (await evaluate("document.getElementById('filing').textContent")).includes("Outcome unknown"), filing);
   else check("incident filed", filing.includes('"status":"filed"') && filing.includes("QMD-INC-"), filing);
-  if (slowWrite) {
-    // Visitor checks the vendor's incident page, then re-sends by hand with the same key.
+  if (slowWrite && real) {
+    // (real vendor only: the stub has no incident page.) Visitor checks the vendor's incident page, then re-sends by hand with the same key.
     await evaluate(`[...document.querySelectorAll('#filing button')].find(b => b.textContent.includes('incident page')).click(); true`);
     for (let i = 0; i < 100 && !(await evaluate("!!window.__cc.incidentCheck")); i++) {
       if (await evaluate("!document.getElementById('consent').hidden")) await evaluate(`document.getElementById('c-once').click(); true`);

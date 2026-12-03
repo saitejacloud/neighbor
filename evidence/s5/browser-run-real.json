@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T08:10:18.511Z",
+  "started": "2026-12-03T09:36:49.908Z",
   "mode": "real services",
   "checks": [
     {
@@ -10,6 +10,11 @@
       "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
       "ok": true,
       "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "no read had to be re-sent (no request was aborted by the browser)",
+      "ok": true,
+      "detail": "[]"
     },
     {
       "name": "flow reached the filing step",
@@ -41,7 +46,7 @@
     {
       "name": "incident filed",
       "ok": true,
-      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"uvEgQnufinAESROpHkaRypLpDBA9_JmfpMmY7tPHcfxamH7jAilnRTcCi65fRML_ayv9C-A-ZDotz4dh6RloAw\"}}"
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":false,\"sig\":\"5Ff0N5tWu2cYi6J5FJGa8L_HV72qF3LVV6eyqp__DASbK3oSg9i5W-vrMcOr9yLf116TO3P9xWyqkJds9EjtDQ\"}}"
     },
     {
       "name": "every ledger entry has a consent value",
@@ -63,8 +68,27 @@
       "name": "no CSP violations or page exceptions",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "'Open the assistant' opens /assistant.html in a new tab",
+      "ok": true,
+      "detail": "http://asker.cc.localhost:8700/assistant.html"
+    },
+    {
+      "name": "assistant chat box is pre-filled with the same code-built query (not sent)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it uncha"
+    },
+    {
+      "name": "handoff message left no copy behind in the tab's sessionStorage",
+      "ok": true
+    },
+    {
+      "name": "handoff sent nothing: no new asker ledger entries",
+      "ok": true
     }
   ],
+  "retried_reads": [],
   "console": [],
-  "finished": "2026-12-03T08:10:21.970Z"
+  "finished": "2026-12-03T09:36:53.708Z"
 }

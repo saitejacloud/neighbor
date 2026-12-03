@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T08:09:54.842Z",
+  "started": "2026-12-03T09:36:56.358Z",
   "mode": "real services",
   "checks": [
     {
@@ -10,6 +10,11 @@
       "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
       "ok": true,
       "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "no read had to be re-sent (no request was aborted by the browser)",
+      "ok": true,
+      "detail": "[]"
     },
     {
       "name": "flow reached the filing step",
@@ -46,7 +51,7 @@
     {
       "name": "incident page check finds the filing made during the timeout",
       "ok": true,
-      "detail": "{\"found\":{\"incident_id\":\"QMD-INC-0001\",\"status\":\"open\",\"feed_id\":\"quillon.fx_spot.5m\",\"field\":\"notional\",\"deviation\":\"unit_shift\",\"since\":\"2026-12-15T02:00:00Z\",\"baseline_hours\":72,\"affected_count\":4,\"submitted\":7,\"cohort_size\":7,\"likely_cause_version\":\"2.3.0\",\"contact_origin\":\"http://asker.cc.localhost:8700\",\"query_id\":\"a6636362-65c1-4144-875b-adb8641ba4f6\",\"query_hash\":\"15afd3cb85ebaa9162968674e22c96e9d6dc0147e6ddd2fdb8bbcd6e06440d05\",\"key_fingerprint\":\"bc87b634e7e8\",\"filed_at\":\"2026-12-15T09:15:00Z\",\"recorded_wall_at\":\"2026-12-03T08:09:57Z\"}}"
+      "detail": "{\"found\":{\"incident_id\":\"QMD-INC-0001\",\"status\":\"open\",\"feed_id\":\"quillon.fx_spot.5m\",\"field\":\"notional\",\"deviation\":\"unit_shift\",\"since\":\"2026-12-15T02:00:00Z\",\"baseline_hours\":72,\"affected_count\":4,\"submitted\":7,\"cohort_size\":7,\"likely_cause_version\":\"2.3.0\",\"contact_origin\":\"http://asker.cc.localhost:8700\",\"query_id\":\"2a825ac0-8179-4d69-8e51-5070573c766c\",\"query_hash\":\"3b4ca42189b7c8b6287458e4f74be7c1e97c9c2e1257a8165ba885b8988a2b34\",\"key_fingerprint\":\"5de0fbbe336c\",\"filed_at\":\"2026-12-15T09:15:00Z\",\"recorded_wall_at\":\"2026-12-03T09:36:59Z\"}}"
     },
     {
       "name": "re-send card says attempt 2 with the same key",
@@ -55,7 +60,7 @@
     {
       "name": "manual re-send replays the original incident (no second filing)",
       "ok": true,
-      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":true,\"sig\":\"ymjoWOhHvGOvzWDbA02DAlTqHrL820frKpmuFuCr_Fzd5qAYB5Hv-I6QTtNCMyclmxkRl4cRnfGKMXckard3CQ\"}}"
+      "detail": "{\"status\":\"filed\",\"result\":{\"ok\":true,\"incident_id\":\"QMD-INC-0001\",\"affected_count\":4,\"cohort_size\":7,\"status\":\"open\",\"replayed\":true,\"sig\":\"WCc2iEfV3R3fJqk2fVVhu5dl-jRMmdCe8BH7kc5WIKBpopliqDIKQc_pGbl502U7DtWddy3XedI2-riYrxlUDw\"}}"
     },
     {
       "name": "exactly two filing sends on the wire: the timed-out one and the manual re-send",
@@ -84,10 +89,9 @@
       "detail": ""
     }
   ],
+  "retried_reads": [],
   "console": [
-    "error Access to fetch at 'http://vendor.cc.localhost:8720/mcp' from origin 'http://asker.cc.localhost:8700' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
-    "NETFAIL POST http://vendor.cc.localhost:8720/mcp {\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"file_joint_incident\",\"a net::ERR_FAILED  {\"corsError\":\"MissingAllowOriginHeader\",\"failedParameter\":\"\"}",
-    "error Failed to load resource: net::ERR_FAILED"
+    "NETFAIL POST http://vendor.cc.localhost:8720/mcp {\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"file_joint_incident\",\"a net::ERR_ABORTED  "
   ],
-  "finished": "2026-12-03T08:09:58.749Z"
+  "finished": "2026-12-03T09:37:20.111Z"
 }

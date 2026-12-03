@@ -1,10 +1,20 @@
 {
-  "started": "2026-12-03T07:45:44.701Z",
+  "started": "2026-12-03T09:37:28.173Z",
   "mode": "contract stubs",
   "checks": [
     {
       "name": "query preview built from enums",
       "ok": true
+    },
+    {
+      "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
+      "ok": true,
+      "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "no read had to be re-sent (no request was aborted by the browser)",
+      "ok": true,
+      "detail": "[]"
     },
     {
       "name": "flow reached the filing step",
@@ -14,7 +24,12 @@
     {
       "name": "count is 4 of 7 and filing allowed",
       "ok": true,
-      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true}"
+      "detail": "{\"status\":\"released\",\"count\":4,\"submitted\":7,\"rejected\":0,\"cohort_size\":7,\"k\":3,\"filing_allowed\":true,\"signatures_verified\":true}"
+    },
+    {
+      "name": "all 7 receipts show both tallies acknowledged and no answer",
+      "ok": true,
+      "detail": "receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it | receipt: both tallies got a share · no answer in it"
     },
     {
       "name": "count text shown",
@@ -36,7 +51,7 @@
     {
       "name": "ledger lists every request the other origins received (bytes hash match)",
       "ok": true,
-      "detail": "43 ledger entries, 43 received"
+      "detail": "45 ledger entries, 45 received, 0 missing, 0 unexplained"
     },
     {
       "name": "every request carried the asker origin header",
@@ -51,13 +66,22 @@
       "ok": true
     },
     {
+      "name": "consent modal is really invisible when closed",
+      "ok": true
+    },
+    {
+      "name": "LLM checkbox not shown without a server key",
+      "ok": true
+    },
+    {
       "name": "no CSP violations or page exceptions",
       "ok": true,
       "detail": ""
     }
   ],
+  "retried_reads": [],
   "console": [
-    "NETFAIL net::ERR_ABORTED  "
+    "NETFAIL POST http://vendor.cc.localhost:18720/mcp {\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"file_joint_incident\",\"a net::ERR_ABORTED  "
   ],
-  "finished": "2026-12-03T07:46:07.033Z"
+  "finished": "2026-12-03T09:37:50.448Z"
 }

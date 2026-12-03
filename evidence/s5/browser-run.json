@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T08:10:05.061Z",
+  "started": "2026-12-03T09:36:21.074Z",
   "mode": "contract stubs",
   "checks": [
     {
@@ -10,6 +10,11 @@
       "name": "'Run with agent' hands over a code-built query (canonical JSON, asker origin)",
       "ok": true,
       "detail": "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, "
+    },
+    {
+      "name": "no read had to be re-sent (no request was aborted by the browser)",
+      "ok": true,
+      "detail": "[]"
     },
     {
       "name": "flow reached the filing step",
@@ -74,6 +79,7 @@
       "detail": ""
     }
   ],
+  "retried_reads": [],
   "console": [],
-  "finished": "2026-12-03T08:10:07.361Z"
+  "finished": "2026-12-03T09:36:23.832Z"
 }
