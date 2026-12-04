@@ -38,7 +38,29 @@ export const PORTED = {
     data: (rid) => ({ monitors: `responder/data/${rid}/monitors.json`, querySchema: "kit/contract/query.schema.json" }),
     dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "responder/src/app.mjs")).href)).DYNAMIC_PATHS,
   }])),
+  // The asker is static: its page, the contract files it reads, and a public config with the
+  // LLM mode off. No script, no secrets (the optional /api/propose LLM proxy is not hosted).
+  asker: { assetsOnly: true, pagesDir: "asker/public", extraAssets: askerExtras },
 };
+
+/** The routes the asker's Node server computes, written as files, and the asker page's own headers. */
+export function askerExtras({ cfg, cohort, assetsDir }) {
+  const put = (rel, text) => { mkdirSync(path.dirname(path.join(assetsDir, rel)), { recursive: true }); writeFileSync(path.join(assetsDir, rel), text); };
+  put("contract/cohort.json", JSON.stringify(cohort));
+  put("contract/query.schema.json", readFileSync(path.join(REPO_ROOT, "kit/contract/query.schema.json"), "utf8"));
+  put("data/own-monitors.json", readFileSync(path.join(REPO_ROOT, "asker/data/own-monitors.json"), "utf8"));
+  // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), copied as-is.
+  put("shared/verify-result.mjs", readFileSync(path.join(REPO_ROOT, "tally/lib/verify-result.mjs"), "utf8"));
+  put("config.json", JSON.stringify({ scenario_now: cfg.scenario_now || null, llm: null }));
+  // Same policy as asker/server.mjs, with the hosted origins.
+  const others = [...cohort.responders, ...cohort.tallies, cohort.vendor].map((x) => x.origin);
+  const csp = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
+    `connect-src 'self' ${others.join(" ")}`, "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"].join("; ");
+  const headers = [];
+  for (const p of ["/", "/index.html"]) headers.push(p, "  ! Content-Security-Policy", `  Content-Security-Policy: ${csp}`, "");
+  for (const p of ["/", "/index.html", "/app.css", "/js/*", "/contract/*", "/data/*", "/shared/*", "/config.json"]) headers.push(p, "  Referrer-Policy: no-referrer", "");
+  return { headers };
+}
 
 const WORKER_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
 /** The Node front's page CSP, minus the local demo hosts: hosted pages talk to https origins only. */

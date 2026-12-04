@@ -189,7 +189,7 @@ different person, it is the AI-assisted build described above.
   validator options; the standalone validator now also has an `allErrors` mode, parity-tested). Fixed: a
   hosted cohort has no ports, so the asker's partner link to the vendor network now uses the https origin.
   11 new site tests; `npm test` 191/191 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
-- 2026-12-03 20:42-20:33 CT — Workers port W1 (responder template ×7), local only: the responder is split into a
+- 2026-12-03 20:31-20:33 CT — Workers port W1 (responder template ×7), local only: the responder is split into a
   pure core (`responder.mjs` with injected monitors, keys, validator, store and per-tally fetch), a shared
   fetch handler (`app.mjs`: /mcp, well-known, landing page, stateless MCP sessions) and Node wiring
   (`node.mjs`, `mcp-server.mjs`). The answer log goes through the storage interface (file in Node, Durable
@@ -199,3 +199,9 @@ different person, it is the AI-assisted build described above.
   replay, refusal of a changed question, persistence across a restart (5 tests). Node path unchanged:
   `npm test` 197/197 with the spec checkout, e2e 35/35, conformance 111/111. Sai directing, AI-assisted
   (Grok Bot executor agent).
+- 2026-12-03 20:34-20:34 CT — Workers port W3 (asker), local only: the asker is an assets-only Worker (no script,
+  no secrets). The build writes what its Node server computed as files (hosted `contract/cohort.json`, the
+  query schema, its own monitors, the tally-owned shared verifier, `config.json` with the LLM mode off) and
+  `_headers` with the asker page's own CSP (hosted origins only) and no-referrer; `/api/propose` is not
+  hosted. 3 workerd tests. (The W1 entry's start time above was corrected from a mistyped 20:42 to 20:31.)
+  `npm test` 200/200 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
