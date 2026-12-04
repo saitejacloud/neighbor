@@ -1,6 +1,8 @@
 # Publishing neighbor (steps for Sai)
 
-Nothing has been pushed, published or deployed. Do these steps only when you decide to go.
+Status 4 Dec 2026: on Sai's go, the build assistant pushed `main` to
+https://github.com/saitejacloud/neighbor with Option B below (main only, no tags, no force).
+Nothing is deployed to Cloudflare and nothing is posted on Devpost; those need their own go.
 Everything below happens on your personal GitHub (`saitejacloud`), Cloudflare and Devpost
 accounts, not on any employer account.
 
