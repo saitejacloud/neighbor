@@ -242,7 +242,7 @@ export async function build(id, { devKeys = false, configOnly = false, staticOnl
   return { out, origin: hostedOrigin(cfg, id), publicPaths };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const id = args.find((a) => !a.startsWith("--"));
   if (!id) { console.error("usage: node hosting/build.mjs <id> [--dev-keys] [--config-only | --static-only]"); process.exit(2); }
