@@ -66,6 +66,29 @@ name → repo-relative JSON file bundled into the Worker; `port.validator` passe
 
 ### W2. Tally A (leader) and tally B (helper): 8–10 h
 
+**Done 3 Dec 2026** (branch `workers-w2-tally`): `tally/lib/core.mjs` (runtime-neutral state
+machine), `app.mjs` (fetch handler), `sign.mjs`; Node wrappers `tally.mjs`, `keys.mjs`,
+`server.mjs` keep the old behaviour; `hosting/workers/tally.mjs` (`TallyState` Durable Object,
+alarm close, `TallyLink` entrypoint); `hosting/test/tally.workerd.test.mjs` (10 tests, both
+real tallies). Interfaces for W5:
+- Responders: `POST <tally origin>/mcp` over `TALLY_A` / `TALLY_B` exactly as in W1 above
+  (tested: initialize → session, `notifications/initialized` 202, `cc_submit_share` →
+  `{ok, tally, report_id, ack_sig, query_id, responder_id, received_at}`). The submit never
+  waits for the prep exchange: closing runs in the leader's alarm.
+- Leader → helper: the leader's `TALLY_B` binding targets the helper's named entrypoint
+  `TallyLink` (`peerEntrypoint()` in `hosting/lib/bindings.mjs`), which answers `/internal/*`
+  only; the public fetch never routes `/internal/*`. Responders and the vendor bind to the
+  helper's default entrypoint.
+- Responder keys: the tally build pins r1–r7's public keys (`CC_RESPONDER_KEYS`, from
+  `hosting/.keys`), so build the tallies with the same `CC_HOSTING_KEY_DIR` as the responders.
+- Optional vars: `CC_QUERY_WINDOW_SECONDS` (default 180), `CC_LOG_TIMINGS` (prep step times).
+- `wrangler-dev.mjs` now gives each run its own dev registry (`WRANGLER_REGISTRY_PATH`), so
+  parallel test files with same-named Workers (stub and real tallies) no longer cross-bind.
+- CPU: workerd's clock is coarse (1 ms steps, only advances around I/O), so the local check
+  shows every prep step at 0–1 ms; that is an upper-bound proxy, not a measurement. The
+  leader's alarm runs prep for all accepted reports in one invocation (about 7 × 3 steps);
+  re-check live CPU in W6 and split the close across alarm runs if the free plan objects.
+
 - **Refactor (Node first):** `tally/lib/server.mjs` → `createTallyApp({tally, origin, linkToken, ...})`
   fetch handler + Node wrapper. `tally.mjs` state (queries, reports, results; `stateFile`) goes
   through a storage backend; cohort, validator (`allErrors: true`), VDAF verify key, link token
@@ -112,7 +135,7 @@ page of its own gets the assistant page at `/` too (the Node front's fallback).
 
 ### W5. Multi-Worker local e2e and conformance on workerd: 4–6 h
 
-**Not started: waits for W2 on main** (checked 3 Dec 2026 20:35 CT; W2 is still on its own branch).
+**Not started.** W2 is on main now; ready to start.
 
 - One `wrangler dev` with all eleven configs is not reachable per origin (only the first config
   gets the port). Run one `wrangler dev` per public origin with `--persist-to` per origin, and the

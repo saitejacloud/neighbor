@@ -26,12 +26,30 @@ Both tallies must read the same `vdaf-verify-key` and `tally-link-token` (same k
 - The tallies never know the count. The asker (browser) or the vendor combines the two
   shares with `lib/verify-result.mjs`; `filing_allowed` is `count >= k` (3).
 
+## Code layout (Node and Cloudflare Workers share it)
+- `lib/core.mjs`: the state machine, runtime-neutral. Cohort, query validator, keys, storage
+  backend (`kit/server/storage.mjs`) and the peer fetch (`fetchFor(tallyId)`) are injected.
+- `lib/app.mjs`: the HTTP surface as a fetch handler (`createTallyApp({tally, origin})`),
+  `lib/mcp.mjs` the MCP layer, `lib/sign.mjs` Ed25519 (also from Worker secrets).
+- Node: `lib/tally.mjs` (bundled cohort, run-time Ajv, state file), `lib/keys.mjs` (key files),
+  `lib/server.mjs` (node:http, Host guard, the leader's 1 s tick).
+- Workers: `hosting/workers/tally.mjs`. State in one SQLite-backed Durable Object; no timers:
+  the leader closes lazily on `cc_get_result` after the deadline and from the Durable Object
+  alarm (armed after each request at the deadline, or at once when all 7 are in; the alarm
+  awaits the close and re-arms after 5 s if the helper is unreachable). Leader → helper goes
+  over the `TALLY_B` service binding to the helper's `TallyLink` entrypoint; `/internal/*` is
+  never routed on the public URL, and the link token is still required. Secrets
+  `CC_SIGNING_KEY`, `CC_VDAF_VERIFY_KEY`, `CC_TALLY_LINK_TOKEN`; the responders' public keys
+  are pinned at build time (`CC_RESPONDER_KEYS` var), because the tallies have no binding to
+  the responders (the responders bind to them). Tests: `hosting/test/tally.workerd.test.mjs`.
+
 ## What it does not protect against
 One operator runs both tallies in this demo, so the two can be combined: **tally
 collusion reveals every individual answer.** Each tally alone sees only uniformly random
 shares (tested in `test/privacy.test.mjs`). The verify key is shared by both tallies in
 one file. State is a local JSON file. Responder keys are fetched over plain HTTP from the
-responder's own loopback origin (trust on first use).
+responder's own loopback origin (trust on first use); on Workers they are pinned at build
+time from the same local key files the responders' secrets come from.
 
 ## Tests
 `node --test "tally/test/*.test.mjs"`: R1 wire-format round trip, honest 4-of-7, below

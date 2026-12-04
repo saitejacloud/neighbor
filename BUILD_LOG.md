@@ -208,3 +208,18 @@ different person, it is the AI-assisted build described above.
 - 2026-12-03 20:35 CT — `docs/hosting-port-plan.md` status: W1, W3, W4 done; the responder→tally binding interface
   and the build's `PORTED` interface written down for the W2 port; W5 waits for W2 on main (not there yet).
   Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:27-20:45 CT — W2: tally A (leader) and tally B (helper) on Cloudflare Workers, local only (no
+  account, no deploy, no login). The tally state machine is now runtime-neutral (`tally/lib/core.mjs`: cohort,
+  validator, keys, storage backend and peer fetch injected) with a shared fetch handler (`app.mjs`); the Node
+  wrappers (`tally.mjs`, `keys.mjs`, `server.mjs`) keep the old behaviour, tick and state file. On Workers
+  (`hosting/workers/tally.mjs`) the state is one SQLite-backed Durable Object; there is no timer: the leader
+  closes lazily after the deadline and from the Durable Object alarm, which awaits the close (at the deadline,
+  or at once when all 7 are in) and re-arms on failure. Leader→helper goes over the `TALLY_B` service binding to
+  the helper's `TallyLink` entrypoint; `/internal/*` is never public and still needs the link token. Prio3Count
+  verification, recomputation from the share bytes, Ed25519 signing (keys as Worker secrets), the minimum
+  cohort (5) and replay protection are the same code as in Node. Responder public keys are pinned at build
+  time (the tallies have no binding to the responders). 10 workerd tests with both real tallies (4 of 7,
+  withheld below 5 via the alarm, budget, replay, link token, the responder MCP interface, restart mid-query,
+  CPU timings: 0–1 ms per prep step on workerd's coarse clock); the test harness now isolates wrangler's dev
+  registry per run. `npm test` 211/211 with the spec checkout, `npm run e2e` 35/35, `conformance:all`
+  111/111. Sai directing, AI-assisted (Grok Bot executor agent).

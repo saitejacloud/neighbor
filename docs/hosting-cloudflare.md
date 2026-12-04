@@ -41,8 +41,9 @@ Worker name prefix live in one file, `hosting/config.json` (`"slug": "neighbor"`
 Since then (port foundation, `hosting/`, see `docs/hosting-port-plan.md`): the vendor runs on
 local workerd with its MCP tools, `Mcp-Session-Id` exposed through CORS, idempotency and replay on
 Durable Object storage (also across a restart), and tally keys read over service bindings
-(`hosting/test/vendor.workerd.test.mjs`). Still open: leader→helper binding with real tallies and
-the full multi-Worker flow.
+(`hosting/test/vendor.workerd.test.mjs`). Both tallies run on local workerd too, with the
+leader→helper prep exchange over a service binding and a Durable Object alarm instead of a timer
+(`hosting/test/tally.workerd.test.mjs`). Still open: the full multi-Worker flow (W5).
 
 ## Design details
 
@@ -102,9 +103,11 @@ No hard blocker found. Known risks:
 2. `workers.dev` is meant for personal/hobby sites. Fine for a challenge demo.
 3. The account subdomain appears in every URL and is public. Pick a neutral name, not an employer or personal-identifying one beyond what Sai wants public.
 4. A free-plan 10 ms CPU cap is tight for one request that does many Prio3 preparations. The
-   design does one report per request, so it fits. Needs a check on the live runtime (Step H9).
+   design does one report per request, so it fits, except the leader's close, which preps all
+   accepted reports in one Durable Object alarm run (local workerd: 0–1 ms per step, coarse
+   clock). Needs a check on the live runtime (Step H9); if needed, split it across alarm runs.
 5. Verified locally for the vendor: `Mcp-Session-Id` exposure and service bindings on workerd.
-   Still to verify: the leader→helper exchange between two real tally Workers.
+   The leader→helper exchange between two real tally Workers is verified locally too.
 6. The `workers.dev` subdomain `neighbor` may already be taken; that is only known when Sai sets
    it. Fallback: `neighbor-agents` (flip `use_fallback_subdomain` in `hosting/config.json`).
 
