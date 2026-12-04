@@ -182,3 +182,10 @@ different person, it is the AI-assisted build described above.
   written at the time. The demo's closing line stays "it's not just us". `npm test` 179/179 with the
   spec checkout (172 + 7 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111 green.
   Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:30-20:29 CT — Workers port W4 (static sites ×11), local only: `hosting/build.mjs` now builds the
+  static site of any origin (`buildAssets`: bundle regenerated for the hosted origins, service pages, runtime,
+  `_headers`; `/` falls back to the assistant page when the service has no home page), a `--static-only`
+  assets-only Worker for origins not ported yet, and a generic generated entry (data files, per-service
+  validator options; the standalone validator now also has an `allErrors` mode, parity-tested). Fixed: a
+  hosted cohort has no ports, so the asker's partner link to the vendor network now uses the https origin.
+  11 new site tests; `npm test` 191/191 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).

@@ -15,10 +15,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
  * those calls become imports of the resolved helper files, so the module loads in Node from
  * any folder and bundles for Workers.
  */
-export function queryValidatorSource() {
+export function queryValidatorSource({ allErrors = false } = {}) {
   const Ajv2020 = require("ajv/dist/2020.js").default;
   const standaloneCode = require("ajv/dist/standalone").default;
-  const ajv = new Ajv2020({ allErrors: false, strict: true, code: { source: true, esm: true } });
+  // allErrors: the vendor uses false; the responder and tallies use true (their messages quote errors[0]).
+  const ajv = new Ajv2020({ allErrors, strict: true, code: { source: true, esm: true } });
   const schema = JSON.parse(readFileSync(path.join(HERE, "query.schema.json"), "utf8"));
   const imports = [];
   const code = standaloneCode(ajv, ajv.compile(schema)).replace(/require\("([^"]+)"\)/g, (_, spec) => {
