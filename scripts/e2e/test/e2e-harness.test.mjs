@@ -26,7 +26,7 @@ test('canonical query bytes use the contract key order and are stable', () => {
   const q = makeQuery({ query_id: '3f1c2a9e-7b4d-4c1a-9e2f-5a6b7c8d9e01' });
   const shuffled = Object.fromEntries(Object.entries(q).reverse());
   assert.equal(canonicalQuery(shuffled), canonicalQuery(q));
-  assert.ok(canonicalQuery(q).startsWith('{"schema":"common-cause-query/0.1","query_id":'));
+  assert.ok(canonicalQuery(q).startsWith('{"schema":"neighbor-query/0.1","query_id":'));
   assert.equal(queryHash(q), queryHash(shuffled));
 });
 

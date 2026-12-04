@@ -24,7 +24,7 @@ export async function buildReports({ query, queryHashBytes, responderId, bit, co
   const queryHash = queryHashBytes.toString("hex");
   const envelopes = inputShares.map((share) => {
     const env = {
-      schema: "common-cause-report/0.1",
+      schema: "neighbor-report/0.1",
       query_id: query.query_id,
       query_hash: queryHash,
       responder_id: responderId,

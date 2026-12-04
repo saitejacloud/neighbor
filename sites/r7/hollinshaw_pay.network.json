@@ -47,7 +47,7 @@
     {
       "name": "cohort_facts",
       "function": {
-        "description": "Reads Hollinshaw Pay's public neighbor facts with cc_describe.",
+        "description": "Reads Hollinshaw Pay's public neighbor facts with neighbor_describe.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -61,12 +61,12 @@
           ]
         }
       },
-      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call cc_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.\n- Return short plain text.",
+      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call neighbor_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.\n- Return short plain text.",
       "tools": [
         {
-          "url": "http://r7.cc.localhost:8717/mcp",
+          "url": "http://r7.neighbor.localhost:8717/mcp",
           "tools": [
-            "cc_describe"
+            "neighbor_describe"
           ]
         }
       ]

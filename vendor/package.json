@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "start": "CC_ID=vendor node server.mjs",
+    "start": "NEIGHBOR_ID=vendor node server.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {

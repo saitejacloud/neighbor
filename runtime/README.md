@@ -141,7 +141,7 @@ This copy is the agentic-web skill's runtime at spec commit
   names its `tools` list names (spec §2.1: "An MCP descriptor MAY restrict the tool names
   exposed to the agent"; the skill's runtime listed every tool the server returned), and
   (2) with `name_prefix`, names each tool `mcp_<prefix>_<tool>` so that several servers
-  offering the same tool name (seven responders each offer `cc_answer_query`) stay
+  offering the same tool name (seven responders each offer `neighbor_answer_query`) stay
   distinct. Without a prefix the name stays `mcp_<tool>`. (3) A tool name that would
   still collide now throws, so the agent fails closed instead of the later server
   silently replacing the earlier one. Consent, CORS and the partner-network cap are

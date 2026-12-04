@@ -9,9 +9,9 @@ const siteBase = new URL("./", location.href).href;
 // box, never send. The visitor reads it and presses Send, and the model key stays the visitor's.
 function prefillFromHandoff() {
   let msg = null;
-  try { msg = sessionStorage.getItem("cc-handoff-message"); sessionStorage.removeItem("cc-handoff-message"); } catch { return; }
+  try { msg = sessionStorage.getItem("neighbor-handoff-message"); sessionStorage.removeItem("neighbor-handoff-message"); } catch { return; }
   const input = document.querySelector("#ns-input");
-  if (!msg || !input || msg.length > 1500 || !msg.includes('"schema":"common-cause-query/0.1"')) return;
+  if (!msg || !input || msg.length > 1500 || !msg.includes('"schema":"neighbor-query/0.1"')) return;
   input.value = msg;
   input.focus();
   try { input.setSelectionRange(0, 0); input.scrollLeft = 0; } catch { /* not a text input */ }

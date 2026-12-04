@@ -1,4 +1,4 @@
-// Shared start-up for server.mjs (one responder, CC_ID) and bin/responders.mjs (many).
+// Shared start-up for server.mjs (one responder, NEIGHBOR_ID) and bin/responders.mjs (many).
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadCohort, loadResponderConfig, RESPONDER_ROOT } from "./config.mjs";
@@ -8,7 +8,7 @@ import { startResponderServer } from "./mcp-server.mjs";
 export async function bootResponders(ids, { env = process.env, log = console.log } = {}) {
   const cohort = loadCohort();
   const siteDir = join(RESPONDER_ROOT, "site");
-  const allowedOrigins = (env.CC_ALLOW_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const allowedOrigins = (env.NEIGHBOR_ALLOW_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
   const handles = [];
   for (const id of ids) {
     const config = loadResponderConfig(id, { cohort, env });

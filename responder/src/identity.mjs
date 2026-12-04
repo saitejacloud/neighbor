@@ -8,9 +8,9 @@ export function keysFromPem(privateKeyPem) {
   return { privateKeyPem, publicKey };
 }
 
-/** Same, from PKCS#8 DER in base64url (the CC_SIGNING_KEY Worker secret). */
+/** Same, from PKCS#8 DER in base64url (the NEIGHBOR_SIGNING_KEY Worker secret). */
 export function keysFromPkcs8B64u(b64u) {
   const key = createPrivateKey({ key: Buffer.from(String(b64u).trim(), "base64url"), format: "der", type: "pkcs8" });
-  if (key.asymmetricKeyType !== "ed25519") throw new Error("CC_SIGNING_KEY is not an Ed25519 key");
+  if (key.asymmetricKeyType !== "ed25519") throw new Error("NEIGHBOR_SIGNING_KEY is not an Ed25519 key");
   return keysFromPem(key.export({ type: "pkcs8", format: "pem" }));
 }

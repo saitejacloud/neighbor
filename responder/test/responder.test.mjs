@@ -15,7 +15,7 @@ async function withTallies(fn, optsA, optsB) {
 }
 const ids = ["r1", "r2", "r3", "r4", "r5", "r6", "r7"];
 
-test("cc_describe returns public facts only, matching the contract", async () => {
+test("neighbor_describe returns public facts only, matching the contract", async () => {
   const r = makeResponder("r3", {});
   const d = r.describe();
   assert.deepEqual(Object.keys(d), ["ok", "responder_id", "display_name", "schema", "feeds", "signing_key", "tallies"]);
@@ -23,7 +23,7 @@ test("cc_describe returns public facts only, matching the contract", async () =>
   assert.equal(d.display_name, "Duskmere Freight");
   assert.deepEqual(d.feeds, ["quillon.fx_spot.5m"]);
   assert.equal(Buffer.from(d.signing_key, "base64url").length, 32);
-  assert.deepEqual(d.tallies, ["http://tally-a.cc.localhost:8731", "http://tally-b.cc.localhost:8732"]);
+  assert.deepEqual(d.tallies, ["http://tally-a.neighbor.localhost:8731", "http://tally-b.neighbor.localhost:8732"]);
 });
 
 test("end to end: 7 responders submit, the real Prio3Count prep over the stub tallies gives 4", async () => {
@@ -54,7 +54,7 @@ test("the receipt has the contract shape, a valid signature, and a correct query
     const r = makeResponder("r1", urls);
     const rc = await r.answerQuery({ query: DEMO_QUERY });
     assert.deepEqual(Object.keys(rc), ["ok", "schema", "query_id", "query_hash", "responder_id", "commitment", "status", "tallies", "submitted_at", "sig"]);
-    assert.equal(rc.schema, "common-cause-receipt/0.1");
+    assert.equal(rc.schema, "neighbor-receipt/0.1");
     assert.equal(rc.query_hash, createHash("sha256").update(canonicalQuery(DEMO_QUERY)).digest("hex"));
     assert.match(rc.commitment, /^[0-9a-f]{64}$/);
     assert.match(rc.submitted_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
@@ -86,7 +86,7 @@ test("the two envelopes: same report_id and nonce, signed, and the two shares di
     await r.answerQuery({ query: DEMO_QUERY });
     const [ea, eb] = [a.reports[0], b.reports[0]];
     assert.deepEqual(Object.keys(ea), ["schema", "query_id", "query_hash", "responder_id", "report_id", "nonce", "public_share", "input_share", "commitment", "sent_at", "sig"]);
-    assert.equal(ea.schema, "common-cause-report/0.1");
+    assert.equal(ea.schema, "neighbor-report/0.1");
     assert.equal(ea.report_id, eb.report_id);
     assert.equal(ea.nonce, eb.nonce);
     assert.equal(Buffer.from(ea.nonce, "base64url").length, 16);
@@ -194,7 +194,7 @@ test("both tallies unreachable: status failed, nothing thrown", async () => {
   assert.equal(rc.status, "failed");
 });
 
-test("tallies verify the responder's signature with the key from cc_describe", async () => {
+test("tallies verify the responder's signature with the key from neighbor_describe", async () => {
   const cfgs = ids.map((id) => tmpConfig(id));
   const keys = {};
   const rs = cfgs.map((c) => createResponder(c, { tallyUrls: {} }));

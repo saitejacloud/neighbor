@@ -1,4 +1,4 @@
-// Ed25519 identity of one responder. Generated at first start into <CC_KEY_DIR, default responder/.keys>/<id>.ed25519.pem
+// Ed25519 identity of one responder. Generated at first start into <NEIGHBOR_KEY_DIR, default responder/.keys>/<id>.ed25519.pem
 // (gitignored, mode 0600). The private key is never printed or returned by any tool.
 import { generateKeyPairSync } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

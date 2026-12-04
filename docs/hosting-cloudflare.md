@@ -69,19 +69,19 @@ leader→helper prep exchange over a service binding and a Durable Object alarm 
   leader calls the helper, so no circular binding.
 - **Keys and secrets.** `vdaf-verify-key` and `tally-link-token` must be identical on both tallies:
   generate on the box, send with `wrangler secret put` (never printed, never written to the repo).
-  Each service's own Ed25519 identity key is a Worker secret `CC_SIGNING_KEY` (PKCS#8,
+  Each service's own Ed25519 identity key is a Worker secret `NEIGHBOR_SIGNING_KEY` (PKCS#8,
   base64url). For local runs `node hosting/build.mjs <id> --dev-keys` generates keys into the
   gitignored `hosting/.keys/` and writes a gitignored `.dev.vars`; at deploy
   `hosting/scripts/put-secrets.mjs <id> --yes` sends them with `wrangler secret put` over stdin
   (dry run without `--yes`; values are never printed). The public half is published in
-  `/.well-known/common-cause.json`.
+  `/.well-known/neighbor.json`.
   The optional server-side LLM mode stays off (no key set).
 - **Deploy profile.** Origins are baked into the published bundles (manifest, network JSON,
   `links.json`, CORS allow-lists). `npm run build:hosting -- <id>` reads `hosting/config.json`,
   writes a cohort file with the 11 `https://neighbor-<id>.<subdomain>.workers.dev` origins,
   regenerates that origin's bundle, refuses output that still names a local origin, and writes
   `hosting/dist/<id>/wrangler.json` (rebuildable, not committed).
-  The local `*.cc.localhost` setup stays the default for tests.
+  The local `*.neighbor.localhost` setup stays the default for tests.
 - **Free-plan limits that matter** (Workers Free: 100,000 requests/day shared by the account's Workers,
   10 ms CPU per request, 50 subrequests/request, 100 Workers; Durable Objects Free: 100,000 requests/day,
   13,000 GB-s/day, 5 GB SQL storage, 100,000 rows written/day). Static asset requests are free and
@@ -196,8 +196,8 @@ projects, secrets set one by one in the dashboard, and deploy order matters.
 5. **Save and Deploy.** Repeat steps 1, 3–5 for `neighbor-tally-a`, `neighbor-vendor`, `neighbor-r1`..`neighbor-r7`,
    `neighbor-asker`, in that order, changing the project name and the folder.
 6. For each Worker except the asker: open it → **Settings** → **Variables and Secrets** → **Add**
-   → Type **Secret** → `CC_SIGNING_KEY`; for both tallies also `CC_VDAF_VERIFY_KEY` and
-   `CC_TALLY_LINK_TOKEN` (identical on both). Values come from the assistant through the secure
+   → Type **Secret** → `NEIGHBOR_SIGNING_KEY`; for both tallies also `NEIGHBOR_VDAF_VERIFY_KEY` and
+   `NEIGHBOR_TALLY_LINK_TOKEN` (identical on both). Values come from the assistant through the secure
    secret request.
 7. Service bindings are in the generated `wrangler.json`; no dashboard step.
 
@@ -209,9 +209,9 @@ secret request. All commands run from the repo root on the box. `npm run e2e:wor
 Workers on local workerd) must be GREEN on the commit being deployed.
 
 **0. Preflight (no account access).** Build every Worker with one key directory, so the
-responder public keys pinned into the tallies (`CC_RESPONDER_KEYS`) match the signing keys sent
+responder public keys pinned into the tallies (`NEIGHBOR_RESPONDER_KEYS`) match the signing keys sent
 as secrets. The default `hosting/.keys/` (gitignored) is that one directory; do not set
-`CC_HOSTING_KEY_DIR` to anything else for any step below, and keep a private copy of it until
+`NEIGHBOR_HOSTING_KEY_DIR` to anything else for any step below, and keep a private copy of it until
 the challenge ends (losing it means new keys for all 10 signing Workers).
 
 ```sh
@@ -248,15 +248,15 @@ done
 ```
 
 `put-secrets.mjs <id>` alone only names the secrets it would set; `--yes` sends them on stdin
-(never on the command line, never printed): `CC_SIGNING_KEY` for all but the asker, plus
-`CC_VDAF_VERIFY_KEY` and `CC_TALLY_LINK_TOKEN` (identical) for both tallies. Until a Worker's
+(never on the command line, never printed): `NEIGHBOR_SIGNING_KEY` for all but the asker, plus
+`NEIGHBOR_VDAF_VERIFY_KEY` and `NEIGHBOR_TALLY_LINK_TOKEN` (identical) for both tallies. Until a Worker's
 secrets are in, it fails its signed calls; send no traffic before all 11 are done. Then check
-each origin answers `/.well-known/common-cause.json` (the asker: `/`).
+each origin answers `/.well-known/neighbor.json` (the asker: `/`).
 
 **3. Error-1010 check.** `workers.dev` runs Browser Integrity Check, which cannot be turned off:
 
 ```sh
-U=https://neighbor-vendor.neighbor.workers.dev/.well-known/common-cause.json
+U=https://neighbor-vendor.neighbor.workers.dev/.well-known/neighbor.json
 curl -s -o /dev/null -w "curl %{http_code}\n" $U
 node -e "fetch(process.argv[1]).then(r=>console.log('node fetch', r.status))" $U
 python3 -c "import sys,urllib.request as u;print('urllib',u.urlopen(sys.argv[1]).status)" $U
@@ -275,14 +275,14 @@ preps every accepted report in one Durable Object alarm run. With the tallies re
 timing logs on, tail both while one 7-responder query closes:
 
 ```sh
-npx --prefix hosting wrangler deploy -c hosting/dist/tally-a/wrangler.json --var CC_LOG_TIMINGS:1
-npx --prefix hosting wrangler deploy -c hosting/dist/tally-b/wrangler.json --var CC_LOG_TIMINGS:1
+npx --prefix hosting wrangler deploy -c hosting/dist/tally-a/wrangler.json --var NEIGHBOR_LOG_TIMINGS:1
+npx --prefix hosting wrangler deploy -c hosting/dist/tally-b/wrangler.json --var NEIGHBOR_LOG_TIMINGS:1
 npx --prefix hosting wrangler tail neighbor-tally-a --format json > tail-a.jsonl &
 npx --prefix hosting wrangler tail neighbor-tally-b --format json > tail-b.jsonl &
 ```
 
 Pass: every alarm and `TallyLink` event has `"outcome":"ok"` (not `exceededCpu`), and the
-`cc-timing` steps (`leader_prep_init`, `leader_prep_combine`, `leader_prep_finish`,
+`neighbor-timing` steps (`leader_prep_init`, `leader_prep_combine`, `leader_prep_finish`,
 `helper_prep_*`) sum well under 10 ms per invocation (local workerd: 0–2 ms per step, coarse
 clock). The dashboard's Workers Logs (observability is on) also shows CPU time per invocation.
 Fail: split the close across alarm runs (prep a batch per run, re-arm) before going further.

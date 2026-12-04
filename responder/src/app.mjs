@@ -10,20 +10,20 @@ const MAX_BODY = 64 * 1024;
 const LANDING_CSP = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 /** Paths this handler answers itself (a Worker routes these to its script; the rest are assets). */
-export const DYNAMIC_PATHS = ["/", "/index.html", "/mcp", "/.well-known/common-cause.json"];
+export const DYNAMIC_PATHS = ["/", "/index.html", "/mcp", "/.well-known/neighbor.json"];
 
 export function toolList(querySchemaDoc) {
   const { $schema: _s, $id: _i, ...querySchema } = querySchemaDoc;
   return [
     {
-      name: "cc_describe",
+      name: "neighbor_describe",
       description: "Public facts about this responder: its id, name, the feed and query schema it understands, its signing key and the two tally origins it reports to.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       _meta: { effect: "read" },
     },
     {
-      name: "cc_answer_query",
+      name: "neighbor_answer_query",
       description: "Answer one neighbor yes/no query about a vendor data feed. This site checks its own monitors, splits its yes/no answer into two secret shares and sends one share to each of two tally services. It returns only a receipt: it never tells the caller the answer.",
       inputSchema: { type: "object", properties: { query: querySchema }, required: ["query"], additionalProperties: false },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
@@ -41,8 +41,8 @@ export function createMcpHandler(responder, querySchemaDoc) {
   const tools = toolList(querySchemaDoc);
 
   async function callTool(name, args) {
-    if (name === "cc_describe") return responder.describe();
-    if (name === "cc_answer_query") return responder.answerQuery(args || {});
+    if (name === "neighbor_describe") return responder.describe();
+    if (name === "neighbor_answer_query") return responder.answerQuery(args || {});
     return null;
   }
 
@@ -151,9 +151,9 @@ export function createResponderApp({ responder, querySchema, allowedOrigins = []
         return send(out.status, out.body, out.headers);
       }
       if (request.method !== "GET" && request.method !== "HEAD") return send(405, { ok: false, reason: "Use GET.", code: "METHOD" });
-      if (url.pathname === "/.well-known/common-cause.json") {
+      if (url.pathname === "/.well-known/neighbor.json") {
         const d = responder.describe();
-        return send(200, { schema: "common-cause-wellknown/0.1", id: d.responder_id, role: "responder", origin: cfg.origin,
+        return send(200, { schema: "neighbor-wellknown/0.1", id: d.responder_id, role: "responder", origin: cfg.origin,
           signing_key: d.signing_key }, { "Access-Control-Allow-Origin": "*" });
       }
       if (assets) {

@@ -7,6 +7,6 @@ export function registerActions(actions) {
     description: "Read the partner sites this page links to, with their page URLs. Call it when the visitor needs the link to the vendor's own page, for example after a partner answered.",
     effect: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({ partners: [{ name: "Quillon Market Data", site_url: "http://vendor.cc.localhost:8720/", network: "quillon_feed_desk" }] }),
+    execute: () => ({ partners: [{ name: "Quillon Market Data", site_url: "http://vendor.neighbor.localhost:8720/", network: "quillon_feed_desk" }] }),
   });
 }

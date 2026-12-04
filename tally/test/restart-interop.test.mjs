@@ -11,7 +11,7 @@ import { combineResults } from "../lib/verify-result.mjs";
 import { queryHash, utcSeconds } from "../lib/codec.mjs";
 
 const cohort = loadCohort();
-const S2_REPORT = process.env.CC_INTEROP_RESPONDER_REPORT ? new URL(`file://${process.env.CC_INTEROP_RESPONDER_REPORT}`) : new URL("../../responder/src/report.mjs", import.meta.url);
+const S2_REPORT = process.env.NEIGHBOR_INTEROP_RESPONDER_REPORT ? new URL(`file://${process.env.NEIGHBOR_INTEROP_RESPONDER_REPORT}`) : new URL("../../responder/src/report.mjs", import.meta.url);
 
 async function pair(dir, { resolveResponderKey }) {
   const common = { keysDir: join(dir, "keys"), stateDir: join(dir, "state"), resolveResponderKey, tickMs: 0 };
@@ -22,11 +22,11 @@ async function pair(dir, { resolveResponderKey }) {
   return { a, b, stop: async () => { await a.close(); await b.close(); } };
 }
 
-const query = () => ({ schema: "common-cause-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m", field: "notional",
-  deviation: "unit_shift", since: "2026-12-15T02:00:00Z", baseline_hours: 72, issued_at: utcSeconds(Date.now()), asker: "http://asker.cc.localhost:8700" });
+const query = () => ({ schema: "neighbor-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m", field: "notional",
+  deviation: "unit_shift", since: "2026-12-15T02:00:00Z", baseline_hours: 72, issued_at: utcSeconds(Date.now()), asker: "http://asker.neighbor.localhost:8700" });
 
-test("state survives a restart of both tallies mid-query (CC_STATE_DIR)", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "cc-tally-restart-"));
+test("state survives a restart of both tallies mid-query (NEIGHBOR_STATE_DIR)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "neighbor-tally-restart-"));
   const keys = new Map(cohort.responders.map((r) => [r.id, generateKeyPairSync("ed25519").privateKey]));
   const resolveResponderKey = async (id) => publicKeyB64u(keys.get(id));
   try {
@@ -62,7 +62,7 @@ test("state survives a restart of both tallies mid-query (CC_STATE_DIR)", async 
 
 test("interop: reports built by the responder stream's own code (responder/src/report.mjs)", { skip: !existsSync(S2_REPORT) && "responder/src/report.mjs not on this branch yet" }, async () => {
   const { buildReports: s2Build, makeCommitment } = await import(S2_REPORT);
-  const dir = mkdtempSync(join(tmpdir(), "cc-tally-interop-"));
+  const dir = mkdtempSync(join(tmpdir(), "neighbor-tally-interop-"));
   const keys = new Map(cohort.responders.map((r) => [r.id, generateKeyPairSync("ed25519").privateKey]));
   const p = await pair(dir, { resolveResponderKey: async (id) => publicKeyB64u(keys.get(id)) });
   try {

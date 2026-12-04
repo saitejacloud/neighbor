@@ -3,17 +3,17 @@
 The feed vendor in the neighbor demo. Fresh code, synthetic data, Apache-2.0. It is the
 third party that the asker's agent reads and files with: a **green status page**, a **raw
 changelog** (v2.3.0 at `2026-12-15T02:05:00Z`), and one **write**, `file_joint_incident`.
-Contract: `kit/contract/CONTRACT.md` section 2.3. Origin `http://vendor.cc.localhost:8720`.
+Contract: `kit/contract/CONTRACT.md` section 2.3. Origin `http://vendor.neighbor.localhost:8720`.
 
 ```shell
-CC_ID=vendor node vendor/server.mjs                 # 127.0.0.1:8720
-CC_VENDOR_TEST_MODE=1 CC_ID=vendor node vendor/server.mjs   # + fault injection (below)
+NEIGHBOR_ID=vendor node vendor/server.mjs                 # 127.0.0.1:8720
+NEIGHBOR_VENDOR_TEST_MODE=1 NEIGHBOR_ID=vendor node vendor/server.mjs   # + fault injection (below)
 npm run test:vendor                                  # 35 tests
 ```
 
-Env (contract 5.1): `CC_PORT`, `CC_STATE_DIR` (default `vendor/.state`, holds `incidents.json`),
-`CC_NOW` (fixed clock for `checked_at` and `filed_at`). Vendor-only: `CC_VENDOR_TEST_MODE=1`,
-`CC_ALLOWED_ORIGINS` (extra origins allowed to file, comma list), `CC_TALLY_BASE_URLS`
+Env (contract 5.1): `NEIGHBOR_PORT`, `NEIGHBOR_STATE_DIR` (default `vendor/.state`, holds `incidents.json`),
+`NEIGHBOR_NOW` (fixed clock for `checked_at` and `filed_at`). Vendor-only: `NEIGHBOR_VENDOR_TEST_MODE=1`,
+`NEIGHBOR_ALLOWED_ORIGINS` (extra origins allowed to file, comma list), `NEIGHBOR_TALLY_BASE_URLS`
 (JSON `{"tally-a":"http://127.0.0.1:…"}` to override where tally keys are fetched).
 
 ## Pages and endpoints
@@ -26,7 +26,7 @@ Env (contract 5.1): `CC_PORT`, `CC_STATE_DIR` (default `vendor/.state`, holds `i
 | `/status.json`, `/changelog.json`, `/incidents.json[?query_id=]` | The same data as JSON, CORS `*`. |
 | `/feed/quillon.fx_spot.5m.json?from=&to=[&pair=]` | The seeded synthetic feed (seed `20261215`), `schema_version` 2.3.0 and the ×1000 `notional` unit change from the 02:05 bucket. Max 5000 records. |
 | `POST /mcp` | MCP Streamable HTTP, protocol 2025-06-18, JSON responses, no batching. |
-| `/.well-known/common-cause.json` | `{schema, id:"vendor", role:"vendor", origin, signing_key}`. The vendor key (`vendor/.keys/vendor-ed25519.pem`, made on first start, `CC_KEY_DIR` overrides, gitignored) signs each successful filing result. |
+| `/.well-known/neighbor.json` | `{schema, id:"vendor", role:"vendor", origin, signing_key}`. The vendor key (`vendor/.keys/vendor-ed25519.pem`, made on first start, `NEIGHBOR_KEY_DIR` overrides, gitignored) signs each successful filing result. |
 | anything in `vendor/site/` | Static files. Stream S1 adds `agent-manifest.json`, the network JSON, `links.json`, `agent-mcp.json` here; they are served with CORS `*`. |
 
 ## Tools
@@ -53,7 +53,7 @@ All results are one `text` item with JSON plus `structuredContent`. A refusal is
 
   Evidence is verified: one `released` result per tally, both for this query's `query_hash`,
   `submitted ≥ n_min` and equal on both, shares in Field64, each Ed25519 signature checked against
-  the key at `<tally>/.well-known/common-cause.json` (fetched server-to-server on each new filing),
+  the key at `<tally>/.well-known/neighbor.json` (fetched server-to-server on each new filing),
   `count = (a + b) mod p ≤ submitted`. Replay compares the arguments without the key, with object
   keys sorted, so key order does not matter. Only a hash of the idempotency key is stored. A
   refused request never consumes the key.
@@ -68,7 +68,7 @@ All results are one `text` item with JSON plus `structuredContent`. A refusal is
 
 ## Test-only fault mode (to show "outcome unknown")
 
-Off unless `CC_VENDOR_TEST_MODE=1`; then `/incidents` shows a notice. Control is `POST /_test/fault`
+Off unless `NEIGHBOR_VENDOR_TEST_MODE=1`; then `/incidents` shows a notice. Control is `POST /_test/fault`
 with `application/json`; it refuses any request carrying an `Origin` header and sends no CORS
 headers, so no web page can reach it. It applies to the next `times` (default 1) filings that
 pass validation; refusals are never faulted.

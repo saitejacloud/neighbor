@@ -7,7 +7,7 @@ responder, without reading the demo's source.
 |---|---|
 | [`contract/`](contract/) | **The standard.** `query.schema.json` (JSON Schema 2020-12), the MCP tool signatures, message formats, Prio3Count parameters. Start with `contract/CONTRACT.md`. |
 | [`responder-helper/`](responder-helper/) | How to turn your own monitoring into a conforming responder in an afternoon. |
-| [`test-kit/`](test-kit/) | `cc-conformance.mjs`: run it against your responder, tally or vendor and get green/red per contract rule. |
+| [`test-kit/`](test-kit/) | `neighbor-conformance.mjs`: run it against your responder, tally or vendor and get green/red per contract rule. |
 
 ## The query standard in one screen
 
@@ -17,10 +17,10 @@ One fixed question, built in code from enumerated values (there is no free-text 
 > `since`, at any time between `since` and `issued_at`?
 
 ```json
-{"schema":"common-cause-query/0.1","query_id":"3f1c2a9e-7b4d-4c1a-9e2f-5a6b7c8d9e01",
+{"schema":"neighbor-query/0.1","query_id":"3f1c2a9e-7b4d-4c1a-9e2f-5a6b7c8d9e01",
  "feed_id":"quillon.fx_spot.5m","field":"notional","deviation":"unit_shift",
  "since":"2026-12-15T02:00:00Z","baseline_hours":72,
- "issued_at":"2026-12-15T09:14:27Z","asker":"http://asker.cc.localhost:8700"}
+ "issued_at":"2026-12-15T09:14:27Z","asker":"http://asker.neighbor.localhost:8700"}
 ```
 
 - `deviation` is one of `unit_shift`, `null_rate`, `precision_loss`, `distribution_shift`, `staleness`.

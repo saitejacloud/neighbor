@@ -3,5 +3,5 @@
   "network": "cindervale_foods",
   "front_man": "cindervale_foods_desk",
   "available": false,
-  "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+  "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network."
 }

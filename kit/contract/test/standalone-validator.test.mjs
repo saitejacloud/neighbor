@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
 for (const allErrors of [false, true]) test(`standalone validator matches the run-time Ajv validator on all examples (allErrors ${allErrors})`, async () => {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), "cc-val-")), "validate.mjs");
+  const file = path.join(mkdtempSync(path.join(tmpdir(), "neighbor-val-")), "validate.mjs");
   writeFileSync(file, queryValidatorSource({ allErrors }));
   // The generated module imports Ajv's small runtime helpers; resolve them from this repo.
   const standalone = (await import(pathToFileURL(file).href)).default;

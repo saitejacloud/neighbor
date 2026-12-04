@@ -6,7 +6,7 @@
 // - cohort_agent: calls the responders' and tallies' MCP tools DIRECTLY (contract §5
 //   default), so the runtime's 4-partner-network cap does not apply. Each MCP server gets
 //   a name_prefix (runtime change, runtime/README.md) because all 7 responders offer a
-//   tool named cc_answer_query.
+//   tool named neighbor_answer_query.
 // - sly_data: nothing passes to the vendor's network or to the cohort agent unless named.
 export default function askerSite({ site, cohort, kit }) {
   const { mcpUrl, listSites, localPartnerUrl, rules } = kit;
@@ -16,10 +16,10 @@ export default function askerSite({ site, cohort, kit }) {
   const prefix = (s) => s.id.replace(/[^a-z0-9]/gi, "_");
   const mcp = [];
   for (const t of sites.filter((s) => s.role === "tally")) {
-    mcp.push({ url: mcpUrl(t), tools: ["cc_open_query", "cc_get_result"], name_prefix: prefix(t) });
+    mcp.push({ url: mcpUrl(t), tools: ["neighbor_open_query", "neighbor_get_result"], name_prefix: prefix(t) });
   }
   for (const r of sites.filter((s) => s.role === "responder")) {
-    mcp.push({ url: mcpUrl(r), tools: ["cc_answer_query"], name_prefix: prefix(r) });
+    mcp.push({ url: mcpUrl(r), tools: ["neighbor_answer_query"], name_prefix: prefix(r) });
   }
   mcp.push({ url: mcpUrl(vendor), tools: ["vendor_read_changelog", "file_joint_incident"], name_prefix: "vendor" });
   const partnerLinksAction = "get_partner_links";
@@ -75,7 +75,7 @@ How to work:
 {grounding_rules}
 How to work:
 - The request holds a query object built by the page's code. Pass it unchanged. Never write or edit a query yourself.
-- First call cc_open_query on each tally, then cc_answer_query on each responder, then cc_get_result on each tally.
+- First call neighbor_open_query on each tally, then neighbor_answer_query on each responder, then neighbor_get_result on each tally.
 - Return the receipts' status and the tallies' results. Do not add up shares yourself.`,
         mcp,
         { allow: { to_upstream: { sly_data: [] } } }),

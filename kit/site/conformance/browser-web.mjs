@@ -24,9 +24,9 @@ function withoutActions(value) {
 
 export class BrowserWeb {
   /**
-   * :param pageOrigin: origin of the visitor's page, e.g. http://asker.cc.localhost:8700
+   * :param pageOrigin: origin of the visitor's page, e.g. http://asker.neighbor.localhost:8700
    * :param router: {origin, respond(request) -> Response} scripted model router
-   * :param resolve: map a URL's origin to the real server address (e.g. *.cc.localhost:PORT -> 127.0.0.1:PORT)
+   * :param resolve: map a URL's origin to the real server address (e.g. *.neighbor.localhost:PORT -> 127.0.0.1:PORT)
    */
   constructor({ pageOrigin, router, realFetch = globalThis.fetch }) {
     this.pageOrigin = pageOrigin;

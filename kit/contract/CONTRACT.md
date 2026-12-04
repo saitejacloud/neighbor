@@ -1,6 +1,15 @@
-# neighbor shared contract v0.1.5
+# neighbor shared contract v0.2.0
 
-Version note: v0.1.5 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
+Version note: v0.2.0 (2026-12-04) renames the protocol identifiers to the project name. Breaking
+for anything that used the old names; no behaviour, field, refusal code or wire format changed.
+`/.well-known/common-cause.json` is now `/.well-known/neighbor.json`; the schema ids
+`common-cause-*/0.1` are now `neighbor-*/0.1` (same version numbers); the MCP tools `cc_*` are
+now `neighbor_*` (e.g. `neighbor_answer_query`); the environment variables `CC_*` are now
+`NEIGHBOR_*`; the share encoding `cc-share-json/0` is now `neighbor-share-json/0`; the local
+origins `*.cc.localhost` are now `*.neighbor.localhost`. Evidence recorded before 4 Dec 2026
+uses the old identifiers.
+
+Earlier: v0.1.5 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
 retry semantics, what `submitted` counts, browser rules, internal prep wire forms, the
 tally well-known extras, shared helper modules). Additive: no existing text changed.
 v0.1.4 (2026-12-03, S6) pins two response shapes the first real integration run found
@@ -9,7 +18,7 @@ under a `receipt` key, and a receipt `status` may also be `failed` (no tally ack
 v0.1.3 (2026-12-03, S4) adds a `sig` to a successful `file_joint_incident`
 result (vendor Ed25519 key, published as `signing_key` in the vendor's well-known file); no
 other change. v0.1.2 (2026-12-03, S4) adds section 3.5 (how a verifier serialises a signed
-object, and the `/.well-known/common-cause.json` shape) and the vendor refusal codes in
+object, and the `/.well-known/neighbor.json` shape) and the vendor refusal codes in
 section 2.3. Additive: no existing text changed. v0.1.1 (S6) added section 5.1.
 
 Status: **frozen for the parallel build streams** as of 2026-12-03 (CT). Change it only
@@ -28,12 +37,12 @@ Markers used below:
 asker browser (asker origin, runtime + LLM only for symptom -> query)
   | 1. build query in code (query.schema.json)                    ledger: bytes out
   | 2. consent card per responder origin   [SPEC: consent before each contact]
-  |--> responder r1..r7  MCP cc_answer_query(query)  --> returns RECEIPT only
+  |--> responder r1..r7  MCP neighbor_answer_query(query)  --> returns RECEIPT only
   |        responder server: evaluate own monitors (no LLM) -> bit
   |        commit(bit), Prio3Count.shard(bit) -> share A, share B
-  |        server-to-server: tally-a.cc_submit_share(A), tally-b.cc_submit_share(B)
+  |        server-to-server: tally-a.neighbor_submit_share(A), tally-b.neighbor_submit_share(B)
   | 3. tallies close the query (all 7 in, or deadline), leader runs VDAF prep with helper
-  |--> tally-a / tally-b MCP cc_get_result(query_id) -> signed aggregate share each
+  |--> tally-a / tally-b MCP neighbor_get_result(query_id) -> signed aggregate share each
   |    asker unshards: count = (aggA + aggB) mod p      (only if submitted >= N_MIN)
   | 4. vendor MCP vendor_read_changelog(...)  -> raw entries, asker code correlates times
   | 5. if count >= K: vendor MCP file_joint_incident(...) [write: runtime shows destination
@@ -83,14 +92,14 @@ runtime knows when to show the write confirmation **[SPEC]**.
 
 ### 2.1 Responder (each of r1..r7, same template)
 
-`cc_describe()` — effect `read`. Public facts only.
+`neighbor_describe()` — effect `read`. Public facts only.
 ```json
-{"ok":true,"responder_id":"r3","display_name":"Duskmere Freight","schema":"common-cause-query/0.1",
+{"ok":true,"responder_id":"r3","display_name":"Duskmere Freight","schema":"neighbor-query/0.1",
  "feeds":["quillon.fx_spot.5m"],"signing_key":"<ed25519 public key, base64url raw 32 bytes>",
- "tallies":["http://tally-a.cc.localhost:8731","http://tally-b.cc.localhost:8732"]}
+ "tallies":["http://tally-a.neighbor.localhost:8731","http://tally-b.neighbor.localhost:8732"]}
 ```
 
-`cc_answer_query({query})` — effect `write` (it sends a share to two tallies; not
+`neighbor_answer_query({query})` — effect `write` (it sends a share to two tallies; not
 undoable, but it discloses nothing to the caller). Input: `query` = object valid against
 `query.schema.json`. Server steps: validate; refuse a repeated `query_id`
 (`code: "ALREADY_ANSWERED"`; the response is `{"ok":false,"code":"ALREADY_ANSWERED","reason":"...","receipt":<original receipt>}`); evaluate bit; make
@@ -105,18 +114,18 @@ as a forwardable field) **[SPEC]**.
 
 ### 2.2 Tally (tally-a = VDAF leader, aggregator id 0; tally-b = helper, id 1)
 
-`cc_submit_share({report})` — called **server-to-server by responders only**. Not offered
+`neighbor_submit_share({report})` — called **server-to-server by responders only**. Not offered
 to the asker's agent. Input: report envelope (section 3.3). Checks: responder is in the
 cohort file, signature valid, `query_id` open, not a duplicate `(query_id, responder_id)`.
 Returns `{"ok":true,"tally":"tally-a","query_id":"...","responder_id":"r3","report_id":"<hex16>","received_at":"<UTC>","ack_sig":"<ed25519 b64url over canonical ack>"}`.
 
-`cc_open_query({query})` — effect `write`, called by the asker browser **before**
+`neighbor_open_query({query})` — effect `write`, called by the asker browser **before**
 contacting responders (one call per tally). Registers the query with
 `closes_at = issued_at + 180 s`. Refuses (`code: "QUERY_BUDGET"`) a second query from
 the same `asker` with the same `(feed_id, field, deviation)` within 24 h
 (differencing mitigation). Returns `{"ok":true,"query_id":"...","closes_at":"...","n_min":5,"k":3,"cohort_size":7}`.
 
-`cc_get_result({query_id})` — effect `read`, called by the asker browser.
+`neighbor_get_result({query_id})` — effect `read`, called by the asker browser.
 - Before close: `{"ok":true,"status":"open","submitted":4,"cohort_size":7,"closes_at":"..."}`.
 - Closed with `submitted < n_min`: `{"ok":true,"status":"withheld","submitted":3,"n_min":5}` — no share.
 - Closed with `submitted >= n_min`: `{"ok":true,"status":"released","submitted":7,"rejected":0,
@@ -133,12 +142,12 @@ from `.keys/tally-link-token` (gitignored).
 
 ### 2.2.1 Tally details (additive, v0.1.5, S3) **[VERIFIED: tally/test/]**
 
-- **Window.** Per 5.1, `closes_at` = this tally's wall clock at `cc_open_query` +
-  `CC_QUERY_WINDOW_SECONDS` (180 s default), not `issued_at + 180 s`, so the demo's fixed
+- **Window.** Per 5.1, `closes_at` = this tally's wall clock at `neighbor_open_query` +
+  `NEIGHBOR_QUERY_WINDOW_SECONDS` (180 s default), not `issued_at + 180 s`, so the demo's fixed
   `issued_at` (2026-12-15) works on any date. The 24 h budget is keyed on `issued_at`.
-  `cc_open_query` for an already-open `query_id` with identical content returns the same
+  `neighbor_open_query` for an already-open `query_id` with identical content returns the same
   reply; different content → `QUERY_ID_CONFLICT`.
-- **Browsers.** `tools/list` and `tools/call` hide `cc_submit_share` from any request that
+- **Browsers.** `tools/list` and `tools/call` hide `neighbor_submit_share` from any request that
   carries an `Origin` header. CORS is reflected for any origin of the `asker` pattern, but a
   browser may only open a query whose `asker` equals its own `Origin`
   (`ASKER_ORIGIN_MISMATCH`), so the per-asker budget binds to the real page origin.
@@ -146,16 +155,16 @@ from `.keys/tally-link-token` (gitignored).
 - **Submit retries.** The *same signed envelope* again returns the original ack (`ok:true`),
   so a responder can retry after a lost ack. A *different* envelope from the same responder
   for the same query → `DUPLICATE`. A reused `report_id` or `nonce` → `REPLAY`.
-- **Refusal codes** (`cc_submit_share`): `MALFORMED_REPORT`, `UNKNOWN_RESPONDER`,
+- **Refusal codes** (`neighbor_submit_share`): `MALFORMED_REPORT`, `UNKNOWN_RESPONDER`,
   `UNKNOWN_QUERY`, `QUERY_CLOSED`, `QUERY_HASH_MISMATCH`, `BAD_SIGNATURE`, `DUPLICATE`,
-  `REPLAY`, `MALFORMED_SHARE`. (`cc_open_query`): `INVALID_QUERY`, `QUERY_ID_CONFLICT`,
-  `QUERY_BUDGET`, `ASKER_ORIGIN_MISMATCH`. (`cc_get_result`): `UNKNOWN_QUERY`.
+  `REPLAY`, `MALFORMED_SHARE`. (`neighbor_open_query`): `INVALID_QUERY`, `QUERY_ID_CONFLICT`,
+  `QUERY_BUDGET`, `ASKER_ORIGIN_MISMATCH`. (`neighbor_get_result`): `UNKNOWN_QUERY`.
 - **Signatures** follow 3.5: report `sig` is checked over `JSON.stringify` of the received
   envelope without `sig` (any key order, including inside `input_share`); `ack_sig` covers
   the ack without `ack_sig`; result `sig` covers the result without `sig`. Responder keys
-  come from `http://127.0.0.1:<port>/.well-known/common-cause.json` (`id` must match),
+  come from `http://127.0.0.1:<port>/.well-known/neighbor.json` (`id` must match),
   re-fetched once if a signature fails.
-- **cc-share-json/0 decode (risk R1, closed).** The tally parses the JSON, then re-derives
+- **neighbor-share-json/0 decode (risk R1, closed).** The tally parses the JSON, then re-derives
   every field element from the wire bytes (leader: Field64 LE decode of
   `wireMeasurementShare`/`wireProofShare`; helper: the library's XOF expansion of the two
   16-byte seeds) and refuses the share if the JSON numbers disagree. So what is aggregated
@@ -177,7 +186,7 @@ from `.keys/tally-link-token` (gitignored).
   → `{ok,count,submitted,rejected,filing_allowed}` for the asker and vendor;
   `tally/lib/report.mjs` `buildReports(...)` and `tally/lib/vdaf.mjs` `shardBit(...)` for
   responders or tests.
-- **State** (`CC_STATE_DIR`, default `tally/.state/`): queries, received envelopes, acks,
+- **State** (`NEIGHBOR_STATE_DIR`, default `tally/.state/`): queries, received envelopes, acks,
   results, budget, used report ids and nonces survive a restart.
 
 ### 2.3 Vendor (Quillon Market Data)
@@ -203,7 +212,7 @@ arguments and asks before running) **[SPEC]**. Input:
  "query":{...the query object...},
  "evidence":{"tally_results":[<tally-a released result>, <tally-b released result>]},
  "likely_cause_version":"2.3.0",
- "contact_origin":"http://asker.cc.localhost:8700"}
+ "contact_origin":"http://asker.neighbor.localhost:8700"}
 ```
 Vendor checks both tally signatures, recombines the count, refuses `count < k`
 (`code: "BELOW_THRESHOLD"`). Same key + same canonical args → returns the original
@@ -234,7 +243,7 @@ All binary values are base64url without padding unless stated. All times UTC
 `YYYY-MM-DDTHH:MM:SSZ`. Canonical JSON = keys in the order listed, no whitespace.
 Signatures: Ed25519 over the canonical JSON of the object without its `sig` field.
 Keys are generated at first start into `<service>/.keys/` (gitignored, never committed or
-printed); public keys are published in `/.well-known/common-cause.json`.
+printed); public keys are published in `/.well-known/neighbor.json`.
 
 ### 3.5 Verifying a signed object, and the well-known file (additive, v0.1.2)
 
@@ -244,9 +253,9 @@ signed bytes from the object it **received**: parse the JSON, delete `sig`, seri
 the same key order it signs, and MUST NOT put a non-JSON value in it. The signed object
 includes `ok` and every other field except `sig`.
 
-`GET /.well-known/common-cause.json` on every service (public, `Access-Control-Allow-Origin: *`):
+`GET /.well-known/neighbor.json` on every service (public, `Access-Control-Allow-Origin: *`):
 ```json
-{"schema":"common-cause-wellknown/0.1","id":"tally-a","role":"tally","origin":"http://tally-a.cc.localhost:8731",
+{"schema":"neighbor-wellknown/0.1","id":"tally-a","role":"tally","origin":"http://tally-a.neighbor.localhost:8731",
  "signing_key":"<ed25519 public key, base64url raw 32 bytes>"}
 ```
 `id` is the cohort id; `role` is `responder`, `tally`, `vendor` or `asker`. Server-to-server
@@ -254,7 +263,7 @@ verifiers fetch it from `http://127.0.0.1:<port>` (ports from `cohort.json`).
 
 ### 3.1 Receipt (responder → asker browser)
 ```json
-{"ok":true,"schema":"common-cause-receipt/0.1","query_id":"...","query_hash":"<hex>",
+{"ok":true,"schema":"neighbor-receipt/0.1","query_id":"...","query_hash":"<hex>",
  "responder_id":"r3","commitment":"<hex sha256>","status":"submitted",
  "tallies":[{"tally":"tally-a","report_id":"<hex16>","ack_sig":"..."},
             {"tally":"tally-b","report_id":"<hex16>","ack_sig":"..."}],
@@ -269,13 +278,13 @@ later, not that the answer is true.
 
 ### 3.3 Report envelope (responder → one tally)
 ```json
-{"schema":"common-cause-report/0.1","query_id":"...","query_hash":"<hex>","responder_id":"r3",
+{"schema":"neighbor-report/0.1","query_id":"...","query_hash":"<hex>","responder_id":"r3",
  "report_id":"<hex16, same value sent to both tallies>","nonce":"<b64url 16 bytes>",
- "public_share":"","input_share":<cc-share-json/0>,"commitment":"<hex>","sent_at":"...","sig":"..."}
+ "public_share":"","input_share":<neighbor-share-json/0>,"commitment":"<hex>","sent_at":"...","sig":"..."}
 ```
 `nonce` = the VDAF report nonce (16 random bytes), shared by both envelopes.
 `input_share`: `@divviup/prio3` 0.8 has `encodeInputShare` but **no decode**
-**[VERIFIED: no decode* methods on Prio3]**. So the wire form is `cc-share-json/0`: the
+**[VERIFIED: no decode* methods on Prio3]**. So the wire form is `neighbor-share-json/0`: the
 library's in-memory input-share object serialised with `bigint → decimal string` and
 `Buffer/Uint8Array → {"$b64u":"..."}`, rebuilt by the tally before `prepareInit`. The tally
 stream owns proving this round-trips (risk R1 in PLAN.md). The encoded bytes from
@@ -283,8 +292,8 @@ stream owns proving this round-trips (risk R1 in PLAN.md). The encoded bytes fro
 
 ### 3.4 Disclosure ledger entry (asker browser, shown on screen and exportable)
 ```json
-{"seq":3,"at":"...","origin":"http://r3.cc.localhost:8713","purpose":"cc_answer_query",
- "consent":"approved-once","method":"POST","url":"http://r3.cc.localhost:8713/mcp",
+{"seq":3,"at":"...","origin":"http://r3.neighbor.localhost:8713","purpose":"neighbor_answer_query",
+ "consent":"approved-once","method":"POST","url":"http://r3.neighbor.localhost:8713/mcp",
  "bytes":512,"sha256":"<hex>","body":"<exact request body text>","response_summary":"receipt, status submitted"}
 ```
 One entry per outbound request, including MCP `initialize` and `tools/list` (discovery).
@@ -312,30 +321,30 @@ leak "count < K" anyway, so we do not pretend otherwise. **[OPEN]**
 
 ## 5. Local origin map
 
-All bind `127.0.0.1`. Browsers use the `*.cc.localhost` names (Chrome resolves
+All bind `127.0.0.1`. Browsers use the `*.neighbor.localhost` names (Chrome resolves
 `*.localhost` to loopback). Separate host names keep each site's storage apart; the
 runtime only mirrors keys into a cookie for the exact hosts `localhost`, `127.0.0.1`
-and `[::1]`, so `*.cc.localhost` hosts do not share the visitor key **[SPEC: runtime
+and `[::1]`, so `*.neighbor.localhost` hosts do not share the visitor key **[SPEC: runtime
 byok.js]**. Server-to-server calls use `http://127.0.0.1:<port>` so Node needs no DNS.
 Ports 8790–8791 are already used by other software on the build box; avoid them.
 
 | Role | id | Display name (fictional) | Browser origin | Port |
 |---|---|---|---|---|
-| Asker | asker | Ashgrove Outfitters | `http://asker.cc.localhost:8700` | 8700 |
-| Responder | r1 | Brackenridge Grocers | `http://r1.cc.localhost:8711` | 8711 |
-| Responder | r2 | Cindervale Foods | `http://r2.cc.localhost:8712` | 8712 |
-| Responder | r3 | Duskmere Freight | `http://r3.cc.localhost:8713` | 8713 |
-| Responder | r4 | Emberlow Home | `http://r4.cc.localhost:8714` | 8714 |
-| Responder | r5 | Fallowfield Travel | `http://r5.cc.localhost:8715` | 8715 |
-| Responder | r6 | Gorsebrook Energy | `http://r6.cc.localhost:8716` | 8716 |
-| Responder | r7 | Hollinshaw Pay | `http://r7.cc.localhost:8717` | 8717 |
-| Vendor | vendor | Quillon Market Data | `http://vendor.cc.localhost:8720` | 8720 |
-| Tally (leader) | tally-a | Tally A | `http://tally-a.cc.localhost:8731` | 8731 |
-| Tally (helper) | tally-b | Tally B | `http://tally-b.cc.localhost:8732` | 8732 |
+| Asker | asker | Ashgrove Outfitters | `http://asker.neighbor.localhost:8700` | 8700 |
+| Responder | r1 | Brackenridge Grocers | `http://r1.neighbor.localhost:8711` | 8711 |
+| Responder | r2 | Cindervale Foods | `http://r2.neighbor.localhost:8712` | 8712 |
+| Responder | r3 | Duskmere Freight | `http://r3.neighbor.localhost:8713` | 8713 |
+| Responder | r4 | Emberlow Home | `http://r4.neighbor.localhost:8714` | 8714 |
+| Responder | r5 | Fallowfield Travel | `http://r5.neighbor.localhost:8715` | 8715 |
+| Responder | r6 | Gorsebrook Energy | `http://r6.neighbor.localhost:8716` | 8716 |
+| Responder | r7 | Hollinshaw Pay | `http://r7.neighbor.localhost:8717` | 8717 |
+| Vendor | vendor | Quillon Market Data | `http://vendor.neighbor.localhost:8720` | 8720 |
+| Tally (leader) | tally-a | Tally A | `http://tally-a.neighbor.localhost:8731` | 8731 |
+| Tally (helper) | tally-b | Tally B | `http://tally-b.neighbor.localhost:8732` | 8732 |
 
 Names are invented for this demo; check them for collisions before the video **[OPEN]**.
 The cohort file `kit/contract/cohort.json` lists r1..r7 with their ports; each service
-reads ports from it (env `CC_PORT` may override for tests).
+reads ports from it (env `NEIGHBOR_PORT` may override for tests).
 
 Hosted equivalent: one HTTPS subdomain per role (the spec requires HTTPS on public
 sites) **[SPEC]** **[OPEN: host choice]**.
@@ -360,14 +369,14 @@ local harness; none of them may weaken a check in a hosted deployment.
 
 | Env | Default | Meaning |
 |---|---|---|
-| `CC_ID` | none (required) | Which cohort entry this process is: `r1`..`r7`, `tally-a`, `tally-b`, `vendor`, `asker`. |
-| `CC_PORT` | port from `cohort.json` | Listen port (always on 127.0.0.1). |
-| `CC_STATE_DIR` | `<service>/.state` (gitignored) | Where mutable state lives: used query ids, query budget, incident store, received reports. The harness sets a fresh temp dir per run, so the 24 h query budget never blocks a re-run. Keys stay in `<service>/.keys/` unless `CC_KEY_DIR` is set. |
-| `CC_KEY_DIR` | `<service>/.keys` | Where Ed25519 keys and shared local tokens live. The harness may point every service at one temp dir so tally-a and tally-b share `vdaf-verify-key` and `tally-link-token`. |
-| `CC_QUERY_WINDOW_SECONDS` | `180` | Tally query window from `cc_open_query` (wall clock), also the early-close rule is unchanged. The harness sets `3` to test "timeout = withheld/unknown" quickly. |
-| `CC_NOW` | unset | Optional fixed "now" (UTC ISO) for deterministic evaluation; services that need a clock use it when set. |
+| `NEIGHBOR_ID` | none (required) | Which cohort entry this process is: `r1`..`r7`, `tally-a`, `tally-b`, `vendor`, `asker`. |
+| `NEIGHBOR_PORT` | port from `cohort.json` | Listen port (always on 127.0.0.1). |
+| `NEIGHBOR_STATE_DIR` | `<service>/.state` (gitignored) | Where mutable state lives: used query ids, query budget, incident store, received reports. The harness sets a fresh temp dir per run, so the 24 h query budget never blocks a re-run. Keys stay in `<service>/.keys/` unless `NEIGHBOR_KEY_DIR` is set. |
+| `NEIGHBOR_KEY_DIR` | `<service>/.keys` | Where Ed25519 keys and shared local tokens live. The harness may point every service at one temp dir so tally-a and tally-b share `vdaf-verify-key` and `tally-link-token`. |
+| `NEIGHBOR_QUERY_WINDOW_SECONDS` | `180` | Tally query window from `neighbor_open_query` (wall clock), also the early-close rule is unchanged. The harness sets `3` to test "timeout = withheld/unknown" quickly. |
+| `NEIGHBOR_NOW` | unset | Optional fixed "now" (UTC ISO) for deterministic evaluation; services that need a clock use it when set. |
 
-Entry point convention: `node <dir>/server.mjs` with `CC_ID` set (`responder/server.mjs`
+Entry point convention: `node <dir>/server.mjs` with `NEIGHBOR_ID` set (`responder/server.mjs`
 serves any of r1..r7). The one-command launcher is `scripts/start-all.mjs` (stream S1);
 `npm run e2e` uses it when present and otherwise falls back to the convention above.
 

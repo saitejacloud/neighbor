@@ -2,13 +2,13 @@
   "protocol": "nsdeploy-link/v1",
   "exports": [
     {
-      "network": "hello_common_cause",
+      "network": "hello_neighbor",
       "front_man": "hello_assistant",
       "aliases": [
-        "hello_common_cause",
+        "hello_neighbor",
         "hello_assistant"
       ],
-      "url": "hello_common_cause"
+      "url": "hello_neighbor"
     }
   ],
   "imports": [],

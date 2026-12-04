@@ -21,9 +21,9 @@ import { publicKeyB64u, signB64u, verifyB64u } from "../../tally/lib/sign.mjs";
 
 const SKIP = !existsSync(path.join(HOSTING_DIR, "node_modules/wrangler/package.json"))
   ? "wrangler not installed (run npm --prefix hosting ci)"
-  : !specAvailable() ? "spec checkout not found (set CC_SPEC_DIR)" : false;
+  : !specAvailable() ? "spec checkout not found (set NEIGHBOR_SPEC_DIR)" : false;
 
-const WINDOW_S = 20;       // short query window for the test (CC_QUERY_WINDOW_SECONDS); production is 180
+const WINDOW_S = 20;       // short query window for the test (NEIGHBOR_QUERY_WINDOW_SECONDS); production is 180
 const CPU_BUDGET_MS = 10;  // free-plan CPU cap per request
 const cfg = loadHostingConfig();
 const ORIGIN = { a: hostedOrigin(cfg, "tally-a"), b: hostedOrigin(cfg, "tally-b") };
@@ -50,9 +50,9 @@ async function rpc(t, method, params, { origin } = {}) {
   return { resp, json: await resp.json() };
 }
 const call = async (t, name, args, opts) => (await rpc(t, "tools/call", { name, arguments: args }, opts)).json.result.structuredContent;
-const open = (q) => Promise.all(["a", "b"].map((t) => call(t, "cc_open_query", { query: q }, { origin: q.asker })));
-const results = (qid, origin) => Promise.all(["a", "b"].map((t) => call(t, "cc_get_result", { query_id: qid }, { origin })));
-const submit = (t, report) => call(t, "cc_submit_share", { report }); // server-to-server: no Origin
+const open = (q) => Promise.all(["a", "b"].map((t) => call(t, "neighbor_open_query", { query: q }, { origin: q.asker })));
+const results = (qid, origin) => Promise.all(["a", "b"].map((t) => call(t, "neighbor_get_result", { query_id: qid }, { origin })));
+const submit = (t, report) => call(t, "neighbor_submit_share", { report }); // server-to-server: no Origin
 async function answer(q, rid, bit) {
   const built = await buildReports({ query: q, responder_id: rid, bit, privateKey: responderKey(rid) });
   return { built, ackA: await submit("a", built.reports[0]), ackB: await submit("b", built.reports[1]) };
@@ -61,7 +61,7 @@ async function answer(q, rid, bit) {
 async function waitHelperClosed(qid, origin, ms) {
   const deadline = Date.now() + ms;
   for (;;) {
-    const rb = await call("b", "cc_get_result", { query_id: qid }, { origin });
+    const rb = await call("b", "neighbor_get_result", { query_id: qid }, { origin });
     if (rb.status !== "open") return rb;
     if (Date.now() > deadline) throw new Error(`helper still open after ${ms} ms: ${JSON.stringify(rb)}`);
     await sleep(250);
@@ -85,7 +85,7 @@ function frontConfig() {
 function withTestVars(id) {
   const file = path.join(HOSTING_DIR, "dist", id, "wrangler.json");
   const c = JSON.parse(readFileSync(file, "utf8"));
-  c.vars = { ...c.vars, CC_QUERY_WINDOW_SECONDS: String(WINDOW_S), CC_LOG_TIMINGS: "1" };
+  c.vars = { ...c.vars, NEIGHBOR_QUERY_WINDOW_SECONDS: String(WINDOW_S), NEIGHBOR_LOG_TIMINGS: "1" };
   writeFileSync(file, JSON.stringify(c, null, 2));
   return file;
 }
@@ -93,7 +93,7 @@ function withTestVars(id) {
 before(async () => {
   if (SKIP) return;
   for (const id of ["tally-b", "tally-a"]) {
-    const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), id, "--dev-keys"], { env: { ...process.env, CC_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
+    const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), id, "--dev-keys"], { env: { ...process.env, NEIGHBOR_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
     assert.equal(b.status, 0, b.stderr);
   }
   configs = [frontConfig(), withTestVars("tally-a"), withTestVars("tally-b")];
@@ -118,7 +118,7 @@ test("below n_min, part 1: open and 4 submit (the window runs out while the othe
 
 test("well-known: keys come from the Worker secrets; roles leader/helper", { skip: SKIP }, async () => {
   for (const [t, id, role] of [["a", "tally-a", "leader"], ["b", "tally-b", "helper"]]) {
-    const r = await fetch(`${dev.base}/${t}/.well-known/common-cause.json`);
+    const r = await fetch(`${dev.base}/${t}/.well-known/neighbor.json`);
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("access-control-allow-origin"), "*");
     const wk = await r.json();
@@ -150,7 +150,7 @@ test("honest demo: 7 submit (4 yes), leader closes over TALLY_B, shares combine 
   assert.equal((await answer(q, "r1", 1)).ackA.code, "QUERY_CLOSED");
 });
 
-test("responder interface: initialize, notifications/initialized, cc_submit_share with the session -> {ok, tally, report_id, ack_sig}", { skip: SKIP }, async () => {
+test("responder interface: initialize, notifications/initialized, neighbor_submit_share with the session -> {ok, tally, report_id, ack_sig}", { skip: SKIP }, async () => {
   const q = makeQuery("https://asker-iface.example");
   await open(q);
   const built = await buildReports({ query: q, responder_id: "r2", bit: 1, privateKey: responderKey("r2") });
@@ -163,7 +163,7 @@ test("responder interface: initialize, notifications/initialized, cc_submit_shar
     const session = init.headers.get("mcp-session-id");
     assert.ok(session);
     assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" }, session)).status, 202);
-    const res = await (await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "cc_submit_share", arguments: { report: built.reports[i] } } }, session)).json();
+    const res = await (await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "neighbor_submit_share", arguments: { report: built.reports[i] } } }, session)).json();
     const ack = res.result.structuredContent;
     assert.deepEqual([ack.ok, ack.tally, ack.report_id, typeof ack.ack_sig], [true, id, built.report_id, "string"]);
   }
@@ -195,16 +195,16 @@ test("query rules: budget, id conflict, idempotent open, origin binding, no subm
   const q = makeQuery("https://asker-budget.example");
   const [o1] = await open(q);
   assert.equal(o1.ok, true);
-  assert.deepEqual(await call("a", "cc_open_query", { query: q }, { origin: q.asker }), o1);
-  assert.equal((await call("a", "cc_open_query", { query: { ...q, baseline_hours: 24 } }, { origin: q.asker })).code, "QUERY_ID_CONFLICT");
-  assert.equal((await call("a", "cc_open_query", { query: makeQuery(q.asker) }, { origin: q.asker })).code, "QUERY_BUDGET");
-  assert.equal((await call("a", "cc_open_query", { query: makeQuery(q.asker, { field: "free text" }) }, { origin: q.asker })).code, "INVALID_QUERY");
-  assert.equal((await call("a", "cc_open_query", { query: makeQuery("https://someone-else.example") }, { origin: q.asker })).code, "ASKER_ORIGIN_MISMATCH");
+  assert.deepEqual(await call("a", "neighbor_open_query", { query: q }, { origin: q.asker }), o1);
+  assert.equal((await call("a", "neighbor_open_query", { query: { ...q, baseline_hours: 24 } }, { origin: q.asker })).code, "QUERY_ID_CONFLICT");
+  assert.equal((await call("a", "neighbor_open_query", { query: makeQuery(q.asker) }, { origin: q.asker })).code, "QUERY_BUDGET");
+  assert.equal((await call("a", "neighbor_open_query", { query: makeQuery(q.asker, { field: "free text" }) }, { origin: q.asker })).code, "INVALID_QUERY");
+  assert.equal((await call("a", "neighbor_open_query", { query: makeQuery("https://someone-else.example") }, { origin: q.asker })).code, "ASKER_ORIGIN_MISMATCH");
   const list = await rpc("a", "tools/list", {}, { origin: q.asker });
-  assert.deepEqual(list.json.result.tools.map((t) => t.name).sort(), ["cc_get_result", "cc_open_query"]);
+  assert.deepEqual(list.json.result.tools.map((t) => t.name).sort(), ["neighbor_get_result", "neighbor_open_query"]);
   assert.equal(list.resp.headers.get("access-control-allow-origin"), q.asker);
   assert.match(list.resp.headers.get("access-control-expose-headers"), /Mcp-Session-Id/);
-  assert.ok((await rpc("a", "tools/call", { name: "cc_submit_share", arguments: { report: {} } }, { origin: q.asker })).json.error);
+  assert.ok((await rpc("a", "tools/call", { name: "neighbor_submit_share", arguments: { report: {} } }, { origin: q.asker })).json.error);
   const bad = await fetch(`${dev.base}/a/mcp`, { method: "POST", headers: { origin: "null", "content-type": "application/json" }, body: "{}" });
   assert.equal(bad.status, 403);
 });
@@ -236,7 +236,7 @@ test("below n_min result (alarm-closed, nobody asked the leader)", { skip: SKIP 
 });
 
 test("CPU check: each prep step well under the 10 ms free-plan cap (local workerd timings)", { skip: SKIP }, async () => {
-  const rows = [...dev.log().matchAll(/cc-timing (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
+  const rows = [...dev.log().matchAll(/neighbor-timing (\{[^\n]*\})/g)].map((m) => JSON.parse(m[1]));
   const steps = new Set(rows.map((r) => r.step));
   for (const s of ["leader_prep_init", "leader_prep_combine", "leader_prep_finish", "helper_prep_init", "helper_prep_combine"]) assert.ok(steps.has(s), `timing for ${s}`);
   const worst = Math.max(...rows.map((r) => r.ms));
@@ -254,7 +254,7 @@ test("restart: state, budget, duplicates and a half-filled query survive; the co
   // closed results come back identical (same signatures)
   assert.deepEqual(await results(fewQuery.query_id, fewQuery.asker), before);
   // budget and duplicates are remembered
-  assert.equal((await call("a", "cc_open_query", { query: makeQuery(q.asker) }, { origin: q.asker })).code, "QUERY_BUDGET");
+  assert.equal((await call("a", "neighbor_open_query", { query: makeQuery(q.asker) }, { origin: q.asker })).code, "QUERY_BUDGET");
   assert.equal((await answer(q, "r1", 0)).ackA.code, "DUPLICATE");
   for (const rid of ["r4", "r5", "r6", "r7"]) {
     const { ackA, ackB } = await answer(q, rid, DEMO_BITS[rid]);

@@ -2,9 +2,11 @@
 
 > Status pages answer "is it down?" neighbor answers "is it wrong?"
 
-The working name until 3 Dec 2026 was "Common Cause". Recorded evidence (`evidence/`) and the
-build log keep the old name, and the protocol identifiers stay as they are
-(`/.well-known/common-cause.json`, the `common-cause-*/0.1` schema ids, the `cc_*` tools).
+The working name until 3 Dec 2026 was "Common Cause". On 4 Dec 2026 the protocol identifiers
+were renamed too: `/.well-known/neighbor.json`, the `neighbor-*/0.1` schema ids, the `neighbor_*`
+MCP tools and the `NEIGHBOR_*` environment variables (contract 0.2, `kit/contract/CONTRACT.md`).
+Recorded evidence (`evidence/`) and earlier build-log entries are historical and keep the old
+ids (`common-cause.json`, `common-cause-*/0.1`, `cc_*`, `CC_*`).
 
 neighbor lets one company ask the other customers of a data vendor a single yes/no
 question ("do you see this problem too?") and get back only a count, never who said what.
@@ -80,16 +82,16 @@ cd neighbor
 npm ci
 npm test                 # 166 tests: contract, services, harness; uses test-only stubs, no network
 npm run e2e              # start the real 11 origins on 127.0.0.1 and run the whole flow (35 steps)
-npm start                # start all 11 origins; open http://asker.cc.localhost:8700/ in Chrome
+npm start                # start all 11 origins; open http://asker.neighbor.localhost:8700/ in Chrome
 ```
 
-`*.cc.localhost` names resolve to the local machine in Chrome and Firefox. The no-key mode on the
+`*.neighbor.localhost` names resolve to the local machine in Chrome and Firefox. The no-key mode on the
 asker page builds the query from drop-downs; "Run with agent" opens the spec's assistant with the
 same query filled in (you bring your own model key; the page never sees it).
 
 Spec checks that need the pinned spec checkout (two tests skip without it): clone
 `https://github.com/cognizant-ai-labs/agentic-web` at `d6d15911048b46b74f7e5a212ebc55b3daf97951`
-next to this repo as `agentic-web-spec`, or set `CC_SPEC_DIR`. See `docs/spec-pin.md`.
+next to this repo as `agentic-web-spec`, or set `NEIGHBOR_SPEC_DIR`. See `docs/spec-pin.md`.
 
 ## Demo flow
 
@@ -128,7 +130,7 @@ it speaks the same protocol.
 
 - [`kit/`](kit/): the query standard, with the contract in `kit/contract/`
 - [`kit/responder-helper/`](kit/responder-helper/): how another site becomes a responder
-- [`kit/test-kit/`](kit/test-kit/): `node kit/test-kit/cc-conformance.mjs responder <url>`
+- [`kit/test-kit/`](kit/test-kit/): `node kit/test-kit/neighbor-conformance.mjs responder <url>`
 
 ## Layout
 
@@ -136,7 +138,7 @@ it speaks the same protocol.
 |---|---|
 | `kit/contract/` | **The shared contract / query standard**: `CONTRACT.md`, `query.schema.json` (JSON Schema 2020-12), `cohort.json`, examples, tests. |
 | `kit/responder-helper/` | How another site becomes a responder. |
-| `kit/test-kit/` | `cc-conformance.mjs`: run it against any responder, tally or vendor. |
+| `kit/test-kit/` | `neighbor-conformance.mjs`: run it against any responder, tally or vendor. |
 | `asker/` | The company that asks: symptom to query, consent, count, disclosure ledger, filing. |
 | `responder/` | One template, served as 7 companies on separate host names. |
 | `tally/` | Tally server (Prio3Count), run as two origins. |
@@ -151,7 +153,7 @@ it speaks the same protocol.
 ```shell
 npm run e2e:record  # same as e2e, and record the run under evidence/e2e/
 npm run conformance:all                                                # kit checks against every real service
-node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711   # check one service against the contract
+node kit/test-kit/neighbor-conformance.mjs responder http://127.0.0.1:8711   # check one service against the contract
 ```
 
 ## Threat model and honest limits
@@ -188,7 +190,7 @@ show a real separation of operators, and it gives no privacy against the author.
   tally code, which the operators control.
 - **Query text is visible.** The question itself (feed, field, time) reaches every
   responder and every tally. Do not put secrets in a query.
-- **Scenario clock and fixed data.** The demo pins "now" to 15 Dec 2026 09:15 UTC (`CC_NOW`) and the
+- **Scenario clock and fixed data.** The demo pins "now" to 15 Dec 2026 09:15 UTC (`NEIGHBOR_NOW`) and the
   feed, monitors and answers are generated from seeds, so a run is reproducible. That is a demo
   convenience, not evidence about real systems.
 - **Library version.** `@divviup/prio3` 0.8 implements draft-irtf-cfrg-vdaf-08, not the

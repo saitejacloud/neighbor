@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // neighbor conformance runner. Usage:
-//   node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711 [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]
-//   node kit/test-kit/cc-conformance.mjs tally     http://127.0.0.1:8731
-//   node kit/test-kit/cc-conformance.mjs vendor    http://127.0.0.1:8720
+//   node kit/test-kit/neighbor-conformance.mjs responder http://127.0.0.1:8711 [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]
+//   node kit/test-kit/neighbor-conformance.mjs tally     http://127.0.0.1:8731
+//   node kit/test-kit/neighbor-conformance.mjs vendor    http://127.0.0.1:8720
 // Exit code 0 = all checks green, 1 = a check failed, 2 = usage error.
 import { Report, checkResponder, checkTally, checkVendor } from './lib/checks.mjs';
 
@@ -12,7 +12,7 @@ const json = args.includes('--json') && (args.splice(args.indexOf('--json'), 1),
 const tallyA = flag('tally-a'), tallyB = flag('tally-b'), asker = flag('asker');
 const [kind, base] = args;
 if (!['responder', 'tally', 'vendor'].includes(kind) || !base) {
-  console.error('usage: cc-conformance.mjs <responder|tally|vendor> <base-url> [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]');
+  console.error('usage: neighbor-conformance.mjs <responder|tally|vendor> <base-url> [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]');
   process.exit(2);
 }
 const rep = new Report(`neighbor conformance: ${kind} ${base}`);

@@ -16,8 +16,8 @@ function ctxFor(agentTools, serverTools) {
     consents,
     ctx: {
       network,
-      baseOrigin: "http://asker.cc.localhost:8700",
-      displayOrigin: "asker.cc.localhost:8700",
+      baseOrigin: "http://asker.neighbor.localhost:8700",
+      displayOrigin: "asker.neighbor.localhost:8700",
       actions: null,
       trace: { note() {}, start() { return {}; }, end() {}, fail() {} },
       requestConsent: async (info) => { consents.push(info); return "allow"; },
@@ -27,26 +27,26 @@ function ctxFor(agentTools, serverTools) {
   };
 }
 
-const answer = [{ name: "cc_answer_query", description: "a", inputSchema: { type: "object" } }];
+const answer = [{ name: "neighbor_answer_query", description: "a", inputSchema: { type: "object" } }];
 
-test("name_prefix keeps seven responders' cc_answer_query tools distinct", async () => {
+test("name_prefix keeps seven responders' neighbor_answer_query tools distinct", async () => {
   const refs = [];
   const served = {};
   for (let i = 1; i <= 7; i++) {
-    const url = `http://r${i}.cc.localhost:871${i}/mcp`;
-    refs.push({ url, tools: ["cc_answer_query"], name_prefix: `r${i}` });
+    const url = `http://r${i}.neighbor.localhost:871${i}/mcp`;
+    refs.push({ url, tools: ["neighbor_answer_query"], name_prefix: `r${i}` });
     served[url] = answer;
   }
   const { ctx, spec, consents } = ctxFor(refs, served);
   const { toolByName, toolSchemas } = await buildToolTable(ctx, spec, [], {});
   const names = toolSchemas.map((s) => s.function.name).filter((n) => n.startsWith("mcp_"));
-  assert.deepEqual(names, [1, 2, 3, 4, 5, 6, 7].map((i) => `mcp_r${i}_cc_answer_query`));
-  assert.equal(toolByName.get("mcp_r3_cc_answer_query").mcpName, "cc_answer_query");
+  assert.deepEqual(names, [1, 2, 3, 4, 5, 6, 7].map((i) => `mcp_r${i}_neighbor_answer_query`));
+  assert.equal(toolByName.get("mcp_r3_neighbor_answer_query").mcpName, "neighbor_answer_query");
   assert.equal(consents.filter((c) => c.phase === "discover").length, 7, "one discovery card per third-party origin");
 });
 
 test("the descriptor's tools list restricts what the model sees", async () => {
-  const url = "http://vendor.cc.localhost:8720/mcp";
+  const url = "http://vendor.neighbor.localhost:8720/mcp";
   const { ctx, spec } = ctxFor([{ url, tools: ["vendor_status"] }], {
     [url]: [{ name: "vendor_status", inputSchema: {} }, { name: "file_joint_incident", inputSchema: {} }],
   });
@@ -56,15 +56,15 @@ test("the descriptor's tools list restricts what the model sees", async () => {
 });
 
 test("a colliding MCP tool name fails closed instead of replacing the first tool", async () => {
-  const a = "http://r1.cc.localhost:8711/mcp";
-  const b = "http://r2.cc.localhost:8712/mcp";
+  const a = "http://r1.neighbor.localhost:8711/mcp";
+  const b = "http://r2.neighbor.localhost:8712/mcp";
   const { ctx, spec } = ctxFor([a, b], { [a]: answer, [b]: answer });
   await assert.rejects(() => buildToolTable(ctx, spec, [], {}), /name_prefix/);
 });
 
 test("an unreachable MCP server is skipped and reported, the others stay available", async () => {
-  const a = "http://r1.cc.localhost:8711/mcp";
-  const b = "http://r2.cc.localhost:8712/mcp";
+  const a = "http://r1.neighbor.localhost:8711/mcp";
+  const b = "http://r2.neighbor.localhost:8712/mcp";
   const { ctx, spec } = ctxFor([{ url: a, name_prefix: "r1" }, { url: b, name_prefix: "r2" }], { [b]: answer });
   const notes = [];
   ctx.trace.note = (kind, fields) => notes.push({ kind, ...fields });
@@ -74,8 +74,8 @@ test("an unreachable MCP server is skipped and reported, the others stay availab
     return inner(ref);
   };
   const { toolSchemas, unavailable } = await buildToolTable(ctx, spec, [], {});
-  assert.deepEqual(toolSchemas.map((s) => s.function.name), ["mcp_r2_cc_answer_query"]);
+  assert.deepEqual(toolSchemas.map((s) => s.function.name), ["mcp_r2_neighbor_answer_query"]);
   assert.equal(unavailable.length, 1);
-  assert.match(unavailable[0], /r1\.cc\.localhost:8711 \(r1\): Failed to fetch/);
+  assert.match(unavailable[0], /r1\.neighbor\.localhost:8711 \(r1\): Failed to fetch/);
   assert.equal(notes.filter((n) => n.kind === "mcp_unavailable").length, 1);
 });

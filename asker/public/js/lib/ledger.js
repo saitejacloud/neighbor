@@ -62,5 +62,5 @@ export class Ledger {
     for (const e of this.entries) { if (!m.has(e.origin)) m.set(e.origin, []); m.get(e.origin).push(e); }
     return m;
   }
-  export() { return JSON.stringify({ schema: "common-cause-ledger/0.1", entries: this.entries }, null, 2); }
+  export() { return JSON.stringify({ schema: "neighbor-ledger/0.1", entries: this.entries }, null, 2); }
 }

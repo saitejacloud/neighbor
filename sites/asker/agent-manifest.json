@@ -25,16 +25,16 @@
   },
   "allowed_peers": [
     "http://127.0.0.1:8720",
-    "http://r1.cc.localhost:8711",
-    "http://r2.cc.localhost:8712",
-    "http://r3.cc.localhost:8713",
-    "http://r4.cc.localhost:8714",
-    "http://r5.cc.localhost:8715",
-    "http://r6.cc.localhost:8716",
-    "http://r7.cc.localhost:8717",
-    "http://tally-a.cc.localhost:8731",
-    "http://tally-b.cc.localhost:8732",
-    "http://vendor.cc.localhost:8720"
+    "http://r1.neighbor.localhost:8711",
+    "http://r2.neighbor.localhost:8712",
+    "http://r3.neighbor.localhost:8713",
+    "http://r4.neighbor.localhost:8714",
+    "http://r5.neighbor.localhost:8715",
+    "http://r6.neighbor.localhost:8716",
+    "http://r7.neighbor.localhost:8717",
+    "http://tally-a.neighbor.localhost:8731",
+    "http://tally-b.neighbor.localhost:8732",
+    "http://vendor.neighbor.localhost:8720"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -46,7 +46,7 @@
     "network": "ashgrove_data_desk",
     "front_man": "ashgrove_assistant",
     "available": false,
-    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network."
   },
   "theme": {
     "primary": "#22543d"
@@ -85,11 +85,11 @@
       "get_partner_links"
     ]
   },
-  "common_cause": {
-    "schema": "common-cause-site/0.1",
+  "neighbor": {
+    "schema": "neighbor-site/0.1",
     "id": "asker",
     "role": "asker",
-    "origin": "http://asker.cc.localhost:8700",
+    "origin": "http://asker.neighbor.localhost:8700",
     "mcp": null,
     "contract": "kit/contract/CONTRACT.md"
   }

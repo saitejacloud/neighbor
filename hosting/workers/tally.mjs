@@ -5,19 +5,19 @@
 // single Node process.
 //
 // No timers: a Durable Object has no setInterval. The leader closes a query
-//   - lazily on cc_get_result after the deadline (same code path as Node), and
+//   - lazily on neighbor_get_result after the deadline (same code path as Node), and
 //   - from the Durable Object alarm, set after every request to the earliest due time
 //     (the deadline, or "now" once all reports are in). The alarm awaits the close, so the
 //     prep exchange is never cut off; a failed close (helper unreachable) re-arms the alarm.
 //
 // Leader -> helper goes over the service binding TALLY_B to the helper's named entrypoint
 // TallyLink. The helper's public fetch never routes /internal/*; TallyLink routes only
-// /internal/*, and the shared app still requires the link token (CC_TALLY_LINK_TOKEN).
+// /internal/*, and the shared app still requires the link token (NEIGHBOR_TALLY_LINK_TOKEN).
 //
-// Secrets: CC_SIGNING_KEY, CC_VDAF_VERIFY_KEY, CC_TALLY_LINK_TOKEN. Vars: CC_RESPONDER_KEYS
+// Secrets: NEIGHBOR_SIGNING_KEY, NEIGHBOR_VDAF_VERIFY_KEY, NEIGHBOR_TALLY_LINK_TOKEN. Vars: NEIGHBOR_RESPONDER_KEYS
 // (the responders' public Ed25519 keys, pinned at build time; a tally has no binding to the
-// responders because the responders bind to it), CC_QUERY_WINDOW_SECONDS (optional, default
-// 180), CC_LOG_TIMINGS (optional: log each prep step's time, for the local CPU check).
+// responders because the responders bind to it), NEIGHBOR_QUERY_WINDOW_SECONDS (optional, default
+// 180), NEIGHBOR_LOG_TIMINGS (optional: log each prep step's time, for the local CPU check).
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { Tally, DEFAULT_WINDOW_MS } from "../../tally/lib/core.mjs";
 import { createTallyApp, PUBLIC_PATHS, INTERNAL_PATHS } from "../../tally/lib/app.mjs";
@@ -30,12 +30,12 @@ import { peerFetcher } from "../lib/bindings.mjs";
 /** How long to wait before retrying a close that failed (helper unreachable). */
 export const RETRY_CLOSE_MS = 5000;
 
-/** Responder public keys from the CC_RESPONDER_KEYS var: {"r1": "<base64url x>", ...}. */
+/** Responder public keys from the NEIGHBOR_RESPONDER_KEYS var: {"r1": "<base64url x>", ...}. */
 export function pinnedResponderKeys(json, cohort) {
   let map;
-  try { map = JSON.parse(json || "{}"); } catch { throw new Error("CC_RESPONDER_KEYS is not JSON"); }
+  try { map = JSON.parse(json || "{}"); } catch { throw new Error("NEIGHBOR_RESPONDER_KEYS is not JSON"); }
   for (const r of cohort.responders) {
-    if (typeof map[r.id] !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(map[r.id])) throw new Error(`CC_RESPONDER_KEYS has no key for ${r.id}`);
+    if (typeof map[r.id] !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(map[r.id])) throw new Error(`NEIGHBOR_RESPONDER_KEYS has no key for ${r.id}`);
   }
   return async (responderId) => (Object.hasOwn(map, responderId) ? map[responderId] : null);
 }
@@ -51,21 +51,21 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
   class TallyState extends DurableObject {
     constructor(ctx, env) {
       super(ctx, env);
-      const windowS = env.CC_QUERY_WINDOW_SECONDS ? Number(env.CC_QUERY_WINDOW_SECONDS) : DEFAULT_WINDOW_MS / 1000;
-      if (!(windowS > 0)) throw new Error("CC_QUERY_WINDOW_SECONDS must be > 0");
-      const logTimings = Boolean(env.CC_LOG_TIMINGS);
+      const windowS = env.NEIGHBOR_QUERY_WINDOW_SECONDS ? Number(env.NEIGHBOR_QUERY_WINDOW_SECONDS) : DEFAULT_WINDOW_MS / 1000;
+      if (!(windowS > 0)) throw new Error("NEIGHBOR_QUERY_WINDOW_SECONDS must be > 0");
+      const logTimings = Boolean(env.NEIGHBOR_LOG_TIMINGS);
       this.tally = new Tally({
         id,
         cohort: cohortRaw,
         validateQuery,
         keys: tallyKeysFromSecrets(env),
-        resolveResponderKey: pinnedResponderKeys(env.CC_RESPONDER_KEYS, cohortRaw),
+        resolveResponderKey: pinnedResponderKeys(env.NEIGHBOR_RESPONDER_KEYS, cohortRaw),
         peerUrl: peer.origin,
         fetchFor: peerFetcher(env),
         windowMs: windowS * 1000,
         storage: durableObjectBackend(ctx.storage),
         closeWhenAllIn: false,
-        onTiming: logTimings ? (step, ms) => console.warn(`cc-timing ${JSON.stringify({ tally: id, step, ms })}`) : null,
+        onTiming: logTimings ? (step, ms) => console.warn(`neighbor-timing ${JSON.stringify({ tally: id, step, ms })}`) : null,
       });
       this.app = createTallyApp({ tally: this.tally, origin: me.origin });
       ctx.blockConcurrencyWhile(() => this.tally.load());

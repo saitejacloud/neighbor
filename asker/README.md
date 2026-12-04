@@ -1,6 +1,6 @@
 # asker/ — Ashgrove Outfitters (the company that asks)
 
-Port 8700, browser origin `http://asker.cc.localhost:8700` (see `kit/contract/cohort.json`).
+Port 8700, browser origin `http://asker.neighbor.localhost:8700` (see `kit/contract/cohort.json`).
 
 ## What the page does
 
@@ -12,10 +12,10 @@ Port 8700, browser origin `http://asker.cc.localhost:8700` (see `kit/contract/co
    will send (`initialize`, `tools/list`, `tools/call …`) and the exact arguments.
    "Always allow this site" is an explicit per-origin choice for this visit only and never
    applies to the irreversible write.
-3. **Fan-out.** `cc_open_query` on both tallies, then `cc_answer_query` on r1–r7 by direct
+3. **Fan-out.** `neighbor_open_query` on both tallies, then `neighbor_answer_query` on r1–r7 by direct
    MCP. Each responder returns a receipt only; the page checks that no bit, salt or share
    is in it and that `query_hash` matches.
-4. **Count.** Polls `cc_get_result` on both tallies and unshards with BigInt:
+4. **Count.** Polls `neighbor_get_result` on both tallies and unshards with BigInt:
    `count = (a + b) mod p`, `p = 2^64 − 2^32 + 1` (`public/js/lib/combine.js`).
 5. **Changelog.** `vendor_read_changelog`; code flags entries released ≤ 60 min before our
    first alert that list the queried field (`public/js/lib/correlate.js`). Vendor text is
@@ -36,15 +36,15 @@ Port 8700, browser origin `http://asker.cc.localhost:8700` (see `kit/contract/co
    own trace export, not in this page's ledger. The no-key path stays the default demo.
 
 Tally results are checked with the shared browser-safe verifier `tally/lib/verify-result.mjs`
-(both Ed25519 signatures, keys from each tally's `/.well-known/common-cause.json`, fetched
+(both Ed25519 signatures, keys from each tally's `/.well-known/neighbor.json`, fetched
 through the ledger), then combined again by `combine.js`; the two must agree.
 
 Receipt statuses shown: `submitted`, `partial` (one tally acknowledged), `failed` (none; not
 counted), and `ALREADY_ANSWERED` (the original receipt is shown, marked as a repeat).
 
-Re-sending: reads and discovery (`initialize`, `tools/list`, `cc_get_result`,
+Re-sending: reads and discovery (`initialize`, `tools/list`, `neighbor_get_result`,
 `vendor_read_changelog`, GETs) are re-sent up to twice after a network error, each attempt
-its own ledger entry. Writes (`cc_open_query`, `cc_answer_query`, `file_joint_incident`) are
+its own ledger entry. Writes (`neighbor_open_query`, `neighbor_answer_query`, `file_joint_incident`) are
 never re-sent automatically. This re-send is a safety net for idempotent reads only, and the browser
 test fails if it ever fires. The once-in-eight "aborted discovery request" seen in headless Chrome was
 not an asker or front bug: Chrome installed the box's managed extensions into the fresh profile about
@@ -54,8 +54,8 @@ The test Chrome is now started with `--disable-extensions` (13 of 40 control run
 extensions on, 0 of 80 with them off). A real visitor can see the same thing only if an extension is
 installed or updated at the exact moment of a request; the ledger shows any such re-send.
 
-Optional LLM proposer: set `CC_LLM_API_KEY` (and optionally `CC_LLM_BASE_URL`,
-`CC_LLM_MODEL`) in the asker server's environment. The page then offers a checkbox; the
+Optional LLM proposer: set `NEIGHBOR_LLM_API_KEY` (and optionally `NEIGHBOR_LLM_BASE_URL`,
+`NEIGHBOR_LLM_MODEL`) in the asker server's environment. The page then offers a checkbox; the
 symptom text goes to the asker server, which forwards it to the provider and returns enum
 values only (checked again in code). That request is in the ledger. Without the variable the
 endpoint does not exist.
@@ -68,7 +68,7 @@ The protocol logic is in `public/js/lib/` with no DOM, so it runs in Node tests 
 node asker/server.mjs                 # the page on 127.0.0.1:8700
 node asker/dev/stubs.mjs              # contract stubs on the r1–r7 / tally / vendor ports (dev only)
 ```
-Open `http://asker.cc.localhost:8700/` in Chrome.
+Open `http://asker.neighbor.localhost:8700/` in Chrome.
 
 `dev/stubs.mjs` is a stand-in that follows the contract's message formats with hard-coded
 demo answers and no cryptography. It exists so this page could be built before the real

@@ -25,7 +25,7 @@ function startOrigin({ port, tools, wellKnown, allowOrigin = '*', routes = {} })
       'access-control-expose-headers': 'Mcp-Session-Id',
     };
     if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
-    if (req.method === 'GET' && req.url === '/.well-known/common-cause.json') { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(wellKnown)); }
+    if (req.method === 'GET' && req.url === '/.well-known/neighbor.json') { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(wellKnown)); }
     if (req.method === 'GET' && routes[req.url]) { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(routes[req.url]())); }
     if (req.method === 'GET' && req.url === '/') { res.writeHead(200, { ...cors, 'content-type': 'text/html' }); return res.end('<!doctype html><title>stub</title>stub origin'); }
     if (req.method !== 'POST' || req.url !== '/mcp') { res.writeHead(404, cors); return res.end(); }
@@ -33,7 +33,7 @@ function startOrigin({ port, tools, wellKnown, allowOrigin = '*', routes = {} })
     let msg; try { msg = JSON.parse(Buffer.concat(chunks).toString()); } catch { res.writeHead(400, cors); return res.end(); }
     const send = (obj, extra = {}) => { res.writeHead(200, { ...cors, ...extra, 'content-type': 'application/json' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, ...obj })); };
     if (msg.id === undefined) { res.writeHead(202, cors); return res.end(); }
-    if (msg.method === 'initialize') return send({ result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'cc-stub', version: '0' } } }, { 'mcp-session-id': randomBytes(8).toString('hex') });
+    if (msg.method === 'initialize') return send({ result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'neighbor-stub', version: '0' } } }, { 'mcp-session-id': randomBytes(8).toString('hex') });
     if (msg.method === 'tools/list') return send({ result: { tools: Object.entries(tools).filter(([, t]) => !(t.serverOnly && req.headers.origin)).map(([name, t]) => ({ name, description: t.description || name, inputSchema: { type: 'object' }, annotations: { effect: t.effect } })) } });
     if (msg.method === 'tools/call') {
       const t = tools[msg.params?.name];
@@ -69,7 +69,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
     const st = state.tally[t.id];
     const closed = (q) => q.reports.size >= c.responders.length || Date.now() >= q.closesAt;
     tallyDefs[t.id] = {
-      cc_open_query: { effect: 'write', run: async ({ query }) => {
+      neighbor_open_query: { effect: 'write', run: async ({ query }) => {
         if (!validateQuery(query)) return refuse('INVALID_QUERY', 'query does not match the schema');
         const bkey = `${query.asker}|${query.feed_id}|${query.field}|${query.deviation}`;
         if (st.budget.has(bkey)) return refuse('QUERY_BUDGET', 'this asker already asked this question within 24 h');
@@ -79,7 +79,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
         st.queries.set(query.query_id, { query, hash: queryHash(query), reports: new Map(), closesAt });
         return ok({ query_id: query.query_id, closes_at: new Date(closesAt).toISOString().replace(/\.\d{3}Z$/, 'Z'), n_min: c.n_min, k: c.k, cohort_size: c.responders.length });
       } },
-      cc_submit_share: { effect: 'write', serverOnly: true, run: async ({ report }) => {
+      neighbor_submit_share: { effect: 'write', serverOnly: true, run: async ({ report }) => {
         if (!report || typeof report !== 'object') return refuse('INVALID_REPORT', 'report missing');
         const q = st.queries.get(report.query_id);
         if (!q) return refuse('UNKNOWN_QUERY', 'query is not open');
@@ -92,7 +92,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
         const ack = { tally: t.id, query_id: report.query_id, responder_id: report.responder_id, report_id: report.report_id };
         return ok({ tally: t.id, query_id: report.query_id, responder_id: report.responder_id, report_id: report.report_id, received_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'), ack_sig: signers[t.id].sign(ack) });
       } },
-      cc_get_result: { effect: 'read', run: async ({ query_id }) => {
+      neighbor_get_result: { effect: 'read', run: async ({ query_id }) => {
         const q = st.queries.get(query_id);
         if (!q) return refuse('UNKNOWN_QUERY', 'unknown query');
         const submitted = q.reports.size;
@@ -110,8 +110,8 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
   for (const r of c.responders) {
     const answered = new Map();
     respDefs[r.id] = {
-      cc_describe: { effect: 'read', run: async () => ok({ responder_id: r.id, display_name: r.name, schema: 'common-cause-query/0.1', feeds: [c.feed_id], signing_key: signers[r.id].publicKey, tallies: c.tallies.map((t) => t.origin) }) },
-      cc_answer_query: { effect: 'write', run: async ({ query }) => {
+      neighbor_describe: { effect: 'read', run: async () => ok({ responder_id: r.id, display_name: r.name, schema: 'neighbor-query/0.1', feeds: [c.feed_id], signing_key: signers[r.id].publicKey, tallies: c.tallies.map((t) => t.origin) }) },
+      neighbor_answer_query: { effect: 'write', run: async ({ query }) => {
         if (!validateQuery(query)) return refuse('INVALID_QUERY', 'query does not match the schema');
         if (answered.has(query.query_id)) return { ok: false, code: 'ALREADY_ANSWERED', reason: 'this query_id was already answered', receipt: answered.get(query.query_id) };
         const qh = queryHash(query);
@@ -123,14 +123,14 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
         const report_id = randomBytes(8).toString('hex');
         const tallies = [];
         for (const [t, share] of [[c.tallies[0], shareA], [c.tallies[1], shareB]]) {
-          const env = { schema: 'common-cause-report/0.1', query_id: query.query_id, query_hash: qh, responder_id: r.id, report_id, nonce: b64u(randomBytes(16)), public_share: '', input_share: { schema: 'cc-stub-share', value: share.toString() }, commitment, sent_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
+          const env = { schema: 'neighbor-report/0.1', query_id: query.query_id, query_hash: qh, responder_id: r.id, report_id, nonce: b64u(randomBytes(16)), public_share: '', input_share: { schema: 'neighbor-stub-share', value: share.toString() }, commitment, sent_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
           env.sig = signers[r.id].sign(env);
           try {
-            const { value } = await new McpClient(tallyBase[t.id]).callTool('cc_submit_share', { report: env }).catch(async () => { const cl = new McpClient(tallyBase[t.id]); await cl.initialize(); return cl.callTool('cc_submit_share', { report: env }); });
+            const { value } = await new McpClient(tallyBase[t.id]).callTool('neighbor_submit_share', { report: env }).catch(async () => { const cl = new McpClient(tallyBase[t.id]); await cl.initialize(); return cl.callTool('neighbor_submit_share', { report: env }); });
             if (value.ok) tallies.push({ tally: t.id, report_id, ack_sig: value.ack_sig });
           } catch { /* partial */ }
         }
-        const rec = { ok: true, schema: 'common-cause-receipt/0.1', query_id: query.query_id, query_hash: qh, responder_id: r.id, commitment, status: tallies.length === 2 ? 'submitted' : 'partial', tallies, submitted_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
+        const rec = { ok: true, schema: 'neighbor-receipt/0.1', query_id: query.query_id, query_hash: qh, responder_id: r.id, commitment, status: tallies.length === 2 ? 'submitted' : 'partial', tallies, submitted_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
         rec.sig = signers[r.id].sign(rec);
         answered.set(query.query_id, rec);
         return rec;
@@ -170,7 +170,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
 
   const start = async (id, tools, extraWellKnown = {}) => {
     const want = ports[id] ?? 0;
-    const { server, port } = await startOrigin({ port: want, tools, wellKnown: { schema: 'common-cause-wellknown/0.1', id, role: id.startsWith('r') ? 'responder' : id.startsWith('tally') ? 'tally' : id, origin: (c.responders.concat(c.tallies, [c.vendor, c.asker]).find((x) => x.id === id) || {}).origin, signing_key: signers[id].publicKey, ...extraWellKnown }, routes: id === 'vendor' ? { '/incidents.json': () => ({ incidents: [...state.incidents.values()].map((i) => ({ incident_id: i.result.incident_id, query_id: i.query_id, affected_count: i.result.affected_count })) }) } : {} });
+    const { server, port } = await startOrigin({ port: want, tools, wellKnown: { schema: 'neighbor-wellknown/0.1', id, role: id.startsWith('r') ? 'responder' : id.startsWith('tally') ? 'tally' : id, origin: (c.responders.concat(c.tallies, [c.vendor, c.asker]).find((x) => x.id === id) || {}).origin, signing_key: signers[id].publicKey, ...extraWellKnown }, routes: id === 'vendor' ? { '/incidents.json': () => ({ incidents: [...state.incidents.values()].map((i) => ({ incident_id: i.result.incident_id, query_id: i.query_id, affected_count: i.result.affected_count })) }) } : {} });
     servers.push(server);
     topo[id] = { base: `http://127.0.0.1:${port}`, port };
     return port;
@@ -185,7 +185,7 @@ export async function startStubCohort({ ports = {}, windowSeconds = 3 } = {}) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const c = cohort();
   const ports = Object.fromEntries([c.asker, c.vendor, ...c.tallies, ...c.responders].map((x) => [x.id, x.port]));
-  const s = await startStubCohort({ ports, windowSeconds: Number(process.env.CC_QUERY_WINDOW_SECONDS || 3) });
+  const s = await startStubCohort({ ports, windowSeconds: Number(process.env.NEIGHBOR_QUERY_WINDOW_SECONDS || 3) });
   console.log('stub cohort (TEST ONLY) listening on the contract ports; Ctrl-C to stop');
   process.on('SIGTERM', () => s.close().then(() => process.exit(0)));
   process.on('SIGINT', () => s.close().then(() => process.exit(0)));

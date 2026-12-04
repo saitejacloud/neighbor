@@ -10,9 +10,9 @@ import { REPO, cohort } from '../../kit/test-kit/lib/common.mjs';
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
-if (!process.env.CC_E2E_ISOLATED && !has('--no-launch') && !has('--no-isolate')) {
+if (!process.env.NEIGHBOR_E2E_ISOLATED && !has('--no-launch') && !has('--no-isolate')) {
   const can = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up'], { stdio: 'ignore' }).status === 0;
-  if (can) process.exit(spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up && exec node "$0" "$@"', process.argv[1], ...argv], { stdio: 'inherit', env: { ...process.env, CC_E2E_ISOLATED: '1' } }).status ?? 1);
+  if (can) process.exit(spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up && exec node "$0" "$@"', process.argv[1], ...argv], { stdio: 'inherit', env: { ...process.env, NEIGHBOR_E2E_ISOLATED: '1' } }).status ?? 1);
 }
 
 const c = cohort();

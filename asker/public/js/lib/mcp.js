@@ -4,7 +4,7 @@ import { UnknownOutcome } from "./ledger.js";
 
 export const PROTOCOL_VERSION = "2025-06-18";
 // Tools with effect "read" (contract section 2): safe to re-send after a network error.
-export const READ_TOOLS = new Set(["cc_get_result", "cc_describe", "vendor_read_changelog", "vendor_status"]);
+export const READ_TOOLS = new Set(["neighbor_get_result", "neighbor_describe", "vendor_read_changelog", "vendor_status"]);
 
 export class ToolRefused extends Error {
   constructor(result) { super(result.reason || "refused"); this.name = "ToolRefused"; this.result = result; }

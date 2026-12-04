@@ -10,7 +10,7 @@ import { queryHash } from "../src/canonical.mjs";
 import { FIELD_P } from "../src/evidence.mjs";
 
 export const SITE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site");
-export const ASKER = "http://asker.cc.localhost:8700";
+export const ASKER = "http://asker.neighbor.localhost:8700";
 
 export function makeTally(id) {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -30,7 +30,7 @@ export function signedResult(tally, query, share, submitted = 7, overrides = {})
 
 export function makeQuery(over = {}) {
   return {
-    schema: "common-cause-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m", field: "notional",
+    schema: "neighbor-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m", field: "notional",
     deviation: "unit_shift", since: "2026-12-15T02:05:00Z", baseline_hours: 72, issued_at: "2026-12-15T09:00:00Z", asker: ASKER, ...over,
   };
 }
@@ -50,7 +50,7 @@ export function makeArgs({ count = 4, tallies, query = makeQuery(), key = random
   };
 }
 
-export async function boot({ stateDir = mkdtempSync(path.join(tmpdir(), "cc-vendor-")), testMode = false, now = () => Date.parse("2026-12-15T09:00:00Z") } = {}) {
+export async function boot({ stateDir = mkdtempSync(path.join(tmpdir(), "neighbor-vendor-")), testMode = false, now = () => Date.parse("2026-12-15T09:00:00Z") } = {}) {
   const cohort = loadCohort();
   const tallies = [makeTally("tally-a"), makeTally("tally-b")];
   const keys = Object.fromEntries(tallies.map((t) => [t.id, t.signing_key]));

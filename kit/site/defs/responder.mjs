@@ -1,7 +1,7 @@
 // Default site definition for a responder (r1..r7). Stream S2 may replace it with
 // responder/site.def.mjs. The responder's network is public and small: it can describe the
-// company's neighbor participation through the read-only cc_describe tool. The asker
-// calls cc_answer_query directly over MCP (contract section 5); it is not in this network.
+// company's neighbor participation through the read-only neighbor_describe tool. The asker
+// calls neighbor_answer_query directly over MCP (contract section 5); it is not in this network.
 export default function responderSite({ site, kit }) {
   const { slug, mcpUrl, rules } = kit;
   const base = slug(site.name);
@@ -18,7 +18,7 @@ export default function responderSite({ site, kit }) {
     ],
     theme: "#2f5d50",
     mcp: mcpUrl(site),
-    mcpTools: ["cc_describe", "cc_answer_query"],
+    mcpTools: ["neighbor_describe", "neighbor_answer_query"],
     pageText: `${site.name} is a fictional company that takes the Quillon fx_spot feed. Its site answers one fixed yes/no neighbor question over MCP; the answer goes only to two tally servers as secret shares, never back to the asker.`,
     agents: [
       rules.agent(front,
@@ -31,13 +31,13 @@ How to work:
 {cruse_rules}`,
         ["cohort_facts"]),
       rules.agent("cohort_facts",
-        `Reads ${site.name}'s public neighbor facts with cc_describe.`,
+        `Reads ${site.name}'s public neighbor facts with neighbor_describe.`,
         `You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.
 {grounding_rules}
 How to work:
-- Call cc_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.
+- Call neighbor_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.
 - Return short plain text.`,
-        [{ url: mcpUrl(site), tools: ["cc_describe"] }]),
+        [{ url: mcpUrl(site), tools: ["neighbor_describe"] }]),
     ],
   };
 }

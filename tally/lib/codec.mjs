@@ -1,12 +1,12 @@
 // Wire formats shared by responders and tallies (CONTRACT.md sections 1, 3.3 and 3.5).
 //
-// cc-share-json/0 is the in-memory @divviup/prio3 0.8.0 input-share object written as
+// neighbor-share-json/0 is the in-memory @divviup/prio3 0.8.0 input-share object written as
 // JSON: bigint -> decimal string, bytes -> {"$b64u": "..."}. The library has no decode,
 // so the tally rebuilds the object from JSON and then re-derives every field element
 // from the wire bytes (see vdaf.mjs) instead of trusting the JSON numbers.
 import { createHash } from "node:crypto";
 
-export const SHARE_FORMAT = "cc-share-json/0";
+export const SHARE_FORMAT = "neighbor-share-json/0";
 export const QUERY_KEYS = ["schema", "query_id", "feed_id", "field", "deviation", "since",
   "baseline_hours", "issued_at", "asker"];
 export const INPUT_SHARE_KEYS = ["measurementShare", "proofsShare", "wireMeasurementShare",

@@ -50,7 +50,7 @@
     {
       "name": "cohort_facts",
       "function": {
-        "description": "Reads Gorsebrook Energy's public neighbor facts with cc_describe.",
+        "description": "Reads Gorsebrook Energy's public neighbor facts with neighbor_describe.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -64,12 +64,12 @@
           ]
         }
       },
-      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call cc_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.\n- Return short plain text.",
+      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call neighbor_describe and return the facts it gives: display name, feeds, query schema, signing key, tallies.\n- Return short plain text.",
       "tools": [
         {
-          "url": "http://r6.cc.localhost:8716/mcp",
+          "url": "http://r6.neighbor.localhost:8716/mcp",
           "tools": [
-            "cc_describe"
+            "neighbor_describe"
           ]
         }
       ]

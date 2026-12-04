@@ -7,7 +7,7 @@ import { makeQuery } from "../../test-kit/lib/common.mjs";
 const cohort = loadCohort();
 const sites = listSites(cohort);
 const ASKER = cohort.asker.origin;
-const INTRUDER = "http://intruder.cc.localhost:8798";
+const INTRUDER = "http://intruder.neighbor.localhost:8798";
 
 function check(lines, ok, text) { lines.push(`${ok ? "PASS" : "FAIL"}  ${text}`); return ok; }
 
@@ -16,7 +16,7 @@ const PROBE = (url) => `(async () => {
   try {
     const init = await fetch(${JSON.stringify(url + "/mcp")}, { method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "cc-chrome-check", version: "0" } } }) });
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "neighbor-chrome-check", version: "0" } } }) });
     out.status = init.status;
     out.sessionId = init.headers.get("mcp-session-id");
     if (init.ok && out.sessionId) {
@@ -32,7 +32,7 @@ const PROBE = (url) => `(async () => {
 const CALL = (url, name, args) => `(async () => {
   const H = { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" };
   try {
-    const init = await fetch(${JSON.stringify(url + "/mcp")}, { method: "POST", headers: H, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "cc-chrome-check", version: "0" } } }) });
+    const init = await fetch(${JSON.stringify(url + "/mcp")}, { method: "POST", headers: H, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "neighbor-chrome-check", version: "0" } } }) });
     const sid = init.headers.get("mcp-session-id");
     await fetch(${JSON.stringify(url + "/mcp")}, { method: "POST", headers: { ...H, "mcp-session-id": sid }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
     const r = await fetch(${JSON.stringify(url + "/mcp")}, { method: "POST", headers: { ...H, "mcp-session-id": sid }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: ${JSON.stringify(name)}, arguments: ${JSON.stringify(args)} } }) });
@@ -83,7 +83,7 @@ export async function scenarioChromePublicCors(chrome) {
     lines.push(`  ${s.id.padEnd(7)} status=${r.status} Mcp-Session-Id readable=${!!r.sessionId} tools=[${(r.tools || []).join(", ")}]${r.error ? " ERROR " + r.error : ""}`);
     pass = check(lines, !r.error && r.status === 200 && !!r.sessionId && (r.tools || []).length > 0, `${s.id}: initialize ok, Mcp-Session-Id exposed to the page, tools/list returned tools`) && pass;
   }
-  pass = check(lines, !(Object.values(okTools).flatMap((r) => r.tools || [])).includes("cc_submit_share"), "cc_submit_share is not listed to a browser on any origin (server-to-server only)") && pass;
+  pass = check(lines, !(Object.values(okTools).flatMap((r) => r.tools || [])).includes("neighbor_submit_share"), "neighbor_submit_share is not listed to a browser on any origin (server-to-server only)") && pass;
   const askerErrors = asker.console.filter((l) => /Content Security Policy|EXCEPTION|CORS/i.test(l));
   pass = check(lines, askerErrors.length === 0, `no CSP violations, CORS console errors or exceptions in the asker page (${askerErrors.length})`) && pass;
   await asker.close();
@@ -102,8 +102,8 @@ export async function scenarioChromePublicCors(chrome) {
   pass = check(lines, blocked === responderSites.length, `Chrome blocked all ${responderSites.length} responder MCP endpoints for the unlisted origin (CORS preflight refused; no data readable)`) && pass;
   lines.push("", "Tallies and the vendor answer any origin at the CORS layer by design (contract §2: tallies serve any asker site, the vendor's read tools are public). Their writes are guarded by the application checks below, which run from the same unlisted page:");
   const q = makeQuery({ asker: ASKER });
-  const tallyRes = await intr.evaluate(CALL(cohort.tallies[0].origin, "cc_open_query", { query: q }));
-  lines.push(`  tally-a cc_open_query(query.asker=${ASKER}) from ${INTRUDER} -> ${JSON.stringify(tallyRes)}`);
+  const tallyRes = await intr.evaluate(CALL(cohort.tallies[0].origin, "neighbor_open_query", { query: q }));
+  lines.push(`  tally-a neighbor_open_query(query.asker=${ASKER}) from ${INTRUDER} -> ${JSON.stringify(tallyRes)}`);
   pass = check(lines, tallyRes.ok === false && tallyRes.code === "ASKER_ORIGIN_MISMATCH", "tally refuses to open a query in another site's name (ASKER_ORIGIN_MISMATCH)") && pass;
   const vendorRes = await intr.evaluate(CALL(cohort.vendor.origin, "file_joint_incident", { idempotency_key: "3f2b8c1e-9d4a-4e6b-8a57-1c2d3e4f5a6b", query: q, evidence: { tally_results: [] }, likely_cause_version: "2.3.0", contact_origin: ASKER }));
   lines.push(`  vendor file_joint_incident from ${INTRUDER} -> ${JSON.stringify(vendorRes)}`);

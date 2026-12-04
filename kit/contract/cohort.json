@@ -1,21 +1,21 @@
 {
-  "schema": "common-cause-cohort/0.1",
+  "schema": "neighbor-cohort/0.1",
   "feed_id": "quillon.fx_spot.5m",
   "n_min": 5,
   "k": 3,
-  "asker": { "id": "asker", "origin": "http://asker.cc.localhost:8700", "port": 8700 },
-  "vendor": { "id": "vendor", "origin": "http://vendor.cc.localhost:8720", "port": 8720 },
+  "asker": { "id": "asker", "origin": "http://asker.neighbor.localhost:8700", "port": 8700 },
+  "vendor": { "id": "vendor", "origin": "http://vendor.neighbor.localhost:8720", "port": 8720 },
   "tallies": [
-    { "id": "tally-a", "role": "leader", "aggregator_id": 0, "origin": "http://tally-a.cc.localhost:8731", "port": 8731 },
-    { "id": "tally-b", "role": "helper", "aggregator_id": 1, "origin": "http://tally-b.cc.localhost:8732", "port": 8732 }
+    { "id": "tally-a", "role": "leader", "aggregator_id": 0, "origin": "http://tally-a.neighbor.localhost:8731", "port": 8731 },
+    { "id": "tally-b", "role": "helper", "aggregator_id": 1, "origin": "http://tally-b.neighbor.localhost:8732", "port": 8732 }
   ],
   "responders": [
-    { "id": "r1", "name": "Brackenridge Grocers", "origin": "http://r1.cc.localhost:8711", "port": 8711 },
-    { "id": "r2", "name": "Cindervale Foods", "origin": "http://r2.cc.localhost:8712", "port": 8712 },
-    { "id": "r3", "name": "Duskmere Freight", "origin": "http://r3.cc.localhost:8713", "port": 8713 },
-    { "id": "r4", "name": "Emberlow Home", "origin": "http://r4.cc.localhost:8714", "port": 8714 },
-    { "id": "r5", "name": "Fallowfield Travel", "origin": "http://r5.cc.localhost:8715", "port": 8715 },
-    { "id": "r6", "name": "Gorsebrook Energy", "origin": "http://r6.cc.localhost:8716", "port": 8716 },
-    { "id": "r7", "name": "Hollinshaw Pay", "origin": "http://r7.cc.localhost:8717", "port": 8717 }
+    { "id": "r1", "name": "Brackenridge Grocers", "origin": "http://r1.neighbor.localhost:8711", "port": 8711 },
+    { "id": "r2", "name": "Cindervale Foods", "origin": "http://r2.neighbor.localhost:8712", "port": 8712 },
+    { "id": "r3", "name": "Duskmere Freight", "origin": "http://r3.neighbor.localhost:8713", "port": 8713 },
+    { "id": "r4", "name": "Emberlow Home", "origin": "http://r4.neighbor.localhost:8714", "port": 8714 },
+    { "id": "r5", "name": "Fallowfield Travel", "origin": "http://r5.neighbor.localhost:8715", "port": 8715 },
+    { "id": "r6", "name": "Gorsebrook Energy", "origin": "http://r6.neighbor.localhost:8716", "port": 8716 },
+    { "id": "r7", "name": "Hollinshaw Pay", "origin": "http://r7.neighbor.localhost:8717", "port": 8717 }
   ]
 }

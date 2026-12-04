@@ -29,7 +29,7 @@ export function writeSummary() {
   const parts = [`# Spec §6 conformance runs
 
 Two recorded runs of the spec's MVP interoperability checks (§6) against all 11 origins
-plus the hello site, all on loopback (\`*.cc.localhost\` names), launched by
+plus the hello site, all on loopback (\`*.neighbor.localhost\` names), launched by
 \`scripts/start-all.mjs\`. Spec repo pinned at \`${SPEC_COMMIT}\`. No LLM key is used: a
 scripted model router answers model calls, with a fake key that is checked to reach only
 that router. Error cases replace one served file in the page's view only (the servers are

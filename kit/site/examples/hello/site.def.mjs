@@ -8,7 +8,7 @@ export default function helloSite({ site, kit }) {
   return {
     siteName: site.name,
     brand: "Hello neighbor Assistant",
-    network: "hello_common_cause",
+    network: "hello_neighbor",
     description: "A hello-world agentic site built with the neighbor site kit: it greets you from its own MCP tool.",
     sampleQueries: [
       "Say hello.",

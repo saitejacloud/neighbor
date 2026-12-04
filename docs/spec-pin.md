@@ -7,7 +7,7 @@
   (last changed in `a0ceda34e4f2e653223e13e63282abc9b60eaf7c`). The README FAQ and
   Discussion #54 say 0.2 and 0.3 are technically the same.
 - Clone used for every check: `agentic-web-spec`, next to this repo (outside it).
-  Scripts find it through `CC_SPEC_DIR`, default `../agentic-web-spec`.
+  Scripts find it through `NEIGHBOR_SPEC_DIR`, default `../agentic-web-spec`.
 - The official Stage One validator was not in the repo at this commit. Until it ships,
   `build_network.mjs --check`, `serve_site.mjs` and `check_partner.mjs` are the stand-ins.
   Re-check for it weekly (see PLAN.md).

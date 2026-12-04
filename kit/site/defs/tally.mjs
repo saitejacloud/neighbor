@@ -1,6 +1,6 @@
 // Default site definition for a tally origin (tally-a, tally-b). Stream S3 may replace it
 // with tally/site.def.mjs. Public network: read a released or withheld result.
-// cc_open_query is called by the asker directly; cc_submit_share is server-to-server only.
+// neighbor_open_query is called by the asker directly; neighbor_submit_share is server-to-server only.
 export default function tallySite({ site, kit }) {
   const { slug, mcpUrl, rules } = kit;
   const base = slug(site.id); // tally_a
@@ -17,7 +17,7 @@ export default function tallySite({ site, kit }) {
     ],
     theme: "#4a3f6b",
     mcp: mcpUrl(site),
-    mcpTools: ["cc_open_query", "cc_get_result"],
+    mcpTools: ["neighbor_open_query", "neighbor_get_result"],
     pageText: `${site.name} is one of two neighbor tally servers (VDAF ${role}). It holds one share of each answer, never both, and releases only a signed aggregate share once enough responders submitted.`,
     agents: [
       rules.agent(`${base}_assistant`,
@@ -30,13 +30,13 @@ How to work:
 {cruse_rules}`,
         ["result_reader"]),
       rules.agent("result_reader",
-        `Reads one query's result from ${site.name} with cc_get_result.`,
+        `Reads one query's result from ${site.name} with neighbor_get_result.`,
         `You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.
 {grounding_rules}
 How to work:
-- Call cc_get_result with the query_id from the request. If the request has no query_id, say it is missing.
+- Call neighbor_get_result with the query_id from the request. If the request has no query_id, say it is missing.
 - Return the status, submitted count and, when released, that a signed aggregate share is available. Do not explain the share's value.`,
-        [{ url: mcpUrl(site), tools: ["cc_get_result"] }]),
+        [{ url: mcpUrl(site), tools: ["neighbor_get_result"] }]),
     ],
   };
 }

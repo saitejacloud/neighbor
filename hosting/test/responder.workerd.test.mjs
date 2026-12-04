@@ -1,6 +1,6 @@
 // W1: a responder Worker (r1; r2..r7 share the template) on local workerd (wrangler dev, no
 // Cloudflare account): landing page and static files, the well-known key from the secret,
-// MCP over CORS, cc_answer_query delivering one share to each stub tally over the service
+// MCP over CORS, neighbor_answer_query delivering one share to each stub tally over the service
 // bindings, answer-once replay on Durable Object storage, also across a restart.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -16,7 +16,7 @@ import { verifyObject, queryHash } from "../../responder/src/canonical.mjs";
 
 const SKIP = !existsSync(path.join(HOSTING_DIR, "node_modules/wrangler/package.json"))
   ? "wrangler not installed (run npm --prefix hosting ci)"
-  : !specAvailable() ? "spec checkout not found (set CC_SPEC_DIR)" : false;
+  : !specAvailable() ? "spec checkout not found (set NEIGHBOR_SPEC_DIR)" : false;
 
 const cfg = loadHostingConfig();
 const ID = "r1";
@@ -29,7 +29,7 @@ let dev;
 let configs;
 
 const query = (over = {}) => ({
-  schema: "common-cause-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m",
+  schema: "neighbor-query/0.1", query_id: randomUUID(), feed_id: "quillon.fx_spot.5m",
   field: "notional", deviation: "unit_shift", since: "2026-12-15T02:00:00Z", baseline_hours: 72,
   issued_at: "2026-12-15T09:14:27Z", asker: ASKER, ...over,
 });
@@ -55,7 +55,7 @@ const publicKey = () => {
 
 before(async () => {
   if (SKIP) return;
-  const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), ID, "--dev-keys"], { env: { ...process.env, CC_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
+  const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), ID, "--dev-keys"], { env: { ...process.env, NEIGHBOR_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
   assert.equal(b.status, 0, b.stderr);
   configs = [path.join(HOSTING_DIR, `dist/${ID}/wrangler.json`), stubConfig("tally-a"), stubConfig("tally-b")];
   dev = await startWranglerDev({ configs, persistTo: persist });
@@ -76,10 +76,10 @@ test("static and landing: / is the responder's own page with its strict CSP; ass
   assert.equal((await fetch(`${dev.base}/.dev.vars`)).status, 404);
 });
 
-test("well-known file carries the public half of the CC_SIGNING_KEY secret", { skip: SKIP }, async () => {
-  const wk = await fetch(`${dev.base}/.well-known/common-cause.json`);
+test("well-known file carries the public half of the NEIGHBOR_SIGNING_KEY secret", { skip: SKIP }, async () => {
+  const wk = await fetch(`${dev.base}/.well-known/neighbor.json`);
   assert.equal(wk.headers.get("access-control-allow-origin"), "*");
-  assert.deepEqual(await wk.json(), { schema: "common-cause-wellknown/0.1", id: ID, role: "responder", origin: SELF, signing_key: publicKey() });
+  assert.deepEqual(await wk.json(), { schema: "neighbor-wellknown/0.1", id: ID, role: "responder", origin: SELF, signing_key: publicKey() });
 });
 
 test("MCP CORS: the hosted asker gets Mcp-Session-Id exposed; a foreign origin is refused", { skip: SKIP }, async () => {
@@ -90,31 +90,31 @@ test("MCP CORS: the hosted asker gets Mcp-Session-Id exposed; a foreign origin i
   assert.match(init.resp.headers.get("mcp-session-id"), /^[0-9a-f-]{36}$/);
   assert.equal(init.resp.headers.get("access-control-expose-headers"), "Mcp-Session-Id");
   const list = await rpc("tools/list", {}, { session: "any-session-id" });
-  assert.deepEqual(list.json.result.tools.map((t) => t.name), ["cc_describe", "cc_answer_query"]);
-  const d = await call("cc_describe", {});
+  assert.deepEqual(list.json.result.tools.map((t) => t.name), ["neighbor_describe", "neighbor_answer_query"]);
+  const d = await call("neighbor_describe", {});
   assert.deepEqual([d.responder_id, d.signing_key, d.tallies], [ID, publicKey(), [hostedOrigin(cfg, "tally-a"), hostedOrigin(cfg, "tally-b")]]);
   const foreign = await fetch(`${dev.base}/mcp`, { method: "POST", headers: { origin: "https://evil.example", "content-type": "application/json" }, body: "{}" });
   assert.equal(foreign.status, 403);
 });
 
-test("cc_answer_query: both tallies acknowledge over the bindings; replay returns the same receipt; a changed question or bad query is refused", { skip: SKIP }, async () => {
+test("neighbor_answer_query: both tallies acknowledge over the bindings; replay returns the same receipt; a changed question or bad query is refused", { skip: SKIP }, async () => {
   const q = query();
-  const r = await call("cc_answer_query", { query: q });
+  const r = await call("neighbor_answer_query", { query: q });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.status, "submitted");
   assert.deepEqual(r.tallies.map((t) => [t.tally, t.ack_sig]), [["tally-a", "stub-tally-a"], ["tally-b", "stub-tally-b"]]);
   assert.equal(r.query_hash, queryHash(q).toString("hex"));
   assert.ok(verifyObject(r, publicKey()), "receipt signed with the secret key");
   assert.equal(r.bit, undefined, "the answer itself never leaves");
-  const again = await call("cc_answer_query", { query: q });
+  const again = await call("neighbor_answer_query", { query: q });
   assert.equal(again.code, "ALREADY_ANSWERED");
   assert.deepEqual(again.receipt, r);
-  const changed = await call("cc_answer_query", { query: { ...q, field: "rate" } });
+  const changed = await call("neighbor_answer_query", { query: { ...q, field: "rate" } });
   assert.equal(changed.code, "ALREADY_ANSWERED");
   assert.equal(changed.receipt, undefined);
-  const bad = await call("cc_answer_query", { query: { ...query(), deviation: "nope" } });
+  const bad = await call("neighbor_answer_query", { query: { ...query(), deviation: "nope" } });
   assert.equal(bad.code, "INVALID_QUERY");
-  assert.match(bad.reason, /common-cause-query\/0\.1: \/deviation/);
+  assert.match(bad.reason, /neighbor-query\/0\.1: \/deviation/);
   writeFileSync(path.join(tmp, "answered.json"), JSON.stringify({ q, r }));
 });
 
@@ -122,7 +122,7 @@ test("the answer log survives a restart (Durable Object storage): replay gives t
   const { q, r } = JSON.parse(readFileSync(path.join(tmp, "answered.json"), "utf8"));
   await dev.stop();
   dev = await startWranglerDev({ configs, persistTo: persist });
-  const again = await call("cc_answer_query", { query: q });
+  const again = await call("neighbor_answer_query", { query: q });
   assert.equal(again.code, "ALREADY_ANSWERED");
   assert.deepEqual(again.receipt, r);
 });

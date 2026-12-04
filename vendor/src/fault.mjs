@@ -1,5 +1,5 @@
 // Test-only fault injection for file_joint_incident, so the asker can show "outcome unknown".
-// Enabled only with CC_VENDOR_TEST_MODE=1. Kinds:
+// Enabled only with NEIGHBOR_VENDOR_TEST_MODE=1. Kinds:
 //   lose_response  store the incident, then close the connection without answering
 //   fail_before    close the connection without storing anything
 //   delay          store the incident, answer after delay_ms (longer than the caller's timeout)

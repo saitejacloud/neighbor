@@ -92,7 +92,7 @@ export async function proposeMapping(monitors, { llm } = {}) {
       p.status = "needs_review"; // an LLM proposal always needs a human, even when complete
     }
   }
-  return { schema: "common-cause-onboarding-proposal/0.1", feed_id: FEED_ID, confirmed: false, monitors: proposals };
+  return { schema: "neighbor-onboarding-proposal/0.1", feed_id: FEED_ID, confirmed: false, monitors: proposals };
 }
 
 export function buildPrompt(monitor) {
@@ -130,7 +130,7 @@ export function toMonitorsDoc(responderId, proposal, alertsByName = {}) {
 // Optional OpenAI-compatible chat endpoint for the CLI. The key is read from the
 // environment and is never printed or written anywhere.
 export function llmFromEnv(env = process.env, fetchImpl = fetch) {
-  const url = env.CC_LLM_URL, key = env.CC_LLM_KEY, model = env.CC_LLM_MODEL;
+  const url = env.NEIGHBOR_LLM_URL, key = env.NEIGHBOR_LLM_KEY, model = env.NEIGHBOR_LLM_MODEL;
   if (!url || !key || !model) return null;
   return async (prompt) => {
     const r = await fetchImpl(url, {

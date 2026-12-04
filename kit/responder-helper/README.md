@@ -17,14 +17,14 @@ a peer's "is it just us?" question **without** telling the asker your answer.
    coverage leaks. Keep your alert history server-side; it must never be a field a browser agent
    can forward.
 2. **Two MCP tools** at `POST /mcp` (Streamable HTTP, protocol `2025-06-18`):
-   - `cc_describe()` -> `{ok, responder_id, display_name, schema, feeds, signing_key, tallies}`
-   - `cc_answer_query({query})` -> a signed **receipt** (never the bit)
+   - `neighbor_describe()` -> `{ok, responder_id, display_name, schema, feeds, signing_key, tallies}`
+   - `neighbor_answer_query({query})` -> a signed **receipt** (never the bit)
 3. **CORS** for the asker's origin, with `Access-Control-Expose-Headers: Mcp-Session-Id` (a browser
    client cannot read the session id without it).
-4. **An Ed25519 key** (raw public key, base64url, published in `cc_describe` and in
-   `/.well-known/common-cause.json`). Keep the private key out of git.
+4. **An Ed25519 key** (raw public key, base64url, published in `neighbor_describe` and in
+   `/.well-known/neighbor.json`). Keep the private key out of git.
 
-## What `cc_answer_query` does, in order
+## What `neighbor_answer_query` does, in order
 
 1. Validate `query` against [`query.schema.json`](../contract/query.schema.json). Refuse anything
    else with `{"ok":false,"code":"<CODE>","reason":"<plain sentence>"}`; change nothing.
@@ -35,7 +35,7 @@ a peer's "is it just us?" question **without** telling the asker your answer.
 4. Shard the bit with `Prio3Count` (`@divviup/prio3` 0.8.0, 2 shares) and send one signed report
    to **each** tally server, server to server. Always submit, including "no": the tally counts
    submissions to decide whether it may release anything at all.
-5. Return the receipt `{schema:"common-cause-receipt/0.1", query_id, query_hash, responder_id,
+5. Return the receipt `{schema:"neighbor-receipt/0.1", query_id, query_hash, responder_id,
    commitment, status, tallies:[{tally, report_id, ack_sig}], submitted_at, sig}`.
    `status` is `submitted` when both tallies acknowledged, otherwise `partial`.
 
@@ -47,7 +47,7 @@ serialise it.
 ## Check yourself
 
 ```shell
-node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:PORT \
+node kit/test-kit/neighbor-conformance.mjs responder http://127.0.0.1:PORT \
      --tally-a http://127.0.0.1:8731 --tally-b http://127.0.0.1:8732
 ```
 

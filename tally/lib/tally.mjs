@@ -1,5 +1,5 @@
 // Node defaults for the tally state machine (core.mjs): the cohort and query schema read
-// from kit/contract/, Ajv compiled at run time, state in one JSON file (CC_STATE_DIR).
+// from kit/contract/, Ajv compiled at run time, state in one JSON file (NEIGHBOR_STATE_DIR).
 // Workers use core.mjs directly with injected pieces (hosting/workers/tally.mjs).
 import { mkdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";

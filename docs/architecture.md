@@ -6,7 +6,7 @@ yet, the contract is the source of truth; see `docs/e2e.md` for what is verified
 ## Eleven origins, one browser
 
 One asker site, seven responder sites, two tally servers and the vendor. Each is a separate
-origin (`*.cc.localhost` locally, one HTTPS subdomain each when hosted), so each has its own
+origin (`*.neighbor.localhost` locally, one HTTPS subdomain each when hosted), so each has its own
 storage and its own consent card. Only the asker runs agent code in the visitor's browser.
 
 ```mermaid
@@ -16,24 +16,24 @@ flowchart LR
     CODE["Asker code (no LLM):\nbuild query from enums,\nunshard count, correlate changelog"]
   end
   subgraph Resp["7 responder origins (same template)"]
-    R["cc_describe / cc_answer_query\nmonitors, deterministic evaluate,\ncommit + Prio3Count shard"]
+    R["neighbor_describe / neighbor_answer_query\nmonitors, deterministic evaluate,\ncommit + Prio3Count shard"]
   end
   subgraph Tally["2 tally origins (one codebase)"]
-    TA["tally-a (leader)\ncc_open_query / cc_get_result"]
+    TA["tally-a (leader)\nneighbor_open_query / neighbor_get_result"]
     TB["tally-b (helper)"]
   end
   V["Vendor origin\nstatus (green), raw changelog,\nfile_joint_incident"]
 
   UI --> CODE
-  CODE -- "1 cc_open_query" --> TA
-  CODE -- "1 cc_open_query" --> TB
-  CODE -- "2 cc_answer_query(query)" --> R
+  CODE -- "1 neighbor_open_query" --> TA
+  CODE -- "1 neighbor_open_query" --> TB
+  CODE -- "2 neighbor_answer_query(query)" --> R
   R -. "receipt only (no bit)" .-> CODE
   R == "3 share A (server to server)" ==> TA
   R == "3 share B (server to server)" ==> TB
   TA <-- "4 VDAF prep (not MCP, not browser)" --> TB
-  CODE -- "5 cc_get_result" --> TA
-  CODE -- "5 cc_get_result" --> TB
+  CODE -- "5 neighbor_get_result" --> TA
+  CODE -- "5 neighbor_get_result" --> TB
   CODE -- "6 vendor_read_changelog" --> V
   CODE -- "7 file_joint_incident (consent, idempotency key)" --> V
 ```
@@ -51,15 +51,15 @@ sequenceDiagram
   participant R as Responder r1..r7
   participant V as Vendor
   A->>A: build query in code (query.schema.json), new query_id
-  A->>T: cc_open_query (both tallies); window 180 s, n_min 5, k 3
+  A->>T: neighbor_open_query (both tallies); window 180 s, n_min 5, k 3
   loop each responder, after a consent card
-    A->>R: cc_answer_query(query)
+    A->>R: neighbor_answer_query(query)
     R->>R: evaluate monitors (no LLM) -> bit; commit; Prio3Count shard
     R->>T: share A to tally-a, share B to tally-b (signed reports)
     R-->>A: signed receipt (commitment, tally acks), never the bit
   end
   T->>T: VDAF prep exchange; drop invalid proofs; close at 7/7 or deadline
-  A->>T: cc_get_result (both)
+  A->>T: neighbor_get_result (both)
   T-->>A: released (aggregate share each, signed) or withheld (submitted < n_min)
   A->>A: count = (aggA + aggB) mod p
   A->>V: vendor_read_changelog

@@ -9,8 +9,8 @@ import { specAvailable, SPEC_COMMIT } from "../spec.mjs";
 import { buildHello } from "../examples/hello/build.mjs";
 import { startHello } from "../examples/hello/server.mjs";
 
-const SITE = { id: "t1", role: "test", name: "Test", origin: "http://t1.cc.localhost:8799", port: 0 };
-const ASKER = "http://asker.cc.localhost:8700";
+const SITE = { id: "t1", role: "test", name: "Test", origin: "http://t1.neighbor.localhost:8799", port: 0 };
+const ASKER = "http://asker.neighbor.localhost:8700";
 
 const tools = [
   { name: "public_read", description: "r", effect: "read", inputSchema: { type: "object", properties: { x: { type: "integer" } }, required: ["x"], additionalProperties: false }, handler: async ({ x }) => ({ ok: true, x }) },
@@ -88,7 +88,7 @@ test("an unexpected Host header is refused (DNS rebinding guard)", async (t) => 
 test("hello site: public artifacts carry ACAO *, private paths do not, runtime is mounted", async (t) => {
   const s = await startHello({ port: 0, quiet: true });
   t.after(() => s.close());
-  for (const p of ["/agent-manifest.json", "/hello_common_cause.network.json", "/links.json", "/agent-mcp.json", "/.well-known/nsdeploy.json"]) {
+  for (const p of ["/agent-manifest.json", "/hello_neighbor.network.json", "/links.json", "/agent-mcp.json", "/.well-known/nsdeploy.json"]) {
     const r = await fetch(`${s.url}${p}`);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get("access-control-allow-origin"), "*", p);
@@ -102,7 +102,7 @@ test("hello site: public artifacts carry ACAO *, private paths do not, runtime i
   assert.equal((await fetch(`${s.url}/../package.json`)).status, 404);
 });
 
-const NEEDS_SPEC = specAvailable() ? false : `needs the agentic-web spec checkout at ${SPEC_COMMIT} (set CC_SPEC_DIR or clone it next to this repo; see docs/spec-pin.md)`;
+const NEEDS_SPEC = specAvailable() ? false : `needs the agentic-web spec checkout at ${SPEC_COMMIT} (set NEIGHBOR_SPEC_DIR or clone it next to this repo; see docs/spec-pin.md)`;
 
 test("hello site bundle passes the spec's build_network.mjs --check", { skip: NEEDS_SPEC }, async () => {
   const r = await buildHello({ check: true });

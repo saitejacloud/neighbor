@@ -11,7 +11,7 @@ import { mcpCorsHeaders } from "../../kit/server/cors.mjs";
 const MAX_BODY = 256 * 1024;
 
 /** Paths this handler answers itself; everything else is a static file. */
-export const DYNAMIC_PATHS = ["/mcp", "/status.json", "/changelog.json", "/incidents.json", `/feed/${FEED_ID}.json`, "/.well-known/common-cause.json", "/_test/fault"];
+export const DYNAMIC_PATHS = ["/mcp", "/status.json", "/changelog.json", "/incidents.json", `/feed/${FEED_ID}.json`, "/.well-known/neighbor.json", "/_test/fault"];
 
 /**
  * @param {object} o
@@ -71,8 +71,8 @@ export function createVendorApp({ vendor, origin, assets, extraOrigins = [], fau
         const out = records({ from: url.searchParams.get("from"), to: url.searchParams.get("to"), pair: url.searchParams.get("pair") || undefined });
         return out.error ? send(400, { ok: false, reason: out.error, code: out.code }, pub) : send(200, { ok: true, feed_id: FEED_ID, records: out.records }, pub);
       }
-      if (p === "/.well-known/common-cause.json") {
-        return send(200, { schema: "common-cause-wellknown/0.1", id: "vendor", role: "vendor", origin, signing_key: vendor.signer.publicKeyB64u }, { ...pub, "Access-Control-Allow-Origin": "*" });
+      if (p === "/.well-known/neighbor.json") {
+        return send(200, { schema: "neighbor-wellknown/0.1", id: "vendor", role: "vendor", origin, signing_key: vendor.signer.publicKeyB64u }, { ...pub, "Access-Control-Allow-Origin": "*" });
       }
       return await assets(request, p);
     } catch (e) {

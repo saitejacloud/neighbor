@@ -23,7 +23,7 @@ const argv = process.argv.slice(2);
 const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1].split(",") : null;
 const write = !argv.includes("--no-write");
 const outDir = path.join(REPO_ROOT, "evidence", "conformance");
-const logDir = mkdtempSync(path.join(os.tmpdir(), "cc-conf-chrome-logs-"));
+const logDir = mkdtempSync(path.join(os.tmpdir(), "neighbor-conf-chrome-logs-"));
 const stamp = new Date().toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" });
 const head = (() => { try { return execSync("git rev-parse --short HEAD", { cwd: REPO_ROOT }).toString().trim(); } catch { return "?"; } })();
 
@@ -62,7 +62,7 @@ try {
     const header = [
       `# ${r.id} ${r.title}`,
       `# Spec: ${r.spec} (spec repo ${SPEC_COMMIT.slice(0, 8)})`,
-      `# Recorded ${stamp} CT by scripts/record-chrome-conformance.mjs on repo ${head}; ${chrome.version}; node ${process.version}; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs; model scripted, fake key`,
+      `# Recorded ${stamp} CT by scripts/record-chrome-conformance.mjs on repo ${head}; ${chrome.version}; node ${process.version}; all origins on 127.0.0.1 (*.neighbor.localhost names), launched by scripts/start-all.mjs; model scripted, fake key`,
       `# Result: ${r.pass ? "PASS" : "FAIL"}`,
       "",
     ].join("\n");

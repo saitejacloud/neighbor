@@ -16,7 +16,7 @@ test("slug and subdomain come from hosting/config.json; fallback is one flag", (
   assert.equal(hostedOrigin(cfg, "vendor"), "https://neighbor-vendor.neighbor.workers.dev");
   const fb = { ...cfg, use_fallback_subdomain: true };
   assert.equal(hostedOrigin(fb, "r3"), "https://neighbor-r3.neighbor-agents.workers.dev");
-  const bad = path.join(mkdtempSync(path.join(tmpdir(), "cc-cfg-")), "c.json");
+  const bad = path.join(mkdtempSync(path.join(tmpdir(), "neighbor-cfg-")), "c.json");
   writeFileSync(bad, JSON.stringify({ ...cfg, slug: "Neighbor!" }));
   assert.throws(() => loadHostingConfig(bad), /DNS label/);
 });
@@ -57,7 +57,7 @@ test("tallies: leader reaches the helper's TallyLink entrypoint; /internal/* is 
   const a = wranglerConfig(cfg, "tally-a", { port: PORTED["tally-a"], dynamicPaths: await PORTED["tally-a"].dynamicPaths() });
   assert.deepEqual(a.services, [{ binding: "TALLY_B", service: "neighbor-tally-b", entrypoint: "TallyLink" }]);
   assert.deepEqual(a.durable_objects.bindings, [{ name: "TALLY", class_name: "TallyState" }]);
-  assert.deepEqual(a.assets.run_worker_first, ["/mcp", "/.well-known/common-cause.json"]);
+  assert.deepEqual(a.assets.run_worker_first, ["/mcp", "/.well-known/neighbor.json"]);
   const b = wranglerConfig(cfg, "tally-b", { port: PORTED["tally-b"], dynamicPaths: await PORTED["tally-b"].dynamicPaths() });
   assert.equal(b.services, undefined);
   assert.ok(!b.assets.run_worker_first.some((p) => p.startsWith("/internal")));

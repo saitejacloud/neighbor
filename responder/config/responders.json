@@ -1,5 +1,5 @@
 {
-  "schema": "common-cause-responder-profiles/0.1",
+  "schema": "neighbor-responder-profiles/0.1",
   "note": "Synthetic profiles for the demo cohort. Names, ports and origins come from kit/contract/cohort.json. A profile only says which monitors a company runs and how it ingests the feed; the alerts are produced by running those monitors over the synthetic feed (npm run gen:data).",
   "profiles": {
     "r1": { "endpoint_pin": "latest", "monitors": [

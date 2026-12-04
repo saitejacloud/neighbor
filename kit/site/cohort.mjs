@@ -31,11 +31,11 @@ export function listSites(cohort = loadCohort()) {
 /** Find one site by id (r1..r7, tally-a, tally-b, vendor, asker). */
 export function findSite(id, cohort = loadCohort()) {
   const site = listSites(cohort).find((s) => s.id === id);
-  if (!site) throw new Error(`Unknown CC_ID "${id}". Expected one of: ${listSites(cohort).map((s) => s.id).join(", ")}.`);
+  if (!site) throw new Error(`Unknown NEIGHBOR_ID "${id}". Expected one of: ${listSites(cohort).map((s) => s.id).join(", ")}.`);
   return site;
 }
 
-/** The browser-facing MCP endpoint of a site, e.g. http://r3.cc.localhost:8713/mcp. */
+/** The browser-facing MCP endpoint of a site, e.g. http://r3.neighbor.localhost:8713/mcp. */
 export function mcpUrl(site) {
   return `${site.origin}/mcp`;
 }

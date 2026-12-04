@@ -37,14 +37,14 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
   function tallyTools(id) {
     const st = tallies[id];
     return {
-      cc_open_query: { effect: "write", description: "Register a query.", handler: ({ query }) => {
+      neighbor_open_query: { effect: "write", description: "Register a query.", handler: ({ query }) => {
         const errs = validateQuery(query);
         if (errs.length) return { ok: false, reason: errs.join("; "), code: "BAD_QUERY" };
         if (!st.queries.has(query.query_id)) st.queries.set(query.query_id, { query, hash: sha(canonicalQuery(query)), sum: 0n, submitted: new Set(), opened: Date.now() });
         const q = st.queries.get(query.query_id);
         return { ok: true, query_id: query.query_id, closes_at: new Date(Date.parse(query.issued_at) + 180000).toISOString().replace(/\.\d{3}Z$/, "Z"), n_min: cohort.n_min, k: cohort.k, cohort_size: cohort.responders.length };
       } },
-      cc_get_result: { effect: "read", description: "Read the result.", handler: ({ query_id }) => {
+      neighbor_get_result: { effect: "read", description: "Read the result.", handler: ({ query_id }) => {
         const q = st.queries.get(query_id);
         if (!q) return { ok: false, reason: "unknown query", code: "UNKNOWN_QUERY" };
         const closed = q.submitted.size === cohort.responders.length || Date.now() - q.opened > closeMs;
@@ -67,8 +67,8 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
   const answered = new Map();
   function responderTools(r) {
     return {
-      cc_describe: { effect: "read", description: "Public facts.", handler: () => ({ ok: true, responder_id: r.id, display_name: r.name, schema: "common-cause-query/0.1", feeds: [cohort.feed_id], signing_key: "stub", tallies: cohort.tallies.map((t) => t.origin), stub: true }) },
-      cc_answer_query: { effect: "write", description: "Answer the one yes/no question; returns a receipt only.", handler: ({ query }) => {
+      neighbor_describe: { effect: "read", description: "Public facts.", handler: () => ({ ok: true, responder_id: r.id, display_name: r.name, schema: "neighbor-query/0.1", feeds: [cohort.feed_id], signing_key: "stub", tallies: cohort.tallies.map((t) => t.origin), stub: true }) },
+      neighbor_answer_query: { effect: "write", description: "Answer the one yes/no question; returns a receipt only.", handler: ({ query }) => {
         const errs = validateQuery(query);
         if (errs.length) return { ok: false, reason: errs.join("; "), code: "BAD_QUERY" };
         const key = r.id + "|" + query.query_id;
@@ -83,7 +83,7 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
         const commitment = sha(Buffer.concat([Buffer.from(hash, "hex"), Buffer.from([Number(bit)]), randomBytes(32)]));
         const acks = [];
         for (const [t, share] of [[cohort.tallies[0].id, a], [cohort.tallies[1].id, b]]) if (!(tallyDown[r.id] || []).includes(t) && submit(t, query.query_id, r.id, share)) acks.push({ tally: t, report_id: reportId, ack_sig: "stub" });
-        const receipt = { ok: true, schema: "common-cause-receipt/0.1", query_id: query.query_id, query_hash: hash, responder_id: r.id, commitment, status: acks.length === 2 ? "submitted" : acks.length ? "partial" : "failed", tallies: acks, submitted_at: nowUtc(), sig: "stub" };
+        const receipt = { ok: true, schema: "neighbor-receipt/0.1", query_id: query.query_id, query_hash: hash, responder_id: r.id, commitment, status: acks.length === 2 ? "submitted" : acks.length ? "partial" : "failed", tallies: acks, submitted_at: nowUtc(), sig: "stub" };
         answered.set(key, receipt);
         return receipt;
       } },
@@ -120,7 +120,7 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
   const pageServerHandlers = { "/incidents.json": (url) => ({ ok: true, incidents: [...incidents.values()].map((x) => ({ incident_id: x.result.incident_id, query_id: x.query_id, status: "open" })).filter((i) => !url.searchParams.get("query_id") || i.query_id === url.searchParams.get("query_id")) }) };
   for (const r of cohort.responders) servers.push([r.port, mcpServer({ name: r.id, tools: responderTools(r), allowOrigin: askerOrigin, log })]);
   for (const t of cohort.tallies) servers.push([t.port, mcpServer({ name: t.id, tools: tallyTools(t.id), allowOrigin: askerOrigin, log,
-    gets: { "/.well-known/common-cause.json": () => ({ schema: "common-cause-wellknown/0.1", id: t.id, role: "tally", origin: t.origin, signing_key: tallies[t.id].pub, stub: true }) } })]);
+    gets: { "/.well-known/neighbor.json": () => ({ schema: "neighbor-wellknown/0.1", id: t.id, role: "tally", origin: t.origin, signing_key: tallies[t.id].pub, stub: true }) } })]);
   servers.push([cohort.vendor.port, mcpServer({
     name: "vendor", tools: vendorTools, allowOrigin: askerOrigin, log, gets: pageServerHandlers,
     // The delay applies to the first filing only, so a later manual re-send can succeed.
@@ -140,7 +140,7 @@ export function startStubs({ cohort, log = [], vendorDelayMs = 0, vendorDrop = f
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const file = process.env.CC_COHORT_FILE || join(here, "../../kit/contract/cohort.json");
+  const file = process.env.NEIGHBOR_COHORT_FILE || join(here, "../../kit/contract/cohort.json");
   const cohort = JSON.parse(readFileSync(file, "utf8"));
   const s = await startStubs({ cohort, vendorDelayMs: Number(process.env.STUB_VENDOR_DELAY_MS || 0), vendorDrop: process.env.STUB_VENDOR_DROP === "1" });
   console.log(`contract stubs up: ${s.servers.length} origins (responders, tallies, vendor) on 127.0.0.1; Ctrl-C to stop`);

@@ -50,7 +50,7 @@
     {
       "name": "result_reader",
       "function": {
-        "description": "Reads one query's result from Tally B with cc_get_result.",
+        "description": "Reads one query's result from Tally B with neighbor_get_result.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -64,12 +64,12 @@
           ]
         }
       },
-      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call cc_get_result with the query_id from the request. If the request has no query_id, say it is missing.\n- Return the status, submitted count and, when released, that a signed aggregate share is available. Do not explain the share's value.",
+      "instructions": "You help the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- Call neighbor_get_result with the query_id from the request. If the request has no query_id, say it is missing.\n- Return the status, submitted count and, when released, that a signed aggregate share is available. Do not explain the share's value.",
       "tools": [
         {
-          "url": "http://tally-b.cc.localhost:8732/mcp",
+          "url": "http://tally-b.neighbor.localhost:8732/mcp",
           "tools": [
-            "cc_get_result"
+            "neighbor_get_result"
           ]
         }
       ]

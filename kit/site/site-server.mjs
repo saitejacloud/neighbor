@@ -7,12 +7,12 @@
 //    static roots (e.g. asker/web/);
 //  - answers MCP at POST /mcp with CORS for the allowed browser origins, including
 //    Access-Control-Expose-Headers: Mcp-Session-Id (contract section 2);
-//  - mounts extra routes (e.g. /.well-known/common-cause.json, /internal/prep);
+//  - mounts extra routes (e.g. /.well-known/neighbor.json, /internal/prep);
 //  - binds 127.0.0.1 only and refuses unexpected Host headers (DNS rebinding guard).
 //
 // Usage from a service's server.mjs:
 //   import { startSite } from "../kit/site/site-server.mjs";
-//   await startSite({ id: process.env.CC_ID, tools: [...], routes: {...} });
+//   await startSite({ id: process.env.NEIGHBOR_ID, tools: [...], routes: {...} });
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import http from "node:http";
@@ -44,8 +44,8 @@ export const DEFAULT_PAGE_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https: http://127.0.0.1:* http://localhost:* http://*.cc.localhost:*",
-  "frame-src 'self' http://127.0.0.1:* http://localhost:* http://*.cc.localhost:*",
+  "connect-src 'self' https: http://127.0.0.1:* http://localhost:* http://*.neighbor.localhost:*",
+  "frame-src 'self' http://127.0.0.1:* http://localhost:* http://*.neighbor.localhost:*",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -59,7 +59,7 @@ const MCP_ALLOW_HEADERS = "content-type, mcp-session-id, mcp-protocol-version, a
  *
  * :param id: cohort id (r1..r7, tally-a, tally-b, vendor, asker) or a custom id with `site`.
  * :param site: optional explicit {id, origin, port} (used by the hello example and tests).
- * :param port: listen port (default: CC_PORT env, then the cohort port).
+ * :param port: listen port (default: NEIGHBOR_PORT env, then the cohort port).
  * :param publicDir: the published bundle (default sites/<id>/).
  * :param roots: extra static folders searched after publicDir (e.g. asker/web).
  * :param tools: MCP tools (see mcp-server.mjs). With none, /mcp still answers initialize.
@@ -67,7 +67,7 @@ const MCP_ALLOW_HEADERS = "content-type, mcp-session-id, mcp-protocol-version, a
  *   only). Default: the asker origin and this site's own origin.
  * :param routes: { "METHOD /path": async (req, res, ctx) => void } extra handlers.
  *   A route with `{ public: true, handler }` gets Access-Control-Allow-Origin: *.
- * :param logFile: JSONL request log (default: $CC_LOG_DIR/<id>.jsonl when CC_LOG_DIR is set).
+ * :param logFile: JSONL request log (default: $NEIGHBOR_LOG_DIR/<id>.jsonl when NEIGHBOR_LOG_DIR is set).
  *   Logs header names/flags only, never header values except Origin.
  * :param csp: CSP for HTML pages (false to disable).
  */
@@ -87,7 +87,7 @@ export async function startSite(options = {}) {
     server.listen(handlerApi.port, "127.0.0.1", resolve);
   });
   const port = server.address().port;
-  const quiet = options.quiet || process.env.CC_QUIET === "1";
+  const quiet = options.quiet || process.env.NEIGHBOR_QUIET === "1";
   if (!quiet) console.log(`[${handlerApi.site.id}] listening on http://127.0.0.1:${port} (browser origin ${handlerApi.site.origin})`);
   return {
     server,
@@ -102,8 +102,8 @@ export async function startSite(options = {}) {
 /** Build the request handler without listening (for tests and custom servers). */
 export function createSiteHandler(options = {}) {
   const cohort = options.cohort || (options.site ? null : loadCohort());
-  const site = options.site || findSite(options.id || process.env.CC_ID, cohort);
-  const port = Number(options.port ?? process.env.CC_PORT ?? site.port);
+  const site = options.site || findSite(options.id || process.env.NEIGHBOR_ID, cohort);
+  const port = Number(options.port ?? process.env.NEIGHBOR_PORT ?? site.port);
   const publicDir = path.resolve(options.publicDir || path.join(REPO_ROOT, "sites", site.id));
   const roots = [publicDir, ...(options.roots || []).map((r) => path.resolve(r))];
   const runtimeDir = path.resolve(options.runtimeDir || path.join(REPO_ROOT, "runtime"));
@@ -114,9 +114,9 @@ export function createSiteHandler(options = {}) {
   const routes = options.routes || {};
   const csp = options.csp === false ? null : (options.csp || DEFAULT_PAGE_CSP);
   let logFile = options.logFile || null;
-  if (!logFile && process.env.CC_LOG_DIR) {
-    mkdirSync(process.env.CC_LOG_DIR, { recursive: true });
-    logFile = path.join(process.env.CC_LOG_DIR, `${site.id}.jsonl`);
+  if (!logFile && process.env.NEIGHBOR_LOG_DIR) {
+    mkdirSync(process.env.NEIGHBOR_LOG_DIR, { recursive: true });
+    logFile = path.join(process.env.NEIGHBOR_LOG_DIR, `${site.id}.jsonl`);
   }
 
   const allowedHosts = new Set([
@@ -208,7 +208,7 @@ export function createSiteHandler(options = {}) {
     let decoded;
     try { decoded = decodeURIComponent(urlPath); } catch { return null; }
     if (decoded.startsWith("/runtime/")) return resolveIn(runtimeDir, decoded.slice("/runtime".length));
-    if (decoded.startsWith("/cc-site/")) return resolveIn(webDir, decoded.slice("/cc-site".length));
+    if (decoded.startsWith("/neighbor-site/")) return resolveIn(webDir, decoded.slice("/neighbor-site".length));
     // Hidden files and source HOCON stay private except .well-known.
     const parts = decoded.split("/").filter(Boolean);
     if (parts.some((p) => p.startsWith(".") && p !== ".well-known")) return null;
@@ -291,7 +291,7 @@ export function createSiteHandler(options = {}) {
   const upstreamPort = options.upstreamPort ? Number(options.upstreamPort) : null;
 
   async function frontOwns(urlPath) {
-    if (urlPath.startsWith("/runtime/") || urlPath.startsWith("/cc-site/") || urlPath === "/assistant.html") return true;
+    if (urlPath.startsWith("/runtime/") || urlPath.startsWith("/neighbor-site/") || urlPath === "/assistant.html") return true;
     // The action bridge page the spec build writes (bridge/action-bridge.html and its manifest).
     if (urlPath.startsWith("/bridge/") && existsSync(path.join(publicDir, urlPath.slice(1)))) return true;
     if ((await publicPaths()).has(urlPath)) return true;

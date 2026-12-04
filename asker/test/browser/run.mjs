@@ -49,7 +49,7 @@ if (hosted) {
   // Workers already running; nothing to start.
 } else if (real) {
   const { launchOrigins } = await import("../../../scripts/e2e/launch.mjs");
-  if (slowWrite) process.env.CC_VENDOR_TEST_MODE = "1";
+  if (slowWrite) process.env.NEIGHBOR_VENDOR_TEST_MODE = "1";
   launched = await launchOrigins({ windowSeconds: 60 });
   if (launched.missing.length || launched.notUp.length) console.log("launcher:", JSON.stringify({ missing: launched.missing, notUp: launched.notUp, logs: launched.logDir }));
   if (slowWrite) {
@@ -62,7 +62,7 @@ if (hosted) {
   await new Promise((r) => asker.listen(cohort.asker.port, "127.0.0.1", r));
 }
 
-const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
+const profile = mkdtempSync(join(tmpdir(), "neighbor-s5-chrome-"));
 const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", ...(process.env.KEEP_EXTENSIONS ? [] : ["--disable-extensions"]), `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(hosted?.chromeArgs || []), ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
 const cleanup = async () => { proc.kill("SIGKILL"); await new Promise((r) => setTimeout(r, 400)); try { rmSync(profile, { recursive: true, force: true, maxRetries: 3 }); } catch { /* best effort */ } if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
@@ -154,7 +154,7 @@ try {
   await waitFor("!document.getElementById('agent-box').hidden && document.getElementById('agent-message').textContent.length > 0");
   const am = await evaluate("document.getElementById('agent-message').textContent");
   let amq = null; try { amq = JSON.parse(am.slice(am.indexOf("{"))); } catch {}
-  check("'Run with agent' hands over a code-built query (canonical JSON, asker origin)", amq && amq.schema === "common-cause-query/0.1" && amq.asker === cohort.asker.origin && amq.field === "notional", am.slice(0, 120));
+  check("'Run with agent' hands over a code-built query (canonical JSON, asker origin)", amq && amq.schema === "neighbor-query/0.1" && amq.asker === cohort.asker.origin && amq.field === "notional", am.slice(0, 120));
   await shot("01b-agent-mode.png", { full: false });
   await evaluate(`document.getElementById('ask').click(); true`);
   // Click consent cards: "always" for responders and tallies (one card per origin), so the poll needs no more cards.
@@ -268,8 +268,8 @@ try {
       for (let i = 0; i < 100 && !(await ev2("(document.querySelector('#ns-input') || {}).value || ''")); i++) await sleep(150);
       const filled = await ev2("(document.querySelector('#ns-input') || {}).value || ''");
       let q = null; try { q = JSON.parse(filled.slice(filled.indexOf("{"))); } catch {}
-      check("assistant chat box is pre-filled with the same code-built query (not sent)", q && q.schema === "common-cause-query/0.1" && q.asker === cohort.asker.origin && q.field === "notional" && !(await ev2("document.querySelectorAll('.ns-msg, .ns-bubble, [class*=\"user\"]').length > 99")), filled.slice(0, 100));
-      check("handoff message left no copy behind in the tab's sessionStorage", (await ev2("sessionStorage.getItem('cc-handoff-message')")) === null);
+      check("assistant chat box is pre-filled with the same code-built query (not sent)", q && q.schema === "neighbor-query/0.1" && q.asker === cohort.asker.origin && q.field === "notional" && !(await ev2("document.querySelectorAll('.ns-msg, .ns-bubble, [class*=\"user\"]').length > 99")), filled.slice(0, 100));
+      check("handoff message left no copy behind in the tab's sessionStorage", (await ev2("sessionStorage.getItem('neighbor-handoff-message')")) === null);
       await cdp2("Page.enable"); await cdp2("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       if (!process.env.NOSHOT) { const r = await cdp2("Page.captureScreenshot", { format: "png" }); writeFileSync(join(out, "08-assistant-handoff.png"), Buffer.from(r.data, "base64")); }
       ws2.close();

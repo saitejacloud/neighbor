@@ -72,7 +72,7 @@ test("demo scenario: count 4 of 7, filing allowed, v2.3.0 likely cause, incident
     // Discovery is in the ledger for each contacted origin.
     for (const r of flow.cohort.responders) {
       const purposes = ledger.entries.filter((e) => e.origin === r.origin).map((e) => e.purpose);
-      assert.deepEqual(purposes, ["discovery: initialize", "discovery: initialized", "discovery: tools/list", "cc_answer_query"]);
+      assert.deepEqual(purposes, ["discovery: initialize", "discovery: initialized", "discovery: tools/list", "neighbor_answer_query"]);
     }
     assert.equal(count.signatures_verified, true);
     assert.equal(ledger.entries.filter((e) => e.purpose === "public key (GET well-known)").length, 2);
@@ -155,7 +155,7 @@ test("partial, failed and already-answered receipts are reported as such", async
     assert.equal(by.r7.status, "partial");
     assert.deepEqual(by.r7.acked, ["tally-a"]);
     assert.equal(by.r1.status, "submitted");
-    assert.match(ledger.entries.find((e) => e.origin === flow.cohort.responders[5].origin && e.purpose === "cc_answer_query").response_summary, /failed \(no tally acknowledged\)/);
+    assert.match(ledger.entries.find((e) => e.origin === flow.cohort.responders[5].origin && e.purpose === "neighbor_answer_query").response_summary, /failed \(no tally acknowledged\)/);
     // Asking again with the same query_id: every responder returns its original receipt.
     const second = await flow.askResponders();
     for (const r of second) { assert.equal(r.replayed, true); assert.equal(r.status, by[r.responder].status); assert.deepEqual(r.leaks, []); }

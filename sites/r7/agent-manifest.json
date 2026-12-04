@@ -24,7 +24,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://r7.cc.localhost:8717"
+    "http://r7.neighbor.localhost:8717"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -36,7 +36,7 @@
     "network": "hollinshaw_pay",
     "front_man": "hollinshaw_pay_desk",
     "available": false,
-    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network."
   },
   "theme": {
     "primary": "#2f5d50"
@@ -67,12 +67,12 @@
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
   },
-  "common_cause": {
-    "schema": "common-cause-site/0.1",
+  "neighbor": {
+    "schema": "neighbor-site/0.1",
     "id": "r7",
     "role": "responder",
-    "origin": "http://r7.cc.localhost:8717",
-    "mcp": "http://r7.cc.localhost:8717/mcp",
+    "origin": "http://r7.neighbor.localhost:8717",
+    "mcp": "http://r7.neighbor.localhost:8717/mcp",
     "contract": "kit/contract/CONTRACT.md"
   }
 }

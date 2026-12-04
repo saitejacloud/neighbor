@@ -14,8 +14,8 @@ The real-origin runs execute inside a private network namespace (`unshare -rn`, 
 8700-8732 are free even when other dev servers hold them on the same machine. `--no-isolate` turns that off.
 
 `npm run e2e` uses `scripts/start-all.mjs` (stream S1's launcher) when it exists and otherwise
-starts `<role>/server.mjs` with `CC_ID`, `CC_PORT`, `CC_STATE_DIR`, `CC_KEY_DIR`,
-`CC_QUERY_WINDOW_SECONDS=3` and `CC_NOW=2026-12-15T09:15:00Z` (CONTRACT.md 5.1). State and keys go to a
+starts `<role>/server.mjs` with `NEIGHBOR_ID`, `NEIGHBOR_PORT`, `NEIGHBOR_STATE_DIR`, `NEIGHBOR_KEY_DIR`,
+`NEIGHBOR_QUERY_WINDOW_SECONDS=3` and `NEIGHBOR_NOW=2026-12-15T09:15:00Z` (CONTRACT.md 5.1). State and keys go to a
 fresh temp dir per run, so the 24 h query budget never blocks a re-run. Logs per origin are kept in
 that temp dir (the path is printed when something is not listening).
 `--no-launch` runs against origins you started yourself on the contract ports.
@@ -27,8 +27,8 @@ header set to the asker.
 
 | Step | What it asserts | Contract |
 |---|---|---|
-| `origin.*` (11) | Each origin answers; MCP initialize; CORS exposes `Mcp-Session-Id` for the asker origin; expected tools present; responders do not offer `cc_submit_share` | 2 |
-| `keys.discover` | Public keys found for responders (`cc_describe`), tallies and vendor (`/.well-known/common-cause.json`) | 3.5 |
+| `origin.*` (11) | Each origin answers; MCP initialize; CORS exposes `Mcp-Session-Id` for the asker origin; expected tools present; responders do not offer `neighbor_submit_share` | 2 |
+| `keys.discover` | Public keys found for responders (`neighbor_describe`), tallies and vendor (`/.well-known/neighbor.json`) | 3.5 |
 | `q.build`, `q.open` | Query valid against `query.schema.json`; both tallies accept it (n_min 5, k 3, cohort 7) | 1, 2.2 |
 | `responders.answer`, `responders.no-leak` | 7 signed receipts, status `submitted`, hash matches; no bit, salt, share or monitor detail in any response | 2.1, 3.1 |
 | `tally.results`, `tally.unshard` | Both tallies release (submitted 7, rejected 0, signed); `(aggA + aggB) mod p = 4`; each share alone is not the count; 4 >= K | 2.2, 4 |

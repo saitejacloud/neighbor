@@ -13,8 +13,8 @@ export const P = 2n ** 64n - 2n ** 32n + 1n; // Field64 modulus
 export const b64u = (buf) => Buffer.from(buf).toString('base64url');
 export const sha256hex = (s) => createHash('sha256').update(s).digest('hex');
 export const loadJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
-// CC_COHORT_FILE: another cohort (e.g. the hosted origins for the local Workers run, scripts/e2e/workers.mjs).
-export const cohort = () => loadJson(process.env.CC_COHORT_FILE || join(CONTRACT_DIR, 'cohort.json'));
+// NEIGHBOR_COHORT_FILE: another cohort (e.g. the hosted origins for the local Workers run, scripts/e2e/workers.mjs).
+export const cohort = () => loadJson(process.env.NEIGHBOR_COHORT_FILE || join(CONTRACT_DIR, 'cohort.json'));
 export const querySchema = () => loadJson(join(CONTRACT_DIR, 'query.schema.json'));
 
 export const QUERY_KEY_ORDER = ['schema', 'query_id', 'feed_id', 'field', 'deviation', 'since', 'baseline_hours', 'issued_at', 'asker'];
@@ -86,7 +86,7 @@ export function correlate(entries, { field, firstAnomalyAt, windowMinutes = 60 }
 export function makeQuery(over = {}) {
   const c = cohort();
   return {
-    schema: 'common-cause-query/0.1',
+    schema: 'neighbor-query/0.1',
     query_id: crypto.randomUUID(),
     feed_id: c.feed_id,
     field: 'notional',

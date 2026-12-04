@@ -4,7 +4,7 @@
 // browser can check outbound bytes without a JSON Schema library; a test proves it
 // agrees with ajv on the contract examples and on generated cases.
 
-export const QUERY_SCHEMA_ID = "common-cause-query/0.1";
+export const QUERY_SCHEMA_ID = "neighbor-query/0.1";
 export const FEEDS = ["quillon.fx_spot.5m"];
 export const FIELDS = ["rate", "notional", "trade_count", "published_at"];
 export const DEVIATIONS = ["unit_shift", "null_rate", "precision_loss", "distribution_shift", "staleness"];

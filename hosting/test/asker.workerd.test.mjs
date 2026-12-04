@@ -13,7 +13,7 @@ import { specAvailable } from "../../kit/site/spec.mjs";
 
 const SKIP = !existsSync(path.join(HOSTING_DIR, "node_modules/wrangler/package.json"))
   ? "wrangler not installed (run npm --prefix hosting ci)"
-  : !specAvailable() ? "spec checkout not found (set CC_SPEC_DIR)" : false;
+  : !specAvailable() ? "spec checkout not found (set NEIGHBOR_SPEC_DIR)" : false;
 const cfg = loadHostingConfig();
 const tmp = mkdtempSync(path.join(tmpdir(), "neighbor-asker-workerd-"));
 let dev;
@@ -44,7 +44,7 @@ test("contract files and config: hosted cohort, LLM mode off, shared verifier as
   assert.equal(cohort.responders.length, 7);
   assert.ok(cohort.responders.every((r) => r.port === undefined && r.origin.startsWith("https://")));
   assert.deepEqual(await (await fetch(`${dev.base}/config.json`)).json(), { scenario_now: cfg.scenario_now, llm: null });
-  assert.equal((await (await fetch(`${dev.base}/contract/query.schema.json`)).json()).properties.schema.const, "common-cause-query/0.1");
+  assert.equal((await (await fetch(`${dev.base}/contract/query.schema.json`)).json()).properties.schema.const, "neighbor-query/0.1");
   assert.equal((await fetch(`${dev.base}/data/own-monitors.json`)).status, 200);
   const v = await fetch(`${dev.base}/shared/verify-result.mjs`);
   assert.equal(v.status, 200);

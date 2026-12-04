@@ -47,7 +47,7 @@ test("idempotent replay: same key and args returns the stored result, one incide
 test("the filing result is signed with the key in the well-known file, replayed flag included", async () => {
   const s = await boot();
   try {
-    const wk = await (await fetch(`${s.base}/.well-known/common-cause.json`)).json();
+    const wk = await (await fetch(`${s.base}/.well-known/neighbor.json`)).json();
     assert.match(wk.signing_key, /^[A-Za-z0-9_-]{43}$/);
     const args = makeArgs({ tallies: s.tallies });
     const first = await file(s, args);

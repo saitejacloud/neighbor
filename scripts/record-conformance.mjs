@@ -24,14 +24,14 @@ const argv = process.argv.slice(2);
 const only = argv.includes("--only") ? argv[argv.indexOf("--only") + 1].split(",") : null;
 const write = !argv.includes("--no-write");
 const outDir = path.join(REPO_ROOT, "evidence", "conformance");
-const logDir = mkdtempSync(path.join(os.tmpdir(), "cc-conf-logs-"));
+const logDir = mkdtempSync(path.join(os.tmpdir(), "neighbor-conf-logs-"));
 
 const stamp = new Date();
 const ct = stamp.toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" });
 const head = (() => { try { return execSync("git rev-parse --short HEAD", { cwd: REPO_ROOT }).toString().trim(); } catch { return "?"; } })();
 const specHead = (() => { try { return execSync("git rev-parse HEAD", { cwd: specDir() }).toString().trim(); } catch { return "?"; } })();
 
-process.env.CC_QUIET = "1";
+process.env.NEIGHBOR_QUIET = "1";
 const all = await startAll({ logDir, freshState: true, quiet: true });
 const hello = await startHello({ quiet: true, logFile: path.join(logDir, "hello.jsonl") });
 const down = all.results.filter((r) => !r.ok);
@@ -61,7 +61,7 @@ try {
     const header = [
       `# ${r.id} ${r.title}`,
       `# Spec: ${r.spec} (Worldwide Agentic Web MVP profile, spec repo ${SPEC_COMMIT.slice(0, 8)}; checkout at ${specHead.slice(0, 8)})`,
-      `# Recorded ${ct} CT by scripts/record-conformance.mjs on repo ${head}; node ${process.version}; all origins on 127.0.0.1 (*.cc.localhost names), launched by scripts/start-all.mjs`,
+      `# Recorded ${ct} CT by scripts/record-conformance.mjs on repo ${head}; node ${process.version}; all origins on 127.0.0.1 (*.neighbor.localhost names), launched by scripts/start-all.mjs`,
       `# Result: ${r.pass ? "PASS" : "FAIL"}`,
       "",
     ].join("\n");

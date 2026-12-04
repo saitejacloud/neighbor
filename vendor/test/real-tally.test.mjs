@@ -19,7 +19,7 @@ let n = 0;
 const BITS = { r1: 1, r2: 1, r3: 1, r4: 1, r5: 0, r6: 0, r7: 0 };
 async function release(bits) {
   // a fresh asker origin per query: the tallies' 24 h query budget is per (asker, feed, field, deviation)
-  const q = makeQuery({ asker: `http://asker-${++n}.cc.localhost:8700` });
+  const q = makeQuery({ asker: `http://asker-${++n}.neighbor.localhost:8700` });
   await p.open(q);
   for (const [rid, bit] of Object.entries(bits)) await p.answer(q, rid, bit);
   for (let i = 0; i < 100; i++) {
@@ -31,7 +31,7 @@ async function release(bits) {
 }
 const newVendor = () => {
   const cohort = loadCohort();
-  return createNodeVendor({ cohort, stateDir: mkdtempSync(path.join(tmpdir(), "cc-vendor-real-")), getTallyKey: tallyKeyFetcher(cohort, { baseUrls: p.urls }) });
+  return createNodeVendor({ cohort, stateDir: mkdtempSync(path.join(tmpdir(), "neighbor-vendor-real-")), getTallyKey: tallyKeyFetcher(cohort, { baseUrls: p.urls }) });
 };
 const args = (q, rs, over = {}) => ({ idempotency_key: randomUUID(), query: q, evidence: { tally_results: rs }, likely_cause_version: "2.3.0", contact_origin: q.asker, ...over });
 

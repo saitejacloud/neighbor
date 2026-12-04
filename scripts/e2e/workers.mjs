@@ -20,20 +20,20 @@ const has = (f) => argv.includes(f);
 const val = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : d; };
 const REPO = new URL('../../', import.meta.url).pathname.replace(/\/$/, '');
 
-if (!process.env.CC_E2E_ISOLATED) {
+if (!process.env.NEIGHBOR_E2E_ISOLATED) {
   const can = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up'], { stdio: 'ignore' }).status === 0;
   if (!can) { console.error('e2e:workers needs a private network namespace (unshare -rn) for the TLS front on :443'); process.exit(2); }
-  const r = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up && exec node "$0" "$@"', process.argv[1], ...argv], { stdio: 'inherit', env: { ...process.env, CC_E2E_ISOLATED: '1' } });
+  const r = spawnSync('unshare', ['-rn', 'sh', '-c', 'ip link set lo up && exec node "$0" "$@"', process.argv[1], ...argv], { stdio: 'inherit', env: { ...process.env, NEIGHBOR_E2E_ISOLATED: '1' } });
   process.exit(r.status ?? 1);
 }
 if (!existsSync(join(REPO, 'hosting/node_modules/wrangler/package.json'))) { console.error('wrangler not installed: npm --prefix hosting ci'); process.exit(2); }
 const { specAvailable } = await import('../../kit/site/spec.mjs');
-if (!specAvailable()) { console.error('spec checkout not found (set CC_SPEC_DIR)'); process.exit(2); }
+if (!specAvailable()) { console.error('spec checkout not found (set NEIGHBOR_SPEC_DIR)'); process.exit(2); }
 
 const phases = new Set((val('--only', 'flow,conformance,browser')).split(','));
 const windowSeconds = Number(val('--window', 3));
 const root = mkdtempSync(join(tmpdir(), 'neighbor-e2e-workers-'));
-process.env.CC_HOSTING_KEY_DIR = join(root, 'keys'); // before build.mjs loads keys.mjs
+process.env.NEIGHBOR_HOSTING_KEY_DIR = join(root, 'keys'); // before build.mjs loads keys.mjs
 const { buildAll, startCluster } = await import('../../hosting/local/cluster.mjs');
 const { startTlsFront } = await import('../../hosting/local/tls-front.mjs');
 const { loadHostingConfig, subdomain } = await import('../../hosting/lib/config.mjs');
@@ -49,11 +49,11 @@ const t0 = Date.now();
 const built = await buildAll({ root: join(root, `w${windowSeconds}`), windowSeconds, logTimings: true });
 const cohortFile = join(root, 'hosted-cohort.json');
 writeFileSync(cohortFile, readFileSync(join(built.root, 'vendor', 'cohort.json')));
-process.env.CC_COHORT_FILE = cohortFile; // the harness plays the hosted asker origin
+process.env.NEIGHBOR_COHORT_FILE = cohortFile; // the harness plays the hosted asker origin
 say(`built 11 Workers in ${Date.now() - t0} ms (query window ${windowSeconds} s)`);
 
 function timingsFrom(log) {
-  return [...log.matchAll(/cc-timing (\{[^}]*\})/g)].map((m) => JSON.parse(m[1]));
+  return [...log.matchAll(/neighbor-timing (\{[^}]*\})/g)].map((m) => JSON.parse(m[1]));
 }
 
 let failed = 0;
@@ -69,7 +69,7 @@ try {
       say(rep.text());
       const timings = timingsFrom(cluster.log());
       const maxMs = timings.reduce((m, t) => Math.max(m, t.ms), 0);
-      say(`\nprep step timings logged by the tallies (CC_LOG_TIMINGS; workerd clock is coarse, 1 ms steps): ${timings.length} steps, max ${maxMs} ms`);
+      say(`\nprep step timings logged by the tallies (NEIGHBOR_LOG_TIMINGS; workerd clock is coarse, 1 ms steps): ${timings.length} steps, max ${maxMs} ms`);
       summary.phases.flow = { ok: rep.ok, count, incident: incident?.incident_id, steps: rep.toJSON(), timings: { steps: timings.length, max_ms: maxMs } };
       const redact = (s) => s.replace(/("(?:input_share|salt|token|secret|private[_a-z]*)"\s*:\s*)(".*?"|\{.*?\})/g, '$1"[redacted]"');
       writeFileSync(join(outDir, 'flow-mcp-transcript.jsonl'), log.map((l) => redact(JSON.stringify(l))).join('\n') + '\n');

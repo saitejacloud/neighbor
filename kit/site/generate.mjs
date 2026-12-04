@@ -96,7 +96,7 @@ export function renderSite(def, outDir) {
       network: def.network,
       front_man: front.name,
       available: false,
-      reason: "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network.",
+      reason: "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network.",
     },
     theme: { primary: def.theme || "#1f4e5f" },
     linking: {
@@ -115,8 +115,8 @@ export function renderSite(def, outDir) {
     },
   };
   if (def.actions) manifest.actions = def.actions;
-  manifest.common_cause = {
-    schema: "common-cause-site/0.1",
+  manifest.neighbor = {
+    schema: "neighbor-site/0.1",
     id: def.id,
     role: def.role,
     origin: def.origin,
@@ -153,8 +153,8 @@ function renderPage(def, manifest) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(def.siteName)} | neighbor</title>
-<link rel="stylesheet" href="./cc-site/assistant.css">
-<script type="module" src="./cc-site/assistant-mount.js"></script>
+<link rel="stylesheet" href="./neighbor-site/assistant.css">
+<script type="module" src="./neighbor-site/assistant-mount.js"></script>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f2f2f2;padding:0 .25em}h1{color:${esc(manifest.theme.primary)}}</style>
 </head>
 <body>
@@ -244,7 +244,7 @@ async function main(argv) {
     const warnings = (r.build.stdout.match(/^WARNING: .*$/gm) || []);
     console.log(`${ok ? "OK  " : "FAIL"} ${site.id.padEnd(8)} ${r.def.network} (def: ${r.definitionFile})${warnings.length ? `, ${warnings.length} warning(s)` : ""}`);
     for (const p of r.problems) console.log(`     ${p}`);
-    if (!ok || warnings.length || process.env.CC_VERBOSE) {
+    if (!ok || warnings.length || process.env.NEIGHBOR_VERBOSE) {
       console.log(r.build.stdout.split("\n").map((l) => `     ${l}`).join("\n"));
       if (r.build.stderr) console.log(r.build.stderr);
     }

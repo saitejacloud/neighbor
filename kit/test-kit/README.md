@@ -1,19 +1,19 @@
 # test-kit: conformance checks for neighbor services
 
-`cc-conformance.mjs` checks a running responder, tally or vendor against
+`neighbor-conformance.mjs` checks a running responder, tally or vendor against
 [`../contract/CONTRACT.md`](../contract/CONTRACT.md) and prints PASS / FAIL per rule.
 It needs Node 22+ and nothing else (`ajv` is already a dev dependency of the repo).
 
 ```shell
 # a responder (add both tallies to also check the full submit path)
-node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711 \
+node kit/test-kit/neighbor-conformance.mjs responder http://127.0.0.1:8711 \
      --tally-a http://127.0.0.1:8731 --tally-b http://127.0.0.1:8732
 # a tally server
-node kit/test-kit/cc-conformance.mjs tally  http://127.0.0.1:8731
+node kit/test-kit/neighbor-conformance.mjs tally  http://127.0.0.1:8731
 # the vendor
-node kit/test-kit/cc-conformance.mjs vendor http://127.0.0.1:8720
+node kit/test-kit/neighbor-conformance.mjs vendor http://127.0.0.1:8720
 # machine-readable
-node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711 --json
+node kit/test-kit/neighbor-conformance.mjs responder http://127.0.0.1:8711 --json
 ```
 
 Exit code 0 = every check green, 1 = something failed, 2 = bad usage.
@@ -31,7 +31,7 @@ Responder (one fixed set of rules, from CONTRACT.md 2.1, 3.1, 3.2):
 
 | Check | Rule |
 |---|---|
-| `mcp-init`, `tools-list` | MCP Streamable HTTP at `POST /mcp`; exposes `cc_describe` and `cc_answer_query`; does **not** expose `cc_submit_share`, `cc_open_query` or `cc_get_result` to a browser agent |
+| `mcp-init`, `tools-list` | MCP Streamable HTTP at `POST /mcp`; exposes `neighbor_describe` and `neighbor_answer_query`; does **not** expose `neighbor_submit_share`, `neighbor_open_query` or `neighbor_get_result` to a browser agent |
 | `cors-expose`, `cors-preflight` | `Access-Control-Expose-Headers: Mcp-Session-Id`; preflight allows `content-type, mcp-session-id, mcp-protocol-version, accept`; allows the asker origin |
 | `describe` | public facts only; `signing_key` is 32 raw bytes, base64url; two tally origins listed |
 | `answer` | receipt shape; `query_hash` equals `sha256` of the canonical query bytes; 64-hex commitment; two tally acknowledgements with 16-hex `report_id` |
@@ -40,7 +40,7 @@ Responder (one fixed set of rules, from CONTRACT.md 2.1, 3.1, 3.2):
 | `replay` | the same `query_id` again returns `ALREADY_ANSWERED` and the original receipt |
 | `refuse-invalid` | each of the 10 invalid example queries is refused with `ok:false`, a `code` and a `reason`, and no receipt |
 
-Tally (2.2): `cc_open_query` shape and thresholds, `QUERY_BUDGET` on a repeat question,
+Tally (2.2): `neighbor_open_query` shape and thresholds, `QUERY_BUDGET` on a repeat question,
 `status: "open"` carries no share, a forged report is refused and does not change the count,
 unknown query refused. Vendor (2.3): green status page, raw changelog entry, forged evidence refused.
 

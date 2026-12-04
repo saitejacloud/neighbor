@@ -9,7 +9,7 @@
 // - A thrown handler error becomes HTTP 500: the caller must treat it as unknown outcome.
 // - Tools marked exposure "server" are hidden from, and refused for, browser callers
 //   (any request that carries an Origin header). Use them for server-to-server calls
-//   such as cc_submit_share; they still need their own authentication (signatures).
+//   such as neighbor_submit_share; they still need their own authentication (signatures).
 import { randomUUID } from "node:crypto";
 import Ajv from "ajv";
 
@@ -34,7 +34,7 @@ function annotationsFor(tool) {
 
 export class McpServer {
   /**
-   * :param name: server name for serverInfo, e.g. "cc-responder-r3".
+   * :param name: server name for serverInfo, e.g. "neighbor-responder-r3".
    * :param tools: array of {name, description, inputSchema, effect, exposure?, handler(args, ctx)}.
    *   exposure: "browser" (default; offered to browser and server callers) or "server".
    */
@@ -107,7 +107,7 @@ export class McpServer {
               description: t.description || "",
               inputSchema: t.inputSchema,
               annotations: annotationsFor(t),
-              _meta: { "common-cause/effect": t.effect },
+              _meta: { "neighbor/effect": t.effect },
             })),
           }),
         };
@@ -184,7 +184,7 @@ export class McpHttpClient {
 
   async init() {
     if (this.sessionId) return;
-    await this.rpc("initialize", { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: "cc-server", version: "0.1.0" } });
+    await this.rpc("initialize", { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: "neighbor-server", version: "0.1.0" } });
     await fetch(this.url, {
       method: "POST",
       headers: { "content-type": "application/json", "mcp-protocol-version": PROTOCOL_VERSION, ...(this.sessionId ? { "mcp-session-id": this.sessionId } : {}) },

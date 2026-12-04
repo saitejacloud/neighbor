@@ -14,10 +14,10 @@ import { startWranglerDev } from "./wrangler-dev.mjs";
 import { makeArgs, makeQuery, makeTally } from "../../vendor/test/helpers.mjs";
 import { specAvailable } from "../../kit/site/spec.mjs";
 
-// Needs wrangler (npm --prefix hosting ci) and the spec checkout (CC_SPEC_DIR) to build the bundle.
+// Needs wrangler (npm --prefix hosting ci) and the spec checkout (NEIGHBOR_SPEC_DIR) to build the bundle.
 const SKIP = !existsSync(path.join(HOSTING_DIR, "node_modules/wrangler/package.json"))
   ? "wrangler not installed (run npm --prefix hosting ci)"
-  : !specAvailable() ? "spec checkout not found (set CC_SPEC_DIR)" : false;
+  : !specAvailable() ? "spec checkout not found (set NEIGHBOR_SPEC_DIR)" : false;
 
 const cfg = loadHostingConfig();
 const ASKER = hostedOrigin(cfg, "asker");
@@ -50,7 +50,7 @@ const hostedArgs = (over = {}) => makeArgs({ tallies, query: makeQuery({ asker: 
 
 before(async () => {
   if (SKIP) return;
-  const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), "vendor", "--dev-keys"], { env: { ...process.env, CC_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
+  const b = spawnSync(process.execPath, [path.join(HOSTING_DIR, "build.mjs"), "vendor", "--dev-keys"], { env: { ...process.env, NEIGHBOR_HOSTING_KEY_DIR: keyDir }, encoding: "utf8" });
   assert.equal(b.status, 0, b.stderr);
   configs = [path.join(HOSTING_DIR, "dist/vendor/wrangler.json"), ...tallies.map(stubConfig)];
   dev = await startWranglerDev({ configs, persistTo: persist });
@@ -65,7 +65,7 @@ test("static: vendor pages, public agent files with CORS *, runtime CSP, no loca
   const manifest = await fetch(`${dev.base}/agent-manifest.json`);
   assert.equal(manifest.headers.get("access-control-allow-origin"), "*");
   const text = await manifest.text();
-  assert.ok(text.includes(VENDOR) && !/cc\.localhost/.test(text));
+  assert.ok(text.includes(VENDOR) && !/neighbor\.localhost/.test(text));
   assert.equal((await fetch(`${dev.base}/assistant.html`)).status, 200);
   assert.equal((await fetch(`${dev.base}/changelog`)).status, 200);
   const sw = await fetch(`${dev.base}/runtime/sandbox-worker.js`);
@@ -75,8 +75,8 @@ test("static: vendor pages, public agent files with CORS *, runtime CSP, no loca
   assert.equal((await fetch(`${dev.base}/.dev.vars`)).status, 404);
 });
 
-test("well-known file carries the public half of the CC_SIGNING_KEY secret", { skip: SKIP }, async () => {
-  const wk = await (await fetch(`${dev.base}/.well-known/common-cause.json`)).json();
+test("well-known file carries the public half of the NEIGHBOR_SIGNING_KEY secret", { skip: SKIP }, async () => {
+  const wk = await (await fetch(`${dev.base}/.well-known/neighbor.json`)).json();
   const der = Buffer.from(readFileSync(path.join(keyDir, "vendor.ed25519.pkcs8.b64u"), "utf8").trim(), "base64url");
   const x = createPublicKey(createPrivateKey({ key: der, format: "der", type: "pkcs8" })).export({ format: "jwk" }).x;
   assert.deepEqual([wk.id, wk.origin, wk.signing_key], ["vendor", VENDOR, x]);

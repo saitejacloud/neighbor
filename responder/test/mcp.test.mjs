@@ -35,18 +35,18 @@ test("initialize, notifications/initialized, tools/list: two tools with effect l
     assert.equal(note.status, 202);
     const list = await (await rpc(s.base, "tools/list", {}, { id: 2 })).json();
     const tools = Object.fromEntries(list.result.tools.map((t) => [t.name, t]));
-    assert.deepEqual(Object.keys(tools).sort(), ["cc_answer_query", "cc_describe"]);
-    assert.equal(tools.cc_describe._meta.effect, "read");
-    assert.equal(tools.cc_answer_query._meta.effect, "write");
-    assert.equal(tools.cc_answer_query.inputSchema.properties.query.properties.schema.const, "common-cause-query/0.1");
-    assert.deepEqual(toolList().map((t) => t.name), ["cc_describe", "cc_answer_query"]);
+    assert.deepEqual(Object.keys(tools).sort(), ["neighbor_answer_query", "neighbor_describe"]);
+    assert.equal(tools.neighbor_describe._meta.effect, "read");
+    assert.equal(tools.neighbor_answer_query._meta.effect, "write");
+    assert.equal(tools.neighbor_answer_query.inputSchema.properties.query.properties.schema.const, "neighbor-query/0.1");
+    assert.deepEqual(toolList().map((t) => t.name), ["neighbor_describe", "neighbor_answer_query"]);
   } finally { await s.close(); }
 });
 
 test("tools/call: text content and structuredContent hold the same JSON", async () => {
   const s = await boot("r3", {});
   try {
-    const r = await (await rpc(s.base, "tools/call", { name: "cc_describe", arguments: {} })).json();
+    const r = await (await rpc(s.base, "tools/call", { name: "neighbor_describe", arguments: {} })).json();
     assert.equal(r.result.content.length, 1);
     assert.equal(r.result.content[0].type, "text");
     assert.deepEqual(JSON.parse(r.result.content[0].text), r.result.structuredContent);
@@ -66,7 +66,7 @@ test("full flow over HTTP: 7 responder servers, 2 stub tallies, browser-style CO
       assert.equal(pre.status, 204);
       assert.equal(pre.headers.get("access-control-allow-origin"), ASKER);
       assert.match(pre.headers.get("access-control-allow-headers"), /mcp-session-id/);
-      const out = await (await rpc(s.base, "tools/call", { name: "cc_answer_query", arguments: { query: DEMO_QUERY } }, { headers: { origin: ASKER } })).json();
+      const out = await (await rpc(s.base, "tools/call", { name: "neighbor_answer_query", arguments: { query: DEMO_QUERY } }, { headers: { origin: ASKER } })).json();
       const receipt = out.result.structuredContent;
       assert.equal(receipt.status, "submitted");
       assert.equal(receipt.responder_id, s.responder.config.id);
@@ -78,7 +78,7 @@ test("full flow over HTTP: 7 responder servers, 2 stub tallies, browser-style CO
 test("a refusal is returned as a normal result with ok:false and a code", async () => {
   const s = await boot("r1", {});
   try {
-    const out = await (await rpc(s.base, "tools/call", { name: "cc_answer_query", arguments: { query: { ...DEMO_QUERY, field: "x" } } })).json();
+    const out = await (await rpc(s.base, "tools/call", { name: "neighbor_answer_query", arguments: { query: { ...DEMO_QUERY, field: "x" } } })).json();
     assert.equal(out.result.structuredContent.ok, false);
     assert.equal(out.result.structuredContent.code, "INVALID_QUERY");
     assert.ok(!out.result.isError);
@@ -90,7 +90,7 @@ test("an internal failure is a JSON-RPC error that does not echo internals", asy
   responder.answerQuery = async () => { throw new Error("secret /home/path detail"); };
   const h = await startResponderServer(responder, { port: 0 });
   try {
-    const r = await rpc(`http://127.0.0.1:${h.port}`, "tools/call", { name: "cc_answer_query", arguments: { query: DEMO_QUERY } });
+    const r = await rpc(`http://127.0.0.1:${h.port}`, "tools/call", { name: "neighbor_answer_query", arguments: { query: DEMO_QUERY } });
     const text = await r.text();
     assert.ok(JSON.parse(text).error);
     assert.ok(!text.includes("secret"));
@@ -100,7 +100,7 @@ test("an internal failure is a JSON-RPC error that does not echo internals", asy
 test("unknown tool, unknown method, bad JSON, batches, wrong verb", async () => {
   const s = await boot("r1", {});
   try {
-    assert.equal((await (await rpc(s.base, "tools/call", { name: "cc_get_result", arguments: {} })).json()).error.code, -32602);
+    assert.equal((await (await rpc(s.base, "tools/call", { name: "neighbor_get_result", arguments: {} })).json()).error.code, -32602);
     assert.equal((await (await rpc(s.base, "resources/list", {})).json()).error.code, -32601);
     const bad = await fetch(`${s.base}/mcp`, { method: "POST", body: "{nope" });
     assert.equal(bad.status, 400);
@@ -132,16 +132,16 @@ test("origins: other browser origins and other Host names are refused", async ()
   } finally { await s.close(); }
 });
 
-test("/.well-known/common-cause.json publishes the public key and no private data", async () => {
+test("/.well-known/neighbor.json publishes the public key and no private data", async () => {
   const s = await boot("r2", {});
   try {
-    const r = await fetch(`${s.base}/.well-known/common-cause.json`);
+    const r = await fetch(`${s.base}/.well-known/neighbor.json`);
     const j = await r.json();
     assert.equal(j.id, "r2");
     assert.equal(j.signing_key, s.responder.publicKey);
     assert.equal(j.role, "responder");
-    assert.equal(j.origin, "http://r2.cc.localhost:8712");
-    assert.equal(j.schema, "common-cause-wellknown/0.1");
+    assert.equal(j.origin, "http://r2.neighbor.localhost:8712");
+    assert.equal(j.schema, "neighbor-wellknown/0.1");
     assert.deepEqual(Object.keys(j), ["schema", "id", "role", "origin", "signing_key"]);
     assert.equal(r.headers.get("access-control-allow-origin"), "*");
     assert.equal((await fetch(`${s.base}/nope`)).status, 404);
@@ -167,7 +167,7 @@ test("binds only to 127.0.0.1", async () => {
   try {
     const ifaces = (await import("node:os")).networkInterfaces();
     const other = Object.values(ifaces).flat().find((i) => i && !i.internal && i.family === "IPv4");
-    if (other) await assert.rejects(fetch(`http://${other.address}:${new URL(s.base).port}/.well-known/common-cause.json`, { signal: AbortSignal.timeout(1000) }));
+    if (other) await assert.rejects(fetch(`http://${other.address}:${new URL(s.base).port}/.well-known/neighbor.json`, { signal: AbortSignal.timeout(1000) }));
   } finally { await s.close(); }
 });
 

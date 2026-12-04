@@ -211,7 +211,7 @@ $("agent-open").addEventListener("click", () => {
   // opened by window.open without noopener starts with a copy of this tab's sessionStorage.
   // The assistant only fills the box; the visitor presses Send with their own key.
   const msg = $("agent-message").textContent;
-  try { sessionStorage.setItem("cc-handoff-message", msg); } catch { /* storage blocked: the message is still copied above */ }
+  try { sessionStorage.setItem("neighbor-handoff-message", msg); } catch { /* storage blocked: the message is still copied above */ }
   window.open("/assistant.html", "_blank");
   state.agentOpened = true;
 });
@@ -261,7 +261,7 @@ function renderCount(c) {
     `p = 2^64 - 2^32 + 1     = ${FIELD64_P}\n` +
     `count = (a + b) mod p   = ${(av + bv) % FIELD64_P}\n\n` +
     `Each share alone looks random. Both results are for query_hash ${a.query_hash}.\n` +
-    `Both tally signatures verified (Ed25519, keys from each tally's /.well-known/common-cause.json).`;
+    `Both tally signatures verified (Ed25519, keys from each tally's /.well-known/neighbor.json).`;
 }
 
 function renderChangelog(cl) {

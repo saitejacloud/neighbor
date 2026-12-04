@@ -24,7 +24,7 @@ const waitReleased = async (qid) => {
 };
 
 test("honest demo: 7 submit, 4 yes -> both release, count 4, filing allowed", async () => {
-  const q = makeQuery({ asker: "http://asker-demo.cc.localhost:8700" });
+  const q = makeQuery({ asker: "http://asker-demo.neighbor.localhost:8700" });
   const [oa, ob] = await p.open(q);
   assert.deepEqual([oa.ok, ob.ok, oa.n_min, oa.k, oa.cohort_size], [true, true, 5, 3, 7]);
   assert.equal(oa.closes_at, "2026-12-15T09:17:37Z"); // fake clock at open + 180 s
@@ -56,7 +56,7 @@ test("honest demo: 7 submit, 4 yes -> both release, count 4, filing allowed", as
 });
 
 test("below minimum cohort: 4 submit, deadline passes -> both withhold, no share", async () => {
-  const q = makeQuery({ asker: "http://asker-few.cc.localhost:8700" });
+  const q = makeQuery({ asker: "http://asker-few.neighbor.localhost:8700" });
   await p.open(q);
   for (const rid of ["r1", "r2", "r3", "r4"]) await p.answer(q, rid, 1);
   const [openA] = await p.results(q.query_id);
@@ -74,7 +74,7 @@ test("below minimum cohort: 4 submit, deadline passes -> both withhold, no share
 });
 
 test("exactly n_min (5) after deadline releases; count 2 releases but filing not allowed", async () => {
-  const q = makeQuery({ asker: "http://asker-five.cc.localhost:8700" });
+  const q = makeQuery({ asker: "http://asker-five.neighbor.localhost:8700" });
   await p.open(q);
   for (const [rid, bit] of [["r1", 1], ["r2", 1], ["r3", 0], ["r4", 0], ["r5", 0]]) await p.answer(q, rid, bit);
   const saved = p.clock.t;
@@ -87,7 +87,7 @@ test("exactly n_min (5) after deadline releases; count 2 releases but filing not
 });
 
 test("duplicates and replays are rejected", async () => {
-  const q = makeQuery({ asker: "http://asker-dup.cc.localhost:8700" });
+  const q = makeQuery({ asker: "http://asker-dup.neighbor.localhost:8700" });
   await p.open(q);
   const first = await p.answer(q, "r3", 1);
   assert.equal(first.ackA.ok, true);
@@ -99,7 +99,7 @@ test("duplicates and replays are rejected", async () => {
   assert.equal(second.ackA.code, "DUPLICATE");
   assert.equal(second.ackB.code, "DUPLICATE");
   // replay of r3's envelope into another query: query fields are signed, so it fails
-  const q2 = makeQuery({ asker: "http://asker-dup2.cc.localhost:8700" });
+  const q2 = makeQuery({ asker: "http://asker-dup2.neighbor.localhost:8700" });
   await p.open(q2);
   const moved = { ...first.built.reports[0], query_id: q2.query_id, query_hash: queryHash(q2) };
   assert.equal((await p.submit("tally-a", moved)).code, "BAD_SIGNATURE");
@@ -111,7 +111,7 @@ test("duplicates and replays are rejected", async () => {
 });
 
 test("malformed shares and envelopes are rejected; invalid proofs are dropped at prep", async () => {
-  const q = makeQuery({ asker: "http://asker-bad.cc.localhost:8700" });
+  const q = makeQuery({ asker: "http://asker-bad.neighbor.localhost:8700" });
   await p.open(q);
   const key = p.responderKeys.get("r1");
   const resign = (r, privateKey = key) => { const { sig, ...rest } = r; return { ...rest, sig: signB64u(privateKey, signedBytes(rest)) }; };
@@ -152,19 +152,19 @@ test("malformed shares and envelopes are rejected; invalid proofs are dropped at
 });
 
 test("query rules: schema, budget, id conflict, idempotent open", async () => {
-  const bad = await p.askerCall("tally-a", "cc_open_query", { query: { ...makeQuery(), field: "free text" } });
+  const bad = await p.askerCall("tally-a", "neighbor_open_query", { query: { ...makeQuery(), field: "free text" } });
   assert.equal(bad.code, "INVALID_QUERY");
-  const q = makeQuery({ asker: "http://asker-budget.cc.localhost:8700" });
-  const o1 = await p.askerCall("tally-a", "cc_open_query", { query: q });
-  assert.deepEqual(await p.askerCall("tally-a", "cc_open_query", { query: q }), o1);
-  assert.equal((await p.askerCall("tally-a", "cc_open_query", { query: { ...q, baseline_hours: 24 } })).code, "QUERY_ID_CONFLICT");
-  assert.equal((await p.askerCall("tally-a", "cc_open_query", { query: makeQuery({ asker: q.asker }) })).code, "QUERY_BUDGET");
-  assert.equal((await p.askerCall("tally-a", "cc_open_query", { query: makeQuery({ asker: q.asker, deviation: "null_rate" }) })).ok, true);
+  const q = makeQuery({ asker: "http://asker-budget.neighbor.localhost:8700" });
+  const o1 = await p.askerCall("tally-a", "neighbor_open_query", { query: q });
+  assert.deepEqual(await p.askerCall("tally-a", "neighbor_open_query", { query: q }), o1);
+  assert.equal((await p.askerCall("tally-a", "neighbor_open_query", { query: { ...q, baseline_hours: 24 } })).code, "QUERY_ID_CONFLICT");
+  assert.equal((await p.askerCall("tally-a", "neighbor_open_query", { query: makeQuery({ asker: q.asker }) })).code, "QUERY_BUDGET");
+  assert.equal((await p.askerCall("tally-a", "neighbor_open_query", { query: makeQuery({ asker: q.asker, deviation: "null_rate" }) })).ok, true);
   // the budget is keyed on issued_at: a query 25 h later is allowed again
-  assert.equal((await p.askerCall("tally-a", "cc_open_query", { query: makeQuery({ asker: q.asker, issued_at: "2026-12-16T10:14:27Z" }) })).ok, true);
+  assert.equal((await p.askerCall("tally-a", "neighbor_open_query", { query: makeQuery({ asker: q.asker, issued_at: "2026-12-16T10:14:27Z" }) })).ok, true);
 });
 
-test("browser boundary: CORS for the asker only, cc_submit_share hidden from browsers, internal endpoints locked", async () => {
+test("browser boundary: CORS for the asker only, neighbor_submit_share hidden from browsers, internal endpoints locked", async () => {
   const url = p.urls["tally-a"];
   const pre = await fetch(`${url}/mcp`, { method: "OPTIONS", headers: { Origin: ASKER, "Access-Control-Request-Method": "POST" } });
   assert.equal(pre.headers.get("access-control-allow-origin"), ASKER);
@@ -172,19 +172,19 @@ test("browser boundary: CORS for the asker only, cc_submit_share hidden from bro
   const evil = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: "null", "content-type": "application/json" }, body: "{}" });
   assert.equal(evil.status, 403);
   // another site may ask, but only in its own name
-  const other = "http://other-asker.cc.localhost:8700";
+  const other = "http://other-asker.neighbor.localhost:8700";
   const openAs = async (origin, query) => (await (await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: origin, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "cc_open_query", arguments: { query } } }) })).json()).result.structuredContent;
+    body: JSON.stringify({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "neighbor_open_query", arguments: { query } } }) })).json()).result.structuredContent;
   assert.equal((await openAs(other, makeQuery({ asker: ASKER }))).code, "ASKER_ORIGIN_MISMATCH");
   assert.equal((await openAs(other, makeQuery({ asker: other }))).ok, true);
   const list = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: ASKER, "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
   const names = (await list.json()).result.tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["cc_get_result", "cc_open_query"]);
+  assert.deepEqual(names, ["neighbor_get_result", "neighbor_open_query"]);
   const call = await fetch(`${url}/mcp`, { method: "POST", headers: { Origin: ASKER, "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "cc_submit_share", arguments: { report: {} } } }) });
+    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "neighbor_submit_share", arguments: { report: {} } } }) });
   assert.ok((await call.json()).error);
-  const wk = await (await fetch(`${url}/.well-known/common-cause.json`)).json();
+  const wk = await (await fetch(`${url}/.well-known/neighbor.json`)).json();
   assert.equal(wk.id, "tally-a");
   assert.equal(wk.signing_key, p.a.wellKnown.signing_key);
   const hb = p.urls["tally-b"];
@@ -194,13 +194,13 @@ test("browser boundary: CORS for the asker only, cc_submit_share hidden from bro
   assert.equal(fromBrowser.status, 404);
   const badHost = await new Promise((resolve, reject) => {
     const u = new URL(url);
-    http.get({ host: u.hostname, port: u.port, path: "/.well-known/common-cause.json", headers: { Host: "attacker.example" } },
+    http.get({ host: u.hostname, port: u.port, path: "/.well-known/neighbor.json", headers: { Host: "attacker.example" } },
       (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject);
   });
   assert.equal(badHost, 421); // DNS-rebinding guard
   const proxied = await new Promise((resolve, reject) => {
     const u = new URL(url);
-    http.get({ host: u.hostname, port: u.port, path: "/.well-known/common-cause.json", headers: { Host: "tally-a.cc.localhost:8731" } },
+    http.get({ host: u.hostname, port: u.port, path: "/.well-known/neighbor.json", headers: { Host: "tally-a.neighbor.localhost:8731" } },
       (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject);
   });
   assert.equal(proxied, 200); // the public cohort host:port, as a front proxy forwards it

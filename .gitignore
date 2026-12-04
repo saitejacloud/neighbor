@@ -19,6 +19,6 @@ target/
 vdaf-verify-key
 tally-link-token
 # Scratch from local runs
-cc-logs/
+neighbor-logs/
 .wrangler/
 .dev.vars

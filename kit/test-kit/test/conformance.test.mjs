@@ -27,7 +27,7 @@ test('conformance: a responder that leaks the bit or omits CORS exposure is caug
       const chunks = []; for await (const c of req) chunks.push(c);
       const up = await fetch(target + req.url, { method: req.method, headers: { 'content-type': 'application/json', accept: 'application/json', ...(req.headers['mcp-session-id'] ? { 'mcp-session-id': req.headers['mcp-session-id'] } : {}) }, body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? undefined : Buffer.concat(chunks) });
       let body = await up.text();
-      try { const j = JSON.parse(body); const sc = j.result && j.result.structuredContent; if (sc && sc.schema === 'common-cause-receipt/0.1') { sc.bit = 1; j.result.content[0].text = JSON.stringify(sc); body = JSON.stringify(j); } } catch { /* not json */ }
+      try { const j = JSON.parse(body); const sc = j.result && j.result.structuredContent; if (sc && sc.schema === 'neighbor-receipt/0.1') { sc.bit = 1; j.result.content[0].text = JSON.stringify(sc); body = JSON.stringify(j); } } catch { /* not json */ }
       const h = Object.fromEntries(up.headers); delete h['access-control-expose-headers']; delete h['content-length']; delete h['content-encoding'];
       res.writeHead(up.status, h); res.end(body);
     });

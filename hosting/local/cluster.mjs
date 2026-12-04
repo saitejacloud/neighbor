@@ -10,7 +10,7 @@ import { DEPLOY_ORDER, bindingName } from "../lib/bindings.mjs";
 import { startWranglerDev } from "../test/wrangler-dev.mjs";
 
 /**
- * Build every origin. Keys come from CC_HOSTING_KEY_DIR (set it before importing build.mjs's
+ * Build every origin. Keys come from NEIGHBOR_HOSTING_KEY_DIR (set it before importing build.mjs's
  * key module: keys.mjs reads it at import), so the tallies pin the same responder keys.
  * :returns: { root, configs: {id: wrangler.json path}, origins: {id: hosted origin} }
  */
@@ -21,7 +21,7 @@ export async function buildAll({ root = mkdtempSync(path.join(tmpdir(), "neighbo
   const origins = {};
   for (const id of DEPLOY_ORDER) {
     const tally = id.startsWith("tally-");
-    const extraVars = tally ? { CC_QUERY_WINDOW_SECONDS: String(windowSeconds), ...(logTimings ? { CC_LOG_TIMINGS: "1" } : {}) } : {};
+    const extraVars = tally ? { NEIGHBOR_QUERY_WINDOW_SECONDS: String(windowSeconds), ...(logTimings ? { NEIGHBOR_LOG_TIMINGS: "1" } : {}) } : {};
     const outDir = path.join(root, id);
     await build(id, { devKeys: true, outDir, extraVars });
     configs[id] = path.join(outDir, "wrangler.json");

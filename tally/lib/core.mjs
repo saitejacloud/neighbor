@@ -9,7 +9,7 @@ import { rebuildInputShare, decodeNonce, prepInit, encodePrepShare, decodePrepSh
   prepFinish, aggregate } from "./vdaf.mjs";
 import { signB64u, verifyB64u } from "./sign.mjs";
 
-const STATE_SCHEMA = "common-cause-tally-state/0.1";
+const STATE_SCHEMA = "neighbor-tally-state/0.1";
 export const DEFAULT_WINDOW_MS = 180_000;
 export const BUDGET_MS = 24 * 3600_000;
 const HELPER_WAIT_MS = 3000;
@@ -48,7 +48,7 @@ export class Tally {
     this.seenNonces = new Set();
   }
 
-  // ---- cc_open_query --------------------------------------------------------------
+  // ---- neighbor_open_query --------------------------------------------------------------
   openQuery({ query } = {}) {
     if (!this.validateQuery(query)) return refuse("INVALID_QUERY", "The query does not match query.schema.json.");
     const hash = queryHash(query);
@@ -57,7 +57,7 @@ export class Tally {
       if (existing.hash !== hash) return refuse("QUERY_ID_CONFLICT", "This query_id is already open with different contents.");
       return this.#openReply(existing);
     }
-    // The window runs on this tally's clock from the cc_open_query call (CONTRACT.md 5.1),
+    // The window runs on this tally's clock from the neighbor_open_query call (CONTRACT.md 5.1),
     // so the demo's fixed issued_at (2026-12-15) works on any real date.
     const issuedMs = Date.parse(query.issued_at);
     const closesMs = this.now() + this.windowMs;
@@ -82,14 +82,14 @@ export class Tally {
     return q.status === "open" && this.now() < q.closesMs;
   }
 
-  // ---- cc_submit_share (responders, server-to-server) ------------------------------
+  // ---- neighbor_submit_share (responders, server-to-server) ------------------------------
   async submitShare({ report } = {}) {
     if (!report || typeof report !== "object" || Array.isArray(report)) return refuse("MALFORMED_REPORT", "report must be an object.");
     const keys = Object.keys(report);
     const want = [...REPORT_KEYS, "sig"];
     if (keys.length !== want.length || !want.every((k) => keys.includes(k))) return refuse("MALFORMED_REPORT", "report must have exactly the envelope fields.");
     const { schema, query_id, query_hash, responder_id, report_id, nonce, public_share, commitment, sent_at, sig } = report;
-    if (schema !== "common-cause-report/0.1" || typeof query_id !== "string" || typeof responder_id !== "string"
+    if (schema !== "neighbor-report/0.1" || typeof query_id !== "string" || typeof responder_id !== "string"
       || typeof report_id !== "string" || !HEX16.test(report_id) || typeof commitment !== "string" || !HEX64.test(commitment)
       || public_share !== "" || typeof sent_at !== "string" || !UTC.test(sent_at) || typeof query_hash !== "string") {
       return refuse("MALFORMED_REPORT", "An envelope field has the wrong form.");
@@ -117,7 +117,7 @@ export class Tally {
       nonceBytes = decodeNonce(nonce);
       share = await rebuildInputShare(report.input_share, this.aggregatorId);
     } catch (err) {
-      return refuse("MALFORMED_SHARE", `The input share is not valid cc-share-json/0 for this tally (${err.message}).`);
+      return refuse("MALFORMED_SHARE", `The input share is not valid neighbor-share-json/0 for this tally (${err.message}).`);
     }
     // State may have changed during the awaits above.
     if (!this.#acceptingShares(q)) return refuse("QUERY_CLOSED", "The query is closed.");
@@ -143,7 +143,7 @@ export class Tally {
     return false;
   }
 
-  // ---- cc_get_result --------------------------------------------------------------
+  // ---- neighbor_get_result --------------------------------------------------------------
   async getResult({ query_id } = {}) {
     const q = this.queries.get(query_id);
     if (!q) return refuse("UNKNOWN_QUERY", "No query with this query_id on this tally.");
@@ -274,7 +274,7 @@ export class Tally {
   }
 
   // ---- state (storage backend): queries, received reports, budget, used ids ---------
-  // Node: one JSON file (CC_STATE_DIR). Worker: the Durable Object's SQLite storage.
+  // Node: one JSON file (NEIGHBOR_STATE_DIR). Worker: the Durable Object's SQLite storage.
   stateDoc() {
     return {
       schema: STATE_SCHEMA, id: this.id,

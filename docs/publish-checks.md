@@ -11,7 +11,7 @@ Run before the first push. Re-run `gitleaks git` and the greps below if anything
 - No private keys, tokens, `.env` files or key files are in any commit. Checked by searching every commit for
   PEM headers, PKCS8 prefixes, JWK `d` values, GitHub/AWS/Slack/OpenAI/Google token patterns, and for any added
   file named `*.pem`, `*.key`, `.keys`, `.state`, `vdaf-verify-key`, `tally-link-token`.
-- The services create their keys on first start in `<service>/.keys/` (or `CC_KEY_DIR`, a temp dir in all test and
+- The services create their keys on first start in `<service>/.keys/` (or `NEIGHBOR_KEY_DIR`, a temp dir in all test and
   e2e runs). Those paths, `*.pem`, `*.key`, `.state/`, `.dev.vars` are in `.gitignore`. The one test that
   mentions `BEGIN PRIVATE KEY` only checks that the file the service wrote starts with it.
 - Test-run signing keys are generated fresh per run and never committed; none are labelled "test keys" because none exist in the repo.
@@ -37,4 +37,4 @@ product names, e-mail addresses, local machine and assistant paths, and personal
 
 - Largest committed file: `runtime/generated/agent-runner.bundle.js` (1.5 MB, vendored). No file over 5 MB.
 - `node_modules/` is not committed. `npm ci && npm test` passes from a fresh clone (`git clone`, no other setup; two tests that need
-  the spec checkout skip with a message when it is absent, and pass with `CC_SPEC_DIR` set).
+  the spec checkout skip with a message when it is absent, and pass with `NEIGHBOR_SPEC_DIR` set).

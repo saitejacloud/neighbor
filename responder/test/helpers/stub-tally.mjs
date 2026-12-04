@@ -1,4 +1,4 @@
-// A stand-in for S3's tallies: implements the contract's cc_submit_share over MCP HTTP,
+// A stand-in for S3's tallies: implements the contract's neighbor_submit_share over MCP HTTP,
 // plus a helper that runs the real Prio3Count preparation over what it received, so tests
 // prove the shares a responder sends are valid and add up to the right count.
 import { createServer } from "node:http";
@@ -21,7 +21,7 @@ export async function startStubTally(name, { responderKeys = {}, failWith } = {}
     };
     if (msg.method === "initialize") return reply({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name, version: "stub" } }, { "mcp-session-id": randomUUID() });
     if (msg.id === undefined) { res.writeHead(202); return res.end(); }
-    if (msg.method === "tools/call" && msg.params.name === "cc_submit_share") {
+    if (msg.method === "tools/call" && msg.params.name === "neighbor_submit_share") {
       const report = msg.params.arguments.report;
       calls.push(report);
       if (typeof failWith === "function" ? failWith(report) : failWith) {

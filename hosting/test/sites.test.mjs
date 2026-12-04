@@ -10,7 +10,7 @@ import { DEPLOY_ORDER } from "../lib/bindings.mjs";
 import { hostedOrigin, loadHostingConfig } from "../lib/config.mjs";
 import { specAvailable } from "../../kit/site/spec.mjs";
 
-const SKIP = specAvailable() ? false : "spec checkout not found (set CC_SPEC_DIR)";
+const SKIP = specAvailable() ? false : "spec checkout not found (set NEIGHBOR_SPEC_DIR)";
 const cfg = loadHostingConfig();
 const root = mkdtempSync(path.join(tmpdir(), "neighbor-sites-"));
 
@@ -19,7 +19,7 @@ for (const id of DEPLOY_ORDER) {
     const assetsDir = path.join(root, id);
     const { publicPaths } = await buildAssets(id, { cfg, assetsDir, port: PORTED[id] });
     const has = (rel) => existsSync(path.join(assetsDir, rel));
-    for (const rel of ["agent-manifest.json", "agent-mcp.json", "links.json", "assistant.html", ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json", "runtime/index.js", "runtime/sandbox-worker.js", "cc-site/assistant-mount.js"]) {
+    for (const rel of ["agent-manifest.json", "agent-mcp.json", "links.json", "assistant.html", ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json", "runtime/index.js", "runtime/sandbox-worker.js", "neighbor-site/assistant-mount.js"]) {
       assert.ok(has(rel), `${id}: ${rel}`);
     }
     assert.ok(readdirSync(assetsDir).some((f) => f.endsWith(".network.json")), `${id}: network JSON`);

@@ -9,7 +9,7 @@ import { McpClient } from "./mcp-client.mjs";
 import { buildReports, makeCommitment, nowIso } from "./report.mjs";
 import { AnswerStore } from "./store.mjs";
 
-const SCHEMA_ID = "common-cause-query/0.1";
+const SCHEMA_ID = "neighbor-query/0.1";
 const refuse = (code, reason, extra = {}) => ({ ok: false, reason, code, ...extra });
 
 /**
@@ -50,7 +50,7 @@ export function createResponder(config, {
 
   async function submitTo(tallyId, envelope) {
     try {
-      const r = await clients[tallyId].callTool("cc_submit_share", { report: envelope });
+      const r = await clients[tallyId].callTool("neighbor_submit_share", { report: envelope });
       if (r?.ok === true && r.tally === tallyId && r.report_id === envelope.report_id && typeof r.ack_sig === "string") {
         return { tally: tallyId, report_id: r.report_id, ack_sig: r.ack_sig };
       }
@@ -64,7 +64,7 @@ export function createResponder(config, {
     const acked = config.tallies.map((t) => entry.acks[t.id]).filter(Boolean);
     const status = acked.length === config.tallies.length ? "submitted" : acked.length ? "partial" : "failed";
     const receipt = {
-      ok: true, schema: "common-cause-receipt/0.1", query_id: query.query_id, query_hash: entry.query_hash,
+      ok: true, schema: "neighbor-receipt/0.1", query_id: query.query_id, query_hash: entry.query_hash,
       responder_id: config.id, commitment: entry.commitment, status,
       tallies: acked.map((a) => ({ tally: a.tally, report_id: a.report_id, ack_sig: a.ack_sig })),
       submitted_at: nowIso(now()),
@@ -110,7 +110,7 @@ export function createResponder(config, {
     }
     if (!validateQuery(query)) {
       const e = validateQuery.errors[0];
-      return refuse("INVALID_QUERY", `The query does not match common-cause-query/0.1: ${e.instancePath || "(root)"} ${e.message}.`);
+      return refuse("INVALID_QUERY", `The query does not match neighbor-query/0.1: ${e.instancePath || "(root)"} ${e.message}.`);
     }
     if (query.since > query.issued_at) return refuse("INVALID_QUERY", "The query's since time is after its issued_at time.");
     if (query.feed_id !== config.feedId) return refuse("INVALID_QUERY", "This responder does not serve that feed.");

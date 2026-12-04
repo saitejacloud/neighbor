@@ -30,7 +30,7 @@ export function startResponderServer(responder, { host = "127.0.0.1", port = res
   const cfg = responder.config;
   const app = createResponderApp({
     responder, querySchema: loadQuerySchema(), allowedOrigins,
-    allowedHosts: new Set([`${cfg.id}.cc.localhost`, "127.0.0.1", "localhost", "[::1]", ...extraHosts]),
+    allowedHosts: new Set([`${cfg.id}.neighbor.localhost`, "127.0.0.1", "localhost", "[::1]", ...extraHosts]),
     assets: siteDir ? siteAssets(siteDir) : null,
   });
   const server = createNodeServer(app);

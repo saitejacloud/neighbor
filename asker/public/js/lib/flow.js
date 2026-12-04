@@ -85,9 +85,9 @@ export class AskerFlow {
     this.onEvent({ type: "query", query, canonical: canonicalQuery(query), query_hash: this.queryHash });
     const out = {};
     for (const t of this.cohort.tallies) {
-      const r = await this.contact(t.origin, `Tally ${t.id.slice(-1).toUpperCase()}`, "register the query (it closes 180 s after issue)", "cc_open_query", { query });
+      const r = await this.contact(t.origin, `Tally ${t.id.slice(-1).toUpperCase()}`, "register the query (it closes 180 s after issue)", "neighbor_open_query", { query });
       if (r.declined) throw new Error(`You declined ${t.id}; the count needs both tallies.`);
-      out[t.id] = await r.client.call("cc_open_query", { query }, { consent: r.decision, summarize: (o) => `query open until ${o.closes_at}` });
+      out[t.id] = await r.client.call("neighbor_open_query", { query }, { consent: r.decision, summarize: (o) => `query open until ${o.closes_at}` });
       this.onEvent({ type: "tally-open", tally: t.id, result: out[t.id] });
     }
     return out;
@@ -98,14 +98,14 @@ export class AskerFlow {
     const query = this.query;
     const decisions = [];
     for (const r of this.cohort.responders) {
-      const c = await this.contact(r.origin, r.name, "ask one yes/no question; it returns a receipt only", "cc_answer_query", { query });
+      const c = await this.contact(r.origin, r.name, "ask one yes/no question; it returns a receipt only", "neighbor_answer_query", { query });
       decisions.push([r, c]);
       this.onEvent({ type: "responder-consent", responder: r.id, declined: !!c.declined });
     }
     const results = await Promise.all(decisions.map(async ([r, c]) => {
       if (c.declined) return { responder: r.id, name: r.name, status: "declined" };
       try {
-        const receipt = await c.client.call("cc_answer_query", { query }, {
+        const receipt = await c.client.call("neighbor_answer_query", { query }, {
           consent: c.decision,
           summarize: (o) => o.ok === false
             ? (o.code === "ALREADY_ANSWERED" && o.receipt ? `already answered; original receipt returned, status ${o.receipt.status}` : `refused: ${o.code}`)
@@ -138,7 +138,7 @@ export class AskerFlow {
     const query_id = this.query.query_id;
     const consents = {};
     for (const t of this.cohort.tallies) {
-      const r = await this.contact(t.origin, `Tally ${t.id.slice(-1).toUpperCase()}`, "read the result for this query (polled until it closes)", "cc_get_result", { query_id }, { needsDiscovery: false });
+      const r = await this.contact(t.origin, `Tally ${t.id.slice(-1).toUpperCase()}`, "read the result for this query (polled until it closes)", "neighbor_get_result", { query_id }, { needsDiscovery: false });
       if (r.declined) throw new Error(`You declined ${t.id}; the count needs both tallies.`);
       consents[t.id] = r.decision === "approved-once" ? "approved-for-query" : r.decision;
     }
@@ -147,7 +147,7 @@ export class AskerFlow {
     while (true) {
       for (const t of this.cohort.tallies) {
         if (results[t.id] && results[t.id].status !== "open") continue;
-        results[t.id] = await this.client(t.origin).call("cc_get_result", { query_id }, {
+        results[t.id] = await this.client(t.origin).call("neighbor_get_result", { query_id }, {
           consent: consents[t.id],
           summarize: (o) => o.status === "released" ? `released aggregate share, submitted ${o.submitted}` : `${o.status}, submitted ${o.submitted}`,
         });
@@ -177,13 +177,13 @@ export class AskerFlow {
     return out;
   }
 
-  // Public signing keys of both tallies (GET /.well-known/common-cause.json), via the ledger.
+  // Public signing keys of both tallies (GET /.well-known/neighbor.json), via the ledger.
   async fetchTallyKeys() {
     if (this.tallyKeys) return this.tallyKeys;
     const keys = {};
     for (const t of this.cohort.tallies) {
-      const url = `${t.origin}/.well-known/common-cause.json`;
-      const decision = await this.consent({ origin: t.origin, label: `Tally ${t.id.slice(-1).toUpperCase()}`, purpose: "read its public signing key to check its result", tool: "GET /.well-known/common-cause.json", args: {}, steps: [`GET ${url}`] });
+      const url = `${t.origin}/.well-known/neighbor.json`;
+      const decision = await this.consent({ origin: t.origin, label: `Tally ${t.id.slice(-1).toUpperCase()}`, purpose: "read its public signing key to check its result", tool: "GET /.well-known/neighbor.json", args: {}, steps: [`GET ${url}`] });
       if (decision === "declined") throw new Error(`You declined reading ${t.id}'s public key; its result cannot be checked.`);
       const { resp, entry } = await this.ledger.send({ url, method: "GET", body: "", purpose: "public key (GET well-known)", consent: decision })
         .catch(() => this.ledger.send({ url, method: "GET", body: "", purpose: "public key (GET well-known, re-sent: read only)", consent: decision }));

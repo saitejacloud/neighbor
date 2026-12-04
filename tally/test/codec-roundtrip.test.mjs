@@ -1,4 +1,4 @@
-// Risk R1: the cc-share-json/0 wire form round-trips through prepare and aggregate.
+// Risk R1: the neighbor-share-json/0 wire form round-trips through prepare and aggregate.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";

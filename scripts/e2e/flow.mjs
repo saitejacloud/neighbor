@@ -28,21 +28,21 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
   });
   for (const id of ids) {
     const role = id.startsWith('tally') ? 'tally' : id === 'vendor' ? 'vendor' : 'responder';
-    const expectTools = role === 'tally' ? ['cc_open_query', 'cc_get_result'] : role === 'vendor' ? ['vendor_status', 'vendor_read_changelog', 'file_joint_incident'] : ['cc_describe', 'cc_answer_query'];
+    const expectTools = role === 'tally' ? ['neighbor_open_query', 'neighbor_get_result'] : role === 'vendor' ? ['vendor_status', 'vendor_read_changelog', 'file_joint_incident'] : ['neighbor_describe', 'neighbor_answer_query'];
     await rep.step(`origin.${id}`, `${id}: MCP up, CORS ok for the asker origin, tools present`, async () => {
       const sub = new Report(id);
-      const ctx = await checkOriginBasics(sub, id, base(id), { askerOrigin, expectTools, forbidTools: role === 'responder' ? ['cc_submit_share'] : [] });
+      const ctx = await checkOriginBasics(sub, id, base(id), { askerOrigin, expectTools, forbidTools: role === 'responder' ? ['neighbor_submit_share'] : [] });
       if (!sub.ok) throw new Error(sub.failed.concat(sub.blocked).map((s) => `${s.id}: ${s.detail}`).join('; '));
       client[id] = ctx.client; ctx.client.log = log;
       return expectTools.join(', ');
     });
   }
   const pubKey = {};
-  await rep.step('keys.discover', 'public keys found (responders: cc_describe; tallies and vendor: /.well-known/common-cause.json)', async () => {
+  await rep.step('keys.discover', 'public keys found (responders: neighbor_describe; tallies and vendor: /.well-known/neighbor.json)', async () => {
     const missing = [];
     for (const r of c.responders) {
       if (!client[r.id]) { missing.push(r.id); continue; }
-      const { value } = await client[r.id].callTool('cc_describe', {}); pubKey[r.id] = value.signing_key; if (!value.signing_key) missing.push(r.id);
+      const { value } = await client[r.id].callTool('neighbor_describe', {}); pubKey[r.id] = value.signing_key; if (!value.signing_key) missing.push(r.id);
     }
     for (const id of ['tally-a', 'tally-b', 'vendor']) { pubKey[id] = await fetchPublicKey(base(id), askerOrigin); if (!pubKey[id]) missing.push(id); }
     if (missing.length) return { warn: `no public key for ${missing.join(', ')}: signatures from those are not verified here` };
@@ -57,9 +57,9 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     return `${q.field}/${q.deviation}/${q.baseline_hours}h since ${q.since}`;
   });
   const tallyIds = ['tally-a', 'tally-b'];
-  await rep.step('q.open', 'cc_open_query accepted by both tallies (n_min 5, k 3, cohort 7)', async () => {
+  await rep.step('q.open', 'neighbor_open_query accepted by both tallies (n_min 5, k 3, cohort 7)', async () => {
     for (const t of tallyIds) {
-      const { value: v } = await client[t].callTool('cc_open_query', { query: q });
+      const { value: v } = await client[t].callTool('neighbor_open_query', { query: q });
       track(v); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`);
       assertEq(v.n_min, c.n_min, `${t} n_min`); assertEq(v.k, c.k, `${t} k`); assertEq(v.cohort_size, 7, `${t} cohort_size`);
     }
@@ -71,7 +71,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     const problems = [];
     await Promise.all(c.responders.map(async (r) => {
       try {
-        const { value: rc } = await client[r.id].callTool('cc_answer_query', { query: q }, { timeoutMs: 30000 });
+        const { value: rc } = await client[r.id].callTool('neighbor_answer_query', { query: q }, { timeoutMs: 30000 });
         track(rc); receipts[r.id] = rc;
         if (rc.ok !== true) throw new Error(`${rc.code || ''} ${rc.reason || ''}`);
         if (rc.status !== 'submitted') throw new Error(`status ${rc.status}`);
@@ -95,7 +95,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
   async function waitResult(t, query_id, timeoutMs = (windowSeconds + 20) * dayMs) {
     const t0 = Date.now();
     for (;;) {
-      const { value: v } = await client[t].callTool('cc_get_result', { query_id });
+      const { value: v } = await client[t].callTool('neighbor_get_result', { query_id });
       track(v);
       if (v.ok !== true) throw new Error(`${t}: ${v.code || ''} ${v.reason || ''}`);
       if (v.status !== 'open') return v;
@@ -170,7 +170,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     }, { needs: ['incident.file'] });
 
     // ---- second round (own query, own asker identity) for the other unknown-outcome case: response lost AFTER the vendor processed it ----
-    const askerB = 'http://asker-b.cc.localhost:8700'; // a non-browser asker: no Origin header is sent for this round (services only allow the real asker's browser Origin)
+    const askerB = 'http://asker-b.neighbor.localhost:8700'; // a non-browser asker: no Origin header is sent for this round (services only allow the real asker's browser Origin)
     const qb = makeQuery({ asker: askerB });
     const resB = {};
     const keyB = newUuid();
@@ -179,8 +179,8 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     await rep.step('roundB.run', 'second full round (asker identity B): 7 receipts, both tallies release count 4', async () => {
       setOrigin(undefined);
       try {
-        for (const t of tallyIds) { const { value: v } = await client[t].callTool('cc_open_query', { query: qb }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
-        for (const r of c.responders) { const { value: v } = await client[r.id].callTool('cc_answer_query', { query: qb }, { timeoutMs: 30000 }); track(v); assertEq(v.status, 'submitted', `${r.id}: ${v.code || ''} ${v.status || ''}`); }
+        for (const t of tallyIds) { const { value: v } = await client[t].callTool('neighbor_open_query', { query: qb }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
+        for (const r of c.responders) { const { value: v } = await client[r.id].callTool('neighbor_answer_query', { query: qb }, { timeoutMs: 30000 }); track(v); assertEq(v.status, 'submitted', `${r.id}: ${v.code || ''} ${v.status || ''}`); }
         for (const t of tallyIds) { resB[t] = await waitResult(t, qb.query_id); assertEq(resB[t].status, 'released', `${t} status`); }
         assertEq(Number(unshard(resB['tally-a'].agg_share, resB['tally-b'].agg_share)), 4, 'count');
       } finally { setOrigin(askerOrigin); }
@@ -210,20 +210,20 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
 
   // ---------- 7. negative paths: duplicates, replay, budget ----------
   await rep.step('neg.responder-replay', 'responder replay of the same query_id: ALREADY_ANSWERED with the original receipt; tally count stays 7', async () => {
-    const { value: v } = await client.r1.callTool('cc_answer_query', { query: q }, { timeoutMs: 30000 });
+    const { value: v } = await client.r1.callTool('neighbor_answer_query', { query: q }, { timeoutMs: 30000 });
     assertEq(v.ok, false, 'ok'); assertEq(v.code, 'ALREADY_ANSWERED', 'code'); assertEq((v.receipt || v).commitment, receipts.r1.commitment, 'original receipt (top level or under `receipt`)');
     const after = await waitResult('tally-a', q.query_id); assertEq(after.submitted, 7, 'submitted still 7');
   }, { needs: ['responders.answer', 'tally.results'] });
-  await rep.step('neg.tally-garbage', 'a browser cannot see cc_submit_share; a server-side forged report is refused and changes nothing', async () => {
+  await rep.step('neg.tally-garbage', 'a browser cannot see neighbor_submit_share; a server-side forged report is refused and changes nothing', async () => {
     const srv = await connect(base('tally-a')); // no browser Origin = a server-side caller
     const browserView = (await client['tally-a'].listTools()).map((t) => t.name);
-    assert(!browserView.includes('cc_submit_share'), 'cc_submit_share must not be offered to the asker browser');
-    const { value: v } = await srv.callTool('cc_submit_share', { report: { schema: 'common-cause-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } });
+    assert(!browserView.includes('neighbor_submit_share'), 'neighbor_submit_share must not be offered to the asker browser');
+    const { value: v } = await srv.callTool('neighbor_submit_share', { report: { schema: 'neighbor-report/0.1', query_id: q.query_id, query_hash: queryHash(q), responder_id: 'r1', report_id: '0000000000000000', nonce: 'AAAAAAAAAAAAAAAAAAAAAA', public_share: '', input_share: { forged: true }, commitment: '0'.repeat(64), sent_at: '2026-12-15T09:15:00Z', sig: 'AAAA' } });
     assertEq(v.ok, false, 'forged report must be refused');
     const after = await waitResult('tally-a', q.query_id); assertEq(after.submitted, 7, 'submitted unchanged');
   }, { needs: ['tally.results'] });
-  await rep.step('neg.query-budget', 'a second cc_open_query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET (differencing)', async () => {
-    const { value: v } = await client['tally-a'].callTool('cc_open_query', { query: { ...q, query_id: newUuid() } });
+  await rep.step('neg.query-budget', 'a second neighbor_open_query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET (differencing)', async () => {
+    const { value: v } = await client['tally-a'].callTool('neighbor_open_query', { query: { ...q, query_id: newUuid() } });
     assertEq(v.ok, false, 'must be refused'); assertEq(v.code, 'QUERY_BUDGET', 'code');
   }, { needs: ['q.open'] });
 
@@ -231,8 +231,8 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
   const q2 = makeQuery({ field: 'rate', deviation: 'precision_loss' });
   const res2 = {};
   await rep.step('neg.below-open', `below cohort: query opened, only r1-r4 are asked (window ${windowSeconds}s)`, async () => {
-    for (const t of tallyIds) { const { value: v } = await client[t].callTool('cc_open_query', { query: q2 }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
-    for (const id of ['r1', 'r2', 'r3', 'r4']) { const { value: v } = await client[id].callTool('cc_answer_query', { query: q2 }, { timeoutMs: 30000 }); assertEq(v.status, 'submitted', `${id} status`); }
+    for (const t of tallyIds) { const { value: v } = await client[t].callTool('neighbor_open_query', { query: q2 }); assertEq(v.ok, true, `${t}: ${v.code || ''} ${v.reason || ''}`); }
+    for (const id of ['r1', 'r2', 'r3', 'r4']) { const { value: v } = await client[id].callTool('neighbor_answer_query', { query: q2 }, { timeoutMs: 30000 }); assertEq(v.status, 'submitted', `${id} status`); }
   }, { needs: ['tally.results', ...['r1', 'r2', 'r3', 'r4'].map((r) => `origin.${r}`)] });
   await rep.step('neg.below-withheld', 'timeout with 4 < n_min 5 submitted: both tallies WITHHOLD, no share released', async () => {
     for (const t of tallyIds) {
@@ -242,7 +242,7 @@ export async function runFlow({ topology, windowSeconds = 3, log = [], title = '
     }
   }, { needs: ['neg.below-open'] });
   await rep.step('neg.late-submit', 'a responder answering after close: not counted (receipt partial or refused); result stays withheld at 4', async () => {
-    const { value: v } = await client.r5.callTool('cc_answer_query', { query: q2 }, { timeoutMs: 30000 }).catch((e) => ({ value: { ok: false, code: 'THREW', reason: e.message } }));
+    const { value: v } = await client.r5.callTool('neighbor_answer_query', { query: q2 }, { timeoutMs: 30000 }).catch((e) => ({ value: { ok: false, code: 'THREW', reason: e.message } }));
     assert((v.ok === true && v.status !== 'submitted') || v.ok === false, `late answer must not be a clean submission (want status partial/failed or a refusal): ${JSON.stringify(v).slice(0, 160)}`);
     for (const t of tallyIds) { const r = await waitResult(t, q2.query_id); assertEq(r.status, 'withheld', `${t} still withheld`); assertEq(r.submitted, 4, `${t} submitted`); }
   }, { needs: ['neg.below-withheld'] });

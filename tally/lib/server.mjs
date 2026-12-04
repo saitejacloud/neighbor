@@ -19,7 +19,7 @@ export function defaultResponderKeyResolver(cohort, fetchImpl = fetch) {
     if (!fresh && cache.has(responderId)) return cache.get(responderId);
     const r = cohort.responders.find((x) => x.id === responderId);
     if (!r) return null;
-    const resp = await fetchImpl(`http://127.0.0.1:${r.port}/.well-known/common-cause.json`, { signal: AbortSignal.timeout(3000) });
+    const resp = await fetchImpl(`http://127.0.0.1:${r.port}/.well-known/neighbor.json`, { signal: AbortSignal.timeout(3000) });
     if (!resp.ok) return null;
     const doc = await resp.json();
     if (doc?.id !== responderId || typeof doc.signing_key !== "string") return null;

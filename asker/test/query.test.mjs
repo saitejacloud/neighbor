@@ -9,7 +9,7 @@ import { contractDir } from "./helpers.mjs";
 
 const schema = JSON.parse(readFileSync(join(contractDir, "query.schema.json"), "utf8"));
 const ajv = new Ajv2020({ strict: true, allErrors: true }).compile(schema);
-const ctx = { now: new Date("2026-12-15T09:14:27.600Z"), asker: "http://asker.cc.localhost:8700" };
+const ctx = { now: new Date("2026-12-15T09:14:27.600Z"), asker: "http://asker.neighbor.localhost:8700" };
 
 test("enums in code match the contract schema exactly", () => {
   assert.deepEqual(FIELDS, schema.properties.field.enum);
@@ -42,8 +42,8 @@ test("validateQuery agrees with ajv on mutated queries", () => {
   const muts = [
     { field: "Notional" }, { deviation: "anything" }, { baseline_hours: "72" }, { baseline_hours: 48 },
     { since: "2026-12-15T02:01:00Z" }, { since: "2026-12-15T02:00:00+00:00" }, { issued_at: "2026-12-15T09:14:27.5Z" },
-    { asker: "http://asker.cc.localhost:8700/" }, { asker: "javascript:alert(1)" }, { query_id: "not-a-uuid" },
-    { schema: "common-cause-query/0.2" }, { note: "free text" }, { feed_id: "other.feed" },
+    { asker: "http://asker.neighbor.localhost:8700/" }, { asker: "javascript:alert(1)" }, { query_id: "not-a-uuid" },
+    { schema: "neighbor-query/0.2" }, { note: "free text" }, { feed_id: "other.feed" },
   ];
   for (const m of muts) {
     const q = { ...base, ...m };
@@ -63,7 +63,7 @@ test("canonical bytes use contract key order with no whitespace; hash is stable"
   const doc = JSON.parse(readFileSync(join(contractDir, "examples/valid/01_demo_notional_unit_shift.json"), "utf8"));
   const shuffled = Object.fromEntries(Object.entries(doc).reverse());
   assert.equal(canonicalQuery(shuffled), canonicalQuery(doc));
-  assert.ok(canonicalQuery(doc).startsWith('{"schema":"common-cause-query/0.1","query_id":'));
+  assert.ok(canonicalQuery(doc).startsWith('{"schema":"neighbor-query/0.1","query_id":'));
   assert.ok(!/\s/.test(canonicalQuery(doc)));
   assert.match(await queryHash(doc), /^[0-9a-f]{64}$/);
   assert.equal(await queryHash(shuffled), await queryHash(doc));

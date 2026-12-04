@@ -78,8 +78,8 @@ test("fault control: validated, clearable, never from a browser, read tools unaf
     assert.equal((await fault(s, { kind: "boom" })).status, 400);
     assert.equal((await fault(s, { kind: "delay", delay_ms: -5 })).status, 400);
     assert.equal((await fetch(`${s.base}/_test/fault`, { method: "POST", headers: { "content-type": "text/plain" }, body: "{}" })).status, 415);
-    assert.equal((await fetch(`${s.base}/_test/fault`, { method: "POST", headers: { "content-type": "application/json", origin: "http://asker.cc.localhost:8700" }, body: JSON.stringify({ kind: "fail_before" }) })).status, 403);
-    const pre = await fetch(`${s.base}/_test/fault`, { method: "OPTIONS", headers: { origin: "http://asker.cc.localhost:8700" } });
+    assert.equal((await fetch(`${s.base}/_test/fault`, { method: "POST", headers: { "content-type": "application/json", origin: "http://asker.neighbor.localhost:8700" }, body: JSON.stringify({ kind: "fail_before" }) })).status, 403);
+    const pre = await fetch(`${s.base}/_test/fault`, { method: "OPTIONS", headers: { origin: "http://asker.neighbor.localhost:8700" } });
     assert.equal(pre.headers.get("access-control-allow-origin"), null, "no CORS on fault control");
     await fault(s, { kind: "fail_before", times: 5 });
     assert.equal((await s.client.call("vendor_status", { feed_id: "quillon.fx_spot.5m" })).status, "operational");
@@ -103,7 +103,7 @@ test("tallyKeyFetcher reads signing_key from a tally's well-known file", async (
   let hits = 0;
   const stub = http.createServer((req, res) => {
     hits++;
-    if (req.url === "/.well-known/common-cause.json") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ schema: "common-cause-wellknown/0.1", id: "tally-a", role: "tally", origin: "x", signing_key: t.signing_key })); }
+    if (req.url === "/.well-known/neighbor.json") { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ schema: "neighbor-wellknown/0.1", id: "tally-a", role: "tally", origin: "x", signing_key: t.signing_key })); }
     else { res.writeHead(404); res.end(); }
   });
   await new Promise((r) => stub.listen(0, "127.0.0.1", r));
@@ -122,7 +122,7 @@ test("the vendor key is created once, kept in the key dir and reused", async () 
   const { tmpdir } = await import("node:os");
   const path = await import("node:path");
   const { loadOrCreateSigner } = await import("../src/node.mjs");
-  const dir = mkdtempSync(path.join(tmpdir(), "cc-vendor-keys-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "neighbor-vendor-keys-"));
   const a = loadOrCreateSigner(dir);
   const b = loadOrCreateSigner(dir);
   assert.equal(a.publicKeyB64u, b.publicKeyB64u);

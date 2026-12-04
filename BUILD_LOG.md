@@ -235,3 +235,18 @@ different person, it is the AI-assisted build described above.
   `docs/hosting-cloudflare.md` (not run) and made `Workers Tail: Read` a required token row for its alarm CPU
   check. `npm test` 211/211 with the spec checkout (175 + 36 skipped without), `npm run e2e` 35/35,
   `conformance:all` 111/111, `npm run e2e:browser` green. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-04 08:16-08:23 CT — Protocol identifiers renamed to the project name, on Sai's decision (8:16 CT):
+  `/.well-known/neighbor.json`, `neighbor-*/0.1` schema ids, `neighbor-share-json/0`, `*.neighbor.localhost`
+  origins, `hello_neighbor.*`, `kit/test-kit/neighbor-conformance.mjs`, and the long prefix for tools and
+  variables: `neighbor_*` MCP tools and `NEIGHBOR_*` environment variables. Why the long form and not `nb_`/`NB_`:
+  it is the same word as the well-known file, the schema ids and the Worker names, so one search finds every
+  protocol identifier; `nb` is ambiguous (notebooks, other projects' prefixes) and unclear in a tool list an
+  agent reads cold; the extra characters cost nothing on the wire that matters. Contract bumped to v0.2.0 with a
+  version note (breaking rename only; no field, code or wire format changed). Earlier BUILD_LOG entries and
+  everything under `evidence/` stay as historical records with the old ids (`evidence/README.md` says so).
+  Kept on purpose: the commit author `common-cause-dev`, the bundle file name `common-cause.bundle`, the box
+  path of the repo, the README's note about the old name, and `cc-` inside `runtime/form-actions.js` (the
+  browser autocomplete tokens `cc-number` etc., unchanged spec runtime). `npm test` 211/211 with the spec
+  checkout (175 + 36 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111, `npm run e2e:browser`
+  green, `test:hosting` 39/39, `npm run e2e:workers` GREEN, `sites:check` OK. Sai directing, AI-assisted (Grok
+  Bot executor agent).

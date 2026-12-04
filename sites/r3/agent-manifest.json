@@ -24,7 +24,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://r3.cc.localhost:8713"
+    "http://r3.neighbor.localhost:8713"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -36,7 +36,7 @@
     "network": "duskmere_freight",
     "front_man": "duskmere_freight_desk",
     "available": false,
-    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network."
   },
   "theme": {
     "primary": "#2f5d50"
@@ -67,12 +67,12 @@
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
   },
-  "common_cause": {
-    "schema": "common-cause-site/0.1",
+  "neighbor": {
+    "schema": "neighbor-site/0.1",
     "id": "r3",
     "role": "responder",
-    "origin": "http://r3.cc.localhost:8713",
-    "mcp": "http://r3.cc.localhost:8713/mcp",
+    "origin": "http://r3.neighbor.localhost:8713",
+    "mcp": "http://r3.neighbor.localhost:8713/mcp",
     "contract": "kit/contract/CONTRACT.md"
   }
 }

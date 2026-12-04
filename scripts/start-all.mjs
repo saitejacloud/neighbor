@@ -3,16 +3,16 @@
 //   node scripts/start-all.mjs                 # run until Ctrl+C
 //   node scripts/start-all.mjs --smoke         # start, check every origin, stop (exit 0/1)
 //   node scripts/start-all.mjs --only r1,tally-a,tally-b
-//   node scripts/start-all.mjs --log-dir ./cc-logs --fresh-state
+//   node scripts/start-all.mjs --log-dir ./neighbor-logs --fresh-state
 //
-// Each origin runs as one process, kit/site/front.mjs with CC_ID set: a site front on the
+// Each origin runs as one process, kit/site/front.mjs with NEIGHBOR_ID set: a site front on the
 // cohort port (published agent bundle from sites/<id>/, /runtime/, /assistant.html, request
-// log) that proxies everything else (/mcp, the service's pages, /.well-known/common-cause.json,
+// log) that proxies everything else (/mcp, the service's pages, /.well-known/neighbor.json,
 // /internal/*) to the service's own `<service>/server.mjs` (contract §5.1), which listens on
 // cohort port + 1000. A service without server.mjs yet gets the bundle alone.
-// Passes through CC_STATE_DIR, CC_KEY_DIR, CC_LOG_DIR, CC_QUERY_WINDOW_SECONDS, CC_NOW.
-// --fresh-state makes a new temp CC_STATE_DIR for this run (keys stay where they are
-// unless CC_KEY_DIR is set). Origins start in order: tallies, vendor, responders, asker.
+// Passes through NEIGHBOR_STATE_DIR, NEIGHBOR_KEY_DIR, NEIGHBOR_LOG_DIR, NEIGHBOR_QUERY_WINDOW_SECONDS, NEIGHBOR_NOW.
+// --fresh-state makes a new temp NEIGHBOR_STATE_DIR for this run (keys stay where they are
+// unless NEIGHBOR_KEY_DIR is set). Origins start in order: tallies, vendor, responders, asker.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import net from "node:net";
@@ -79,8 +79,8 @@ export async function startAll(opts = {}) {
   const cohort = loadCohort();
   const sites = listSites(cohort).filter((s) => !opts.only || opts.only.has(s.id));
   const env = { ...process.env };
-  if (opts.logDir) env.CC_LOG_DIR = opts.logDir;
-  if (opts.freshState) env.CC_STATE_DIR = mkdtempSync(path.join(os.tmpdir(), "cc-state-"));
+  if (opts.logDir) env.NEIGHBOR_LOG_DIR = opts.logDir;
+  if (opts.freshState) env.NEIGHBOR_STATE_DIR = mkdtempSync(path.join(os.tmpdir(), "neighbor-state-"));
   const busy = [];
   for (const s of sites) if (!(await portFree(s.port))) busy.push(`${s.id}:${s.port}`);
   if (busy.length) {
@@ -91,9 +91,9 @@ export async function startAll(opts = {}) {
   for (const s of sites) {
     const own = path.join(REPO_ROOT, s.dir, "server.mjs");
     const entry = existsSync(own) ? own : path.join(REPO_ROOT, "kit", "site", "serve-bundle.mjs");
-    const childEnv = { ...env, CC_ID: s.id, CC_PORT: String(s.port) };
+    const childEnv = { ...env, NEIGHBOR_ID: s.id, NEIGHBOR_PORT: String(s.port) };
     // One state folder per origin, so seven responders never share state files.
-    if (env.CC_STATE_DIR) childEnv.CC_STATE_DIR = path.join(env.CC_STATE_DIR, s.id);
+    if (env.NEIGHBOR_STATE_DIR) childEnv.NEIGHBOR_STATE_DIR = path.join(env.NEIGHBOR_STATE_DIR, s.id);
     const child = spawn(process.execPath, [path.join(REPO_ROOT, "kit", "site", "front.mjs")], {
       cwd: REPO_ROOT,
       env: childEnv,

@@ -75,9 +75,9 @@ test("the prompt carries the enums and quotes the monitor text as data", () => {
 
 test("llmFromEnv is off without a full configuration, and never puts the key in the prompt", async () => {
   assert.equal(llmFromEnv({}), null);
-  assert.equal(llmFromEnv({ CC_LLM_URL: "http://x" }), null);
+  assert.equal(llmFromEnv({ NEIGHBOR_LLM_URL: "http://x" }), null);
   let seen;
-  const llm = llmFromEnv({ CC_LLM_URL: "http://x/v1/chat", CC_LLM_KEY: "k-123", CC_LLM_MODEL: "m" }, async (url, init) => {
+  const llm = llmFromEnv({ NEIGHBOR_LLM_URL: "http://x/v1/chat", NEIGHBOR_LLM_KEY: "k-123", NEIGHBOR_LLM_MODEL: "m" }, async (url, init) => {
     seen = { url, init };
     return { ok: true, json: async () => ({ choices: [{ message: { content: "{}" } }] }) };
   });
@@ -102,7 +102,7 @@ test("toMonitorsDoc refuses an unconfirmed or incomplete proposal, and builds a 
 });
 
 test("CLI: propose then build, no LLM key needed", () => {
-  const dir = mkdtempSync(join(tmpdir(), "cc-onb-"));
+  const dir = mkdtempSync(join(tmpdir(), "neighbor-onb-"));
   const input = join(dir, "in.json");
   writeFileSync(input, JSON.stringify({ monitors: [{ name: "notional unit 72h", alerts: ["2026-12-15T02:10:00Z"] }] }));
   const bin = new URL("../bin/onboard.mjs", import.meta.url).pathname;
@@ -116,5 +116,5 @@ test("CLI: propose then build, no LLM key needed", () => {
   assert.equal(doc.monitors[0].alerts[0].fired_at, "2026-12-15T02:10:00Z");
   const noKey = spawnSync(process.execPath, [bin, "propose", input, "--llm"], { encoding: "utf8", env: { PATH: process.env.PATH } });
   assert.equal(noKey.status, 1);
-  assert.match(noKey.stderr, /CC_LLM_URL/);
+  assert.match(noKey.stderr, /NEIGHBOR_LLM_URL/);
 });

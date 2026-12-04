@@ -15,7 +15,7 @@ const contractDir = join(here, "../kit/contract");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
 
 export function loadCohort() {
-  return JSON.parse(readFileSync(process.env.CC_COHORT_FILE || join(contractDir, "cohort.json"), "utf8"));
+  return JSON.parse(readFileSync(process.env.NEIGHBOR_COHORT_FILE || join(contractDir, "cohort.json"), "utf8"));
 }
 
 export function createAskerServer({ cohort = loadCohort(), env = process.env, fetchImpl } = {}) {
@@ -32,7 +32,7 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
     // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), served as-is.
     "/shared/verify-result.mjs": () => readFile(join(here, "../tally/lib/verify-result.mjs")),
     // Public, non-secret page settings. Never includes a key.
-    "/config.json": async () => JSON.stringify({ scenario_now: env.CC_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
+    "/config.json": async () => JSON.stringify({ scenario_now: env.NEIGHBOR_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
   };
   return createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -69,6 +69,6 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const cohort = loadCohort();
-  const port = Number(process.env.CC_PORT || cohort.asker.port);
+  const port = Number(process.env.NEIGHBOR_PORT || cohort.asker.port);
   createAskerServer({ cohort }).listen(port, "127.0.0.1", () => console.log(`Ashgrove Outfitters (asker) on http://127.0.0.1:${port}  browser origin ${cohort.asker.origin}`));
 }

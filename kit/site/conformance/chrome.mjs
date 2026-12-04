@@ -55,7 +55,7 @@ export class Cdp {
 }
 
 export async function launchChrome({ chrome = process.env.CHROME || "/usr/bin/google-chrome" } = {}) {
-  const profile = mkdtempSync(path.join(os.tmpdir(), "cc-chrome-"));
+  const profile = mkdtempSync(path.join(os.tmpdir(), "neighbor-chrome-"));
   const proc = spawn(chrome, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-extensions",
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1280,900", "about:blank",
@@ -163,7 +163,7 @@ export async function runChromeTurn(opts) {
       if (!/^https?:/.test(rq.url)) return;
       // The page and its own scripts are not part of the evidence of what the runtime contacted.
       const u0 = new URL(rq.url);
-      if (u0.origin === pageOrigin && (u0.pathname.startsWith("/runtime/") || u0.pathname.startsWith("/cc-site/") || u0.pathname === pagePath || u0.pathname === "/favicon.ico")) { web.assets += 1; return; }
+      if (u0.origin === pageOrigin && (u0.pathname.startsWith("/runtime/") || u0.pathname.startsWith("/neighbor-site/") || u0.pathname === pagePath || u0.pathname === "/favicon.ico")) { web.assets += 1; return; }
       const rec = {
         seq: order.length + 1, method: rq.method, url: rq.url, origin: new URL(rq.url).origin, status: null, outcome: "pending",
         authorization: Object.keys(rq.headers || {}).some((h) => h.toLowerCase() === "authorization"),

@@ -1,6 +1,6 @@
 {
   "version": 1,
   "networks": {
-    "hello_common_cause": {}
+    "hello_neighbor": {}
   }
 }

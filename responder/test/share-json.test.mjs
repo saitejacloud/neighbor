@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { encodeShareJson, decodeShareJson } from "../src/share-json.mjs";
 import { vdaf } from "../src/report.mjs";
 
-test("cc-share-json/0 encodes bigint as decimal string and bytes as {$b64u}", () => {
+test("neighbor-share-json/0 encodes bigint as decimal string and bytes as {$b64u}", () => {
   const j = encodeShareJson({ b: Buffer.from([1, 2, 3]), a: [1n, 18446744069414584320n] });
   assert.deepEqual(j, { a: ["1", "18446744069414584320"], b: { $b64u: "AQID" } });
   assert.deepEqual(Object.keys(j), ["a", "b"], "keys are sorted for a stable form");

@@ -1,17 +1,17 @@
 // Optional LLM path for symptom -> enum values (server side, key from env only).
 // The model's output is only a proposal: checkProposal() accepts it only if every value is
 // an enum member, and the browser still builds and validates the query in code. The model
-// never writes any byte of the query. Off unless CC_LLM_API_KEY is set. The key is never
+// never writes any byte of the query. Off unless NEIGHBOR_LLM_API_KEY is set. The key is never
 // logged, returned or sent to the browser.
 import { FIELDS, DEVIATIONS, BASELINES } from "./public/js/lib/query.js";
 import { checkProposal } from "./public/js/lib/symptoms.js";
 
 export function llmConfigFromEnv(env) {
-  if (!env.CC_LLM_API_KEY) return null;
+  if (!env.NEIGHBOR_LLM_API_KEY) return null;
   return {
-    key: env.CC_LLM_API_KEY,
-    baseUrl: env.CC_LLM_BASE_URL || "https://openrouter.ai/api/v1",
-    model: env.CC_LLM_MODEL || "openai/gpt-4.1-mini",
+    key: env.NEIGHBOR_LLM_API_KEY,
+    baseUrl: env.NEIGHBOR_LLM_BASE_URL || "https://openrouter.ai/api/v1",
+    model: env.NEIGHBOR_LLM_MODEL || "openai/gpt-4.1-mini",
   };
 }
 

@@ -77,75 +77,75 @@
           ]
         }
       },
-      "instructions": "You run one neighbor query for the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- The request holds a query object built by the page's code. Pass it unchanged. Never write or edit a query yourself.\n- First call cc_open_query on each tally, then cc_answer_query on each responder, then cc_get_result on each tally.\n- Return the receipts' status and the tallies' results. Do not add up shares yourself.",
+      "instructions": "You run one neighbor query for the {site_name} assistant. Your answer goes to that assistant, not to the visitor.\n{grounding_rules}\nHow to work:\n- The request holds a query object built by the page's code. Pass it unchanged. Never write or edit a query yourself.\n- First call neighbor_open_query on each tally, then neighbor_answer_query on each responder, then neighbor_get_result on each tally.\n- Return the receipts' status and the tallies' results. Do not add up shares yourself.",
       "tools": [
         {
-          "url": "http://tally-a.cc.localhost:8731/mcp",
+          "url": "http://tally-a.neighbor.localhost:8731/mcp",
           "tools": [
-            "cc_open_query",
-            "cc_get_result"
+            "neighbor_open_query",
+            "neighbor_get_result"
           ],
           "name_prefix": "tally_a"
         },
         {
-          "url": "http://tally-b.cc.localhost:8732/mcp",
+          "url": "http://tally-b.neighbor.localhost:8732/mcp",
           "tools": [
-            "cc_open_query",
-            "cc_get_result"
+            "neighbor_open_query",
+            "neighbor_get_result"
           ],
           "name_prefix": "tally_b"
         },
         {
-          "url": "http://r1.cc.localhost:8711/mcp",
+          "url": "http://r1.neighbor.localhost:8711/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r1"
         },
         {
-          "url": "http://r2.cc.localhost:8712/mcp",
+          "url": "http://r2.neighbor.localhost:8712/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r2"
         },
         {
-          "url": "http://r3.cc.localhost:8713/mcp",
+          "url": "http://r3.neighbor.localhost:8713/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r3"
         },
         {
-          "url": "http://r4.cc.localhost:8714/mcp",
+          "url": "http://r4.neighbor.localhost:8714/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r4"
         },
         {
-          "url": "http://r5.cc.localhost:8715/mcp",
+          "url": "http://r5.neighbor.localhost:8715/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r5"
         },
         {
-          "url": "http://r6.cc.localhost:8716/mcp",
+          "url": "http://r6.neighbor.localhost:8716/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r6"
         },
         {
-          "url": "http://r7.cc.localhost:8717/mcp",
+          "url": "http://r7.neighbor.localhost:8717/mcp",
           "tools": [
-            "cc_answer_query"
+            "neighbor_answer_query"
           ],
           "name_prefix": "r7"
         },
         {
-          "url": "http://vendor.cc.localhost:8720/mcp",
+          "url": "http://vendor.neighbor.localhost:8720/mcp",
           "tools": [
             "vendor_read_changelog",
             "file_joint_incident"

@@ -1,7 +1,7 @@
 // Private per-responder answer log: (query_id, query_hash, bit, salt, receipt, unsent
 // envelopes). Kept for 30 days so the responder can open a commitment on audit. Never
 // returned by any tool. Where it lives is the storage backend's business
-// (kit/server/storage*.mjs): in Node <CC_STATE_DIR, default responder/.state>/answers-<id>.json
+// (kit/server/storage*.mjs): in Node <NEIGHBOR_STATE_DIR, default responder/.state>/answers-<id>.json
 // (gitignored, mode 0600, see node.mjs); in a Worker the responder's Durable Object.
 import { memoryBackend } from "../../kit/server/storage.mjs";
 

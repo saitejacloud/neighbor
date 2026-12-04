@@ -24,7 +24,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://tally-a.cc.localhost:8731"
+    "http://tally-a.neighbor.localhost:8731"
   ],
   "peer_policy": {
     "mode": "closed",
@@ -36,7 +36,7 @@
     "network": "tally_a_desk",
     "front_man": "tally_a_assistant",
     "available": false,
-    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under common_cause.mcp), not the network."
+    "reason": "The agent network is a static bundle. This origin's MCP server at /mcp exposes site tools (listed under neighbor.mcp), not the network."
   },
   "theme": {
     "primary": "#4a3f6b"
@@ -67,12 +67,12 @@
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
   },
-  "common_cause": {
-    "schema": "common-cause-site/0.1",
+  "neighbor": {
+    "schema": "neighbor-site/0.1",
     "id": "tally-a",
     "role": "tally",
-    "origin": "http://tally-a.cc.localhost:8731",
-    "mcp": "http://tally-a.cc.localhost:8731/mcp",
+    "origin": "http://tally-a.neighbor.localhost:8731",
+    "mcp": "http://tally-a.neighbor.localhost:8731/mcp",
     "contract": "kit/contract/CONTRACT.md"
   }
 }

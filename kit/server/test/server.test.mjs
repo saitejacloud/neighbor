@@ -12,7 +12,7 @@ import { mcpCorsHeaders, stripOwnOrigin } from "../cors.mjs";
 test("storage backends round-trip a document and isolate copies", () => {
   const fake = new Map();
   const doStorage = { kv: { get: (k) => fake.get(k), put: (k, v) => fake.set(k, structuredClone(v)) } };
-  const file = path.join(mkdtempSync(path.join(tmpdir(), "cc-store-")), "s", "doc.json");
+  const file = path.join(mkdtempSync(path.join(tmpdir(), "neighbor-store-")), "s", "doc.json");
   for (const b of [memoryBackend(), durableObjectBackend(doStorage), fileBackend(file)]) {
     assert.equal(b.read(), null, b.kind);
     const doc = { incidents: [{ id: 1 }], keys: [["k", { a: 1 }]] };

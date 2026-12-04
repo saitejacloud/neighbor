@@ -38,7 +38,7 @@ export async function startWranglerDev({ configs, persistTo, timeoutMs = 60000 }
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     if (child.exitCode !== null) throw new Error(`wrangler dev exited ${child.exitCode}:\n${log}`);
-    try { const r = await fetch(`${base}/.well-known/common-cause.json`, { signal: AbortSignal.timeout(2000) }); if (r.status) break; } catch { /* not up yet */ }
+    try { const r = await fetch(`${base}/.well-known/neighbor.json`, { signal: AbortSignal.timeout(2000) }); if (r.status) break; } catch { /* not up yet */ }
     if (Date.now() > deadline) { stop(child); throw new Error(`wrangler dev did not start:\n${log}`); }
     await new Promise((r) => setTimeout(r, 300));
   }

@@ -18,7 +18,7 @@ export function makeQuery(over = {}) {
 }
 
 export async function startPair() {
-  const keysDir = mkdtempSync(join(tmpdir(), "cc-tally-keys-"));
+  const keysDir = mkdtempSync(join(tmpdir(), "neighbor-tally-keys-"));
   const clock = { t: Date.parse(demo.issued_at) + 10_000 };
   const now = () => clock.t;
   const responderKeys = new Map(cohort.responders.map((r) => [r.id, generateKeyPairSync("ed25519").privateKey]));
@@ -44,7 +44,7 @@ export async function startPair() {
     async submit(tally, report) {
       const resp = await fetch(`${urls[tally]}/mcp`, {
         method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "cc_submit_share", arguments: { report } } }),
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "neighbor_submit_share", arguments: { report } } }),
       });
       const j = await resp.json();
       return j.result.structuredContent;
@@ -55,10 +55,10 @@ export async function startPair() {
       return { built, ackA, ackB };
     },
     async open(query) {
-      return [await this.askerCall("tally-a", "cc_open_query", { query }), await this.askerCall("tally-b", "cc_open_query", { query })];
+      return [await this.askerCall("tally-a", "neighbor_open_query", { query }), await this.askerCall("tally-b", "neighbor_open_query", { query })];
     },
     async results(query_id) {
-      return [await this.askerCall("tally-a", "cc_get_result", { query_id }), await this.askerCall("tally-b", "cc_get_result", { query_id })];
+      return [await this.askerCall("tally-a", "neighbor_get_result", { query_id }), await this.askerCall("tally-b", "neighbor_get_result", { query_id })];
     },
     async stop() { await a.close(); await b.close(); rmSync(keysDir, { recursive: true, force: true }); },
   };

@@ -24,13 +24,13 @@ export function makeResponderWorker({ id, cohortRaw, validateQuery, data }) {
   class ResponderState extends DurableObject {
     constructor(ctx, env) {
       super(ctx, env);
-      if (!env.CC_SIGNING_KEY) throw new Error("CC_SIGNING_KEY secret is not set");
-      const fixed = env.CC_NOW ? Date.parse(env.CC_NOW) : null;
-      if (env.CC_NOW && Number.isNaN(fixed)) throw new Error("CC_NOW is not a valid time");
+      if (!env.NEIGHBOR_SIGNING_KEY) throw new Error("NEIGHBOR_SIGNING_KEY secret is not set");
+      const fixed = env.NEIGHBOR_NOW ? Date.parse(env.NEIGHBOR_NOW) : null;
+      if (env.NEIGHBOR_NOW && Number.isNaN(fixed)) throw new Error("NEIGHBOR_NOW is not a valid time");
       const now = fixed == null ? () => new Date() : () => new Date(fixed);
       const responder = createResponder(responderConfig(cohortRaw, id, { now }), {
         monitors: data.monitors,
-        keys: keysFromPkcs8B64u(env.CC_SIGNING_KEY),
+        keys: keysFromPkcs8B64u(env.NEIGHBOR_SIGNING_KEY),
         validateQuery,
         now,
         store: new AnswerStore(durableObjectBackend(ctx.storage), { now: () => now().getTime() }),

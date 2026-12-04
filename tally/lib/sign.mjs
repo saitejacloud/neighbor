@@ -21,11 +21,11 @@ export const privateKeyFromPkcs8B64u = (b64u) => createPrivateKey({ key: Buffer.
  * The tally key set from Worker secrets (base64url strings, see hosting/scripts/keys.mjs).
  * Same shape as loadTallyKeys(): { verifyKey: 16 bytes, linkToken: string, signingKey: KeyObject }.
  */
-export function tallyKeysFromSecrets({ CC_SIGNING_KEY, CC_VDAF_VERIFY_KEY, CC_TALLY_LINK_TOKEN }) {
-  for (const [k, v] of Object.entries({ CC_SIGNING_KEY, CC_VDAF_VERIFY_KEY, CC_TALLY_LINK_TOKEN })) {
+export function tallyKeysFromSecrets({ NEIGHBOR_SIGNING_KEY, NEIGHBOR_VDAF_VERIFY_KEY, NEIGHBOR_TALLY_LINK_TOKEN }) {
+  for (const [k, v] of Object.entries({ NEIGHBOR_SIGNING_KEY, NEIGHBOR_VDAF_VERIFY_KEY, NEIGHBOR_TALLY_LINK_TOKEN })) {
     if (typeof v !== "string" || !v) throw new Error(`${k} secret is not set`);
   }
-  const verifyKey = Buffer.from(CC_VDAF_VERIFY_KEY, "base64url");
-  if (verifyKey.length !== 16) throw new Error("CC_VDAF_VERIFY_KEY must be 16 bytes");
-  return { verifyKey, linkToken: CC_TALLY_LINK_TOKEN.trim(), signingKey: privateKeyFromPkcs8B64u(CC_SIGNING_KEY) };
+  const verifyKey = Buffer.from(NEIGHBOR_VDAF_VERIFY_KEY, "base64url");
+  if (verifyKey.length !== 16) throw new Error("NEIGHBOR_VDAF_VERIFY_KEY must be 16 bytes");
+  return { verifyKey, linkToken: NEIGHBOR_TALLY_LINK_TOKEN.trim(), signingKey: privateKeyFromPkcs8B64u(NEIGHBOR_SIGNING_KEY) };
 }

@@ -1,6 +1,6 @@
 // Starts the 11 origins as child processes on 127.0.0.1 for the e2e harness.
 // Uses S1's one-command launcher (scripts/start-all.mjs) if it exists; otherwise falls back to the
-// entry-point convention in CONTRACT.md section 5.1: `node <dir>/server.mjs` with CC_ID set.
+// entry-point convention in CONTRACT.md section 5.1: `node <dir>/server.mjs` with NEIGHBOR_ID set.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, createWriteStream } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,10 +27,10 @@ export function entryFor(id) {
 export async function launchOrigins({ windowSeconds = 3, readyMs = 20000, logDir } = {}) {
   const c = cohort();
   const all = [c.asker, c.vendor, ...c.tallies, ...c.responders];
-  const root = mkdtempSync(join(tmpdir(), 'cc-e2e-'));
+  const root = mkdtempSync(join(tmpdir(), 'neighbor-e2e-'));
   const keyDir = join(root, 'keys'); mkdirSync(keyDir, { recursive: true });
   logDir ||= join(root, 'logs'); mkdirSync(logDir, { recursive: true });
-  const baseEnv = { ...process.env, CC_KEY_DIR: keyDir, CC_QUERY_WINDOW_SECONDS: String(windowSeconds), CC_NOW: '2026-12-15T09:15:00Z', NODE_ENV: 'test' };
+  const baseEnv = { ...process.env, NEIGHBOR_KEY_DIR: keyDir, NEIGHBOR_QUERY_WINDOW_SECONDS: String(windowSeconds), NEIGHBOR_NOW: '2026-12-15T09:15:00Z', NODE_ENV: 'test' };
   const procs = [];
   const spawnOne = (cmd, args, id, extraEnv = {}) => {
     const out = createWriteStream(join(logDir, `${id}.log`));
@@ -43,13 +43,13 @@ export async function launchOrigins({ windowSeconds = 3, readyMs = 20000, logDir
   const missing = [];
   if (existsSync(startAll)) {
     mode = 'scripts/start-all.mjs';
-    spawnOne(startAll, [], 'start-all', { CC_STATE_DIR: join(root, 'state') });
+    spawnOne(startAll, [], 'start-all', { NEIGHBOR_STATE_DIR: join(root, 'state') });
   } else {
     mode = 'per-role server.mjs convention';
     for (const o of all) {
       const entry = entryFor(o.id);
       if (!entry) { missing.push(`${o.id}: no entry point (looked for ${o.id.startsWith('r') ? 'responder' : o.id.startsWith('tally') ? 'tally' : o.id}/server.mjs)`); continue; }
-      spawnOne(entry, [], o.id, { CC_ID: o.id, CC_PORT: String(o.port), CC_STATE_DIR: join(root, 'state', o.id) });
+      spawnOne(entry, [], o.id, { NEIGHBOR_ID: o.id, NEIGHBOR_PORT: String(o.port), NEIGHBOR_STATE_DIR: join(root, 'state', o.id) });
     }
   }
   const notUp = [];

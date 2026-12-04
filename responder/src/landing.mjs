@@ -21,7 +21,7 @@ fixed yes/no question: <em>did field X on this feed deviate from its baseline af
 </ol>
 <p>Every question is answered, including "no" and "we do not monitor that". A count is only released by the tallies when enough companies took part.</p>
 <h2>Tools (MCP, <code>POST ${esc(origin)}/mcp</code>)</h2>
-<ul><li><code>cc_describe</code>: public facts about this responder.</li><li><code>cc_answer_query</code>: answer one query; returns a receipt only.</li></ul>
+<ul><li><code>neighbor_describe</code>: public facts about this responder.</li><li><code>neighbor_answer_query</code>: answer one query; returns a receipt only.</li></ul>
 <p><small>Public key: <code>${esc(d.signing_key)}</code>. This is a demonstration of the protocol: one operator runs every company and both tallies.</small></p>
 </body></html>
 `;

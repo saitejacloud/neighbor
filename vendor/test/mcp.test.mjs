@@ -6,11 +6,11 @@ import { boot, SITE_DIR } from "./helpers.mjs";
 test("MCP handshake, tool list with effect labels, session id header exposed", async () => {
   const s = await boot();
   try {
-    const { resp, json } = await s.client.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } }, { headers: { origin: "http://asker.cc.localhost:8700" } });
+    const { resp, json } = await s.client.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } }, { headers: { origin: "http://asker.neighbor.localhost:8700" } });
     assert.equal(json.result.protocolVersion, "2025-06-18");
     assert.ok(resp.headers.get("mcp-session-id"));
     assert.equal(resp.headers.get("access-control-expose-headers"), "Mcp-Session-Id");
-    assert.equal(resp.headers.get("access-control-allow-origin"), "http://asker.cc.localhost:8700");
+    assert.equal(resp.headers.get("access-control-allow-origin"), "http://asker.neighbor.localhost:8700");
     const note = await fetch(`${s.base}/mcp`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) });
     assert.equal(note.status, 202);
     const { json: list } = await s.client.rpc("tools/list", {});
@@ -85,7 +85,7 @@ test("pages and JSON endpoints", async () => {
     assert.equal((await fetch(s.base + "/vendor.js")).status, 200);
     assert.equal((await fetch(s.base + "/../package.json")).status, 404);
     assert.equal((await fetch(s.base + "/%2e%2e/package.json")).status, 404);
-    const wk = await (await fetch(s.base + "/.well-known/common-cause.json")).json();
+    const wk = await (await fetch(s.base + "/.well-known/neighbor.json")).json();
     assert.equal(wk.id, "vendor"); assert.equal(wk.role, "vendor"); assert.ok(wk.signing_key);
     const cl = await (await fetch(s.base + "/changelog.json")).json();
     assert.equal(cl.entries[0].released_at, "2026-12-15T02:05:00Z");

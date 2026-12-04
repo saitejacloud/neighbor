@@ -10,7 +10,7 @@
 //   node hosting/build.mjs <id> [--dev-keys] [--config-only | --static-only]
 //   npm run build:hosting -- <id>
 //
-// Needs the pinned spec checkout (CC_SPEC_DIR or ../agentic-web-spec) to regenerate bundles.
+// Needs the pinned spec checkout (NEIGHBOR_SPEC_DIR or ../agentic-web-spec) to regenerate bundles.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -50,7 +50,7 @@ export const PORTED = {
     // /internal/* is not listed: it is never public (the leader uses the TallyLink entrypoint).
     dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "tally/lib/app.mjs")).href)).PUBLIC_PATHS,
     // The responders' public keys, pinned (a tally has no binding to the responders; they bind to it).
-    vars: () => ({ CC_RESPONDER_KEYS: JSON.stringify(responderPublicKeys()) }),
+    vars: () => ({ NEIGHBOR_RESPONDER_KEYS: JSON.stringify(responderPublicKeys()) }),
   }])),
 };
 
@@ -108,7 +108,7 @@ export function wranglerConfig(cfg, id, { port, dynamicPaths, vars = {} }) {
     workers_dev: true,
     preview_urls: false,
     assets: { directory: "./assets", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "none", run_worker_first: dynamicPaths },
-    vars: { CC_NOW: cfg.scenario_now || "", ...vars },
+    vars: { NEIGHBOR_NOW: cfg.scenario_now || "", ...vars },
     observability: { enabled: true },
   };
   const peers = peersOf(id);
@@ -171,13 +171,13 @@ export async function buildAssets(id, { cfg = loadHostingConfig(), cohort, asset
       if (!/\.html$/.test(rel)) publicPaths.push(`/${rel.split(path.sep).join("/")}`);
     }
     cpSync(path.join(REPO_ROOT, "runtime"), path.join(assetsDir, "runtime"), { recursive: true, dereference: true });
-    cpSync(path.join(REPO_ROOT, "kit/site/web"), path.join(assetsDir, "cc-site"), { recursive: true });
+    cpSync(path.join(REPO_ROOT, "kit/site/web"), path.join(assetsDir, "neighbor-site"), { recursive: true });
     const extra = port?.extraAssets ? await port.extraAssets({ id, cfg, cohort, assetsDir }) : {};
     writeFileSync(path.join(assetsDir, "_headers"), headersFile(publicPaths, extra.headers || []));
 
-    for (const rel of walk(assetsDir).filter((f) => !f.startsWith("runtime") && !f.startsWith("cc-site"))) {
+    for (const rel of walk(assetsDir).filter((f) => !f.startsWith("runtime") && !f.startsWith("neighbor-site"))) {
       const text = readFileSync(path.join(assetsDir, rel), "utf8");
-      if (/cc\.localhost|127\.0\.0\.1/.test(text)) throw new Error(`local origin left in assets/${rel}`);
+      if (/neighbor\.localhost|127\.0\.0\.1/.test(text)) throw new Error(`local origin left in assets/${rel}`);
     }
     return { publicPaths, ownIndex };
   } finally {

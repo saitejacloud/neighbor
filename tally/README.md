@@ -5,19 +5,19 @@ One codebase, two origins: `tally-a` (VDAF leader, aggregator 0, port 8731) and
 (draft-irtf-cfrg-vdaf-08), 2 shares. Contract: `kit/contract/CONTRACT.md` 2.2, 2.2.1, 3.3, 4.
 
 ```
-CC_ID=tally-b node tally/server.mjs
-CC_ID=tally-a node tally/server.mjs
+NEIGHBOR_ID=tally-b node tally/server.mjs
+NEIGHBOR_ID=tally-a node tally/server.mjs
 ```
-Env: `CC_PORT`, `CC_KEY_DIR` (default `tally/.keys/`), `CC_STATE_DIR` (default
-`tally/.state/`), `CC_QUERY_WINDOW_SECONDS` (180), `CC_PEER_URL` (leader → helper).
+Env: `NEIGHBOR_PORT`, `NEIGHBOR_KEY_DIR` (default `tally/.keys/`), `NEIGHBOR_STATE_DIR` (default
+`tally/.state/`), `NEIGHBOR_QUERY_WINDOW_SECONDS` (180), `NEIGHBOR_PEER_URL` (leader → helper).
 Both tallies must read the same `vdaf-verify-key` and `tally-link-token` (same key dir).
 
 ## What it does
-- MCP (`POST /mcp`): `cc_open_query`, `cc_get_result` (browser), `cc_submit_share`
+- MCP (`POST /mcp`): `neighbor_open_query`, `neighbor_get_result` (browser), `neighbor_submit_share`
   (responder servers only; hidden from any request with an `Origin` header).
 - Verifies each report: cohort member, Ed25519 signature (3.5), open query, query hash,
   no duplicate per responder, no reused report id or nonce, and a well-formed
-  `cc-share-json/0` share re-derived from its wire bytes.
+  `neighbor-share-json/0` share re-derived from its wire bytes.
 - Closes when all 7 have submitted to the leader or the window ends; the leader runs one
   round of VDAF prep with the helper over `POST /internal/*` (bearer token, not for
   browsers). Invalid proofs are dropped on both sides and counted in `rejected`.
@@ -34,13 +34,13 @@ Both tallies must read the same `vdaf-verify-key` and `tally-link-token` (same k
 - Node: `lib/tally.mjs` (bundled cohort, run-time Ajv, state file), `lib/keys.mjs` (key files),
   `lib/server.mjs` (node:http, Host guard, the leader's 1 s tick).
 - Workers: `hosting/workers/tally.mjs`. State in one SQLite-backed Durable Object; no timers:
-  the leader closes lazily on `cc_get_result` after the deadline and from the Durable Object
+  the leader closes lazily on `neighbor_get_result` after the deadline and from the Durable Object
   alarm (armed after each request at the deadline, or at once when all 7 are in; the alarm
   awaits the close and re-arms after 5 s if the helper is unreachable). Leader → helper goes
   over the `TALLY_B` service binding to the helper's `TallyLink` entrypoint; `/internal/*` is
   never routed on the public URL, and the link token is still required. Secrets
-  `CC_SIGNING_KEY`, `CC_VDAF_VERIFY_KEY`, `CC_TALLY_LINK_TOKEN`; the responders' public keys
-  are pinned at build time (`CC_RESPONDER_KEYS` var), because the tallies have no binding to
+  `NEIGHBOR_SIGNING_KEY`, `NEIGHBOR_VDAF_VERIFY_KEY`, `NEIGHBOR_TALLY_LINK_TOKEN`; the responders' public keys
+  are pinned at build time (`NEIGHBOR_RESPONDER_KEYS` var), because the tallies have no binding to
   the responders (the responders bind to them). Tests: `hosting/test/tally.workerd.test.mjs`.
 
 ## What it does not protect against

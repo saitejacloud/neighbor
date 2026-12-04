@@ -4,7 +4,7 @@
 //        monitors-in.json: {"monitors":[{"name":"...","description":"...","alerts":["2026-12-15T02:10:00Z"]}]}
 //   (edit proposal.json: fix anything marked needs_review, set "confirmed": true)
 //   node bin/onboard.mjs build <responder-id> proposal.json monitors-in.json > data/<id>/monitors.json
-// --llm uses CC_LLM_URL / CC_LLM_KEY / CC_LLM_MODEL (OpenAI-compatible) for undecided monitors only.
+// --llm uses NEIGHBOR_LLM_URL / NEIGHBOR_LLM_KEY / NEIGHBOR_LLM_MODEL (OpenAI-compatible) for undecided monitors only.
 import { readFileSync } from "node:fs";
 import { llmFromEnv, proposeMapping, toMonitorsDoc } from "../src/onboarding.mjs";
 
@@ -14,7 +14,7 @@ const read = (f) => JSON.parse(readFileSync(f, "utf8"));
 try {
   if (cmd === "propose" && rest[0]) {
     const llm = useLlm ? llmFromEnv() : null;
-    if (useLlm && !llm) throw new Error("--llm needs CC_LLM_URL, CC_LLM_KEY and CC_LLM_MODEL in the environment");
+    if (useLlm && !llm) throw new Error("--llm needs NEIGHBOR_LLM_URL, NEIGHBOR_LLM_KEY and NEIGHBOR_LLM_MODEL in the environment");
     const proposal = await proposeMapping(read(rest[0]).monitors, { llm });
     process.stdout.write(JSON.stringify(proposal, null, 2) + "\n");
   } else if (cmd === "build" && rest.length === 3) {

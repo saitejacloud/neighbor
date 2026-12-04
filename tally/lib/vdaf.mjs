@@ -18,7 +18,7 @@ if (flp.jointRandLen !== 0 || vdaf.shares !== 2 || proofs !== 1) {
 
 const sameVec = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-// Responder side: shard one bit. Returns the two cc-share-json/0 objects, the shared
+// Responder side: shard one bit. Returns the two neighbor-share-json/0 objects, the shared
 // nonce and the encodeInputShare bytes (for the disclosure ledger hash).
 export async function shardBit(bit, { nonce = randomBytes(vdaf.nonceSize), rand = randomBytes(vdaf.randSize) } = {}) {
   if (bit !== 0 && bit !== 1) throw new Error("bit must be 0 or 1");
@@ -32,7 +32,7 @@ export async function shardBit(bit, { nonce = randomBytes(vdaf.nonceSize), rand 
   };
 }
 
-// Tally side: rebuild the in-memory share for aggregatorId from cc-share-json/0. Every
+// Tally side: rebuild the in-memory share for aggregatorId from neighbor-share-json/0. Every
 // field element is re-derived from the wire bytes (the only part encodeInputShare
 // covers); the JSON numbers must agree, else the share is refused.
 export async function rebuildInputShare(json, aggregatorId) {

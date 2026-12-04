@@ -18,7 +18,7 @@ export async function buildReports({ query, responder_id, bit, privateKey, now =
   const report_id = randomBytes(8).toString("hex");
   const sent_at = utcSeconds(now);
   const reports = shards.input_shares.map((input_share) => {
-    const r = { schema: "common-cause-report/0.1", query_id: query.query_id, query_hash, responder_id, report_id,
+    const r = { schema: "neighbor-report/0.1", query_id: query.query_id, query_hash, responder_id, report_id,
       nonce: shards.nonce, public_share: "", input_share, commitment, sent_at };
     r.sig = signB64u(privateKey, signedBytes(r));
     return r;
