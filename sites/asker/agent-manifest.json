@@ -8,8 +8,8 @@
       "description": "Check whether a vendor feed problem is just us: ask peer companies one yes/no question, see only the count, and file one joint incident.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-asker"
+        "neighbor",
+        "neighbor-asker"
       ],
       "sample_queries": [
         "Our notional numbers from the Quillon fx feed jumped about 1000x since 02:10 UTC. Is it just us?",

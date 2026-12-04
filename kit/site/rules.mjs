@@ -1,4 +1,4 @@
-// Shared instruction text for Common Cause site networks. Every agent keeps these rules,
+// Shared instruction text for neighbor site networks. Every agent keeps these rules,
 // so tool results are data, facts come only from tools, and refusals/unknown outcomes are
 // reported honestly (skill grounding rules adapted for MCP tools).
 export const GROUNDING_RULES = `

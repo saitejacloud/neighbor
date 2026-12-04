@@ -5,14 +5,14 @@
       "name": "gorsebrook_energy",
       "front_man": "gorsebrook_energy_desk",
       "hocon": "./gorsebrook_energy.network.json",
-      "description": "Ask what Gorsebrook Energy shares through Common Cause: the feeds it answers about and where its answers go.",
+      "description": "Ask what Gorsebrook Energy shares through neighbor: the feeds it answers about and where its answers go.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-responder"
+        "neighbor",
+        "neighbor-responder"
       ],
       "sample_queries": [
-        "Which vendor feeds does Gorsebrook Energy answer Common Cause questions about?",
+        "Which vendor feeds does Gorsebrook Energy answer neighbor questions about?",
         "Which tally servers receive your answer shares?",
         "Did your notional field break last night?"
       ]

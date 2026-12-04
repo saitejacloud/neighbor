@@ -147,7 +147,7 @@ function renderLedgerSummary() {
 }
 $("export").addEventListener("click", () => {
   const blob = new Blob([ledger.export()], { type: "application/json" });
-  const a = el("a", { href: URL.createObjectURL(blob), download: "common-cause-ledger.json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "neighbor-ledger.json" });
   document.body.append(a); a.click(); a.remove();
 });
 
@@ -194,7 +194,7 @@ function fail(where, err) {
 
 // ---- "Run with agent": hand the code-built query to the spec runtime page -----------
 function agentMessage(query) {
-  return "Run this Common Cause query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, then tell me the count and what changed in the Quillon changelog.\n" + canonicalQuery(query);
+  return "Run this neighbor query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, then tell me the count and what changed in the Quillon changelog.\n" + canonicalQuery(query);
 }
 $("agent-mode").addEventListener("click", async () => {
   let q;

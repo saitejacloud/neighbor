@@ -129,11 +129,11 @@ Added files:
   parses with `DOMParser` out of the live page, and loads no script but its own sandbox
   worker.
 
-## Common Cause changes
+## neighbor changes
 
 This copy is the agentic-web skill's runtime at spec commit
 `d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the changes below (and a two-line notice at the top of `runner.js`)
-(Common Cause owns this copy, as the paragraph above allows). Diff it against
+(neighbor owns this copy, as the paragraph above allows). Diff it against
 `skills/agentify-website/runtime/` in the pinned spec checkout to see exactly this.
 
 - `runner.js`, `buildToolTable`: an MCP descriptor object in an agent's `tools` list

@@ -8,8 +8,8 @@
       "description": "Ask Quillon Market Data about feed status and the raw changelog of its data feeds.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-vendor"
+        "neighbor",
+        "neighbor-vendor"
       ],
       "sample_queries": [
         "Is the quillon.fx_spot.5m feed operational?",

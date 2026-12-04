@@ -1,10 +1,10 @@
 {
-  "name": "@common-cause/asker",
+  "name": "@neighbor/asker",
   "version": "0.0.1",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Ashgrove Outfitters: the asking site of the Common Cause demo.",
+  "description": "Ashgrove Outfitters: the asking site of the neighbor demo.",
   "scripts": {
     "start": "node server.mjs",
     "stubs": "node dev/stubs.mjs",

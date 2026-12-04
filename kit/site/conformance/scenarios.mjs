@@ -1,4 +1,4 @@
-// Spec §6 interoperability checks for Common Cause, run against the live local origins.
+// Spec §6 interoperability checks for neighbor, run against the live local origins.
 // Each scenario returns {id, title, spec, pass, lines}. scripts/record-conformance.mjs
 // starts the origins, runs these and writes evidence/conformance/.
 import { spawnSync } from "node:child_process";
@@ -104,13 +104,13 @@ export async function scenarioRunInBrowser() {
   lines.push("Spec §6: \"Load and run that network in a browser with the site's published default router and model; if BYOK is offered, also demonstrate the user-selected path.\"", "");
   lines.push("Runtime: runtime/engine.js in Node with a browser-like fetch (Origin header, CORS preflight and response checks, no cookies) against the live hello server; scripted router.", "");
   const rules = [
-    rule("hello_front", "You are the assistant on the Hello Common Cause website", [{ calls: [{ name: "greeter", args: { request: "Greet Ada." } }] }, { final: (c) => `FRONT: ${c.results[0]}` }]),
-    rule("greeter", "You help the Hello Common Cause assistant", [{ calls: [{ name: "mcp_hello_greeting", args: { name: "Ada" } }] }, { final: (c) => c.results[0] }]),
+    rule("hello_front", "You are the assistant on the Hello neighbor website", [{ calls: [{ name: "greeter", args: { request: "Greet Ada." } }] }, { final: (c) => `FRONT: ${c.results[0]}` }]),
+    rule("greeter", "You help the Hello neighbor assistant", [{ calls: [{ name: "mcp_hello_greeting", args: { name: "Ada" } }] }, { final: (c) => c.results[0] }]),
   ];
   lines.push("== A. BYOK path: visitor-selected router + key (fake key, scripted router)");
   const a = await backend.run({ pageOrigin: "http://127.0.0.1:8740", rules, message: "Greet Ada." });
   dumpRun(lines, a);
-  pass = check(lines, !a.error && /Hello, Ada, from Hello Common Cause/.test(a.result?.text || ""), "the network ran: front agent -> greeter -> MCP hello_greeting, grounded greeting returned") && pass;
+  pass = check(lines, !a.error && /Hello, Ada, from Hello neighbor/.test(a.result?.text || ""), "the network ran: front agent -> greeter -> MCP hello_greeting, grounded greeting returned") && pass;
   pass = check(lines, a.router.records.length >= 4 && a.router.records.every((r) => r.keyOk), "every model call went to the visitor's router with the visitor's key") && pass;
   lines.push("", "== B. Published default router with no key");
   const manifest = await fetchJson("http://127.0.0.1:8740/agent-manifest.json");
@@ -120,7 +120,7 @@ export async function scenarioRunInBrowser() {
   const external = b.web.records.filter((r) => !/127\.0\.0\.1|localhost/.test(r.origin));
   pass = check(lines, !!b.error || /key|API/i.test(b.result?.text || ""), "with no key, the default (BYOK-only) router stops the model call with a setup error") && pass;
   pass = check(lines, external.length === 0, "no request left the machine") && pass;
-  lines.push("", "NOTE: the published default router is the skill's Otari route, which needs a visitor key. The sites publish no publisher-funded default, so the no-key path is a clear setup error (spec §4 \"missing key MUST stop the model call with a clear setup error\"), and the asker page's own no-key form (stream S5) runs the Common Cause flow without any model. A publisher-funded default router is a decision for Sai (cost).");
+  lines.push("", "NOTE: the published default router is the skill's Otari route, which needs a visitor key. The sites publish no publisher-funded default, so the no-key path is a clear setup error (spec §4 \"missing key MUST stop the model call with a clear setup error\"), and the asker page's own no-key form (stream S5) runs the neighbor flow without any model. A publisher-funded default router is a decision for Sai (cost).");
   return { id: "02", slug: "run-in-browser", title: "Load and run a network in the browser runtime: BYOK path and default-router path", spec: "§6 bullet 2; §4", pass, lines };
 }
 
@@ -333,7 +333,7 @@ export async function scenarioErrors() {
   return { id: "07", slug: "stops-with-visible-errors", title: "Invalid network, cycle, over-budget and denied origin all stop with visible errors", spec: "§6 bullet 7; §3.1 bound execution; §5 fail closed", pass, lines };
 }
 
-// ---------- 08: the Common Cause flow itself through the spec runtime ----------
+// ---------- 08: the neighbor flow itself through the spec runtime ----------
 function parseJsonIn(text) {
   const s = String(text);
   const i = s.indexOf("{");
@@ -355,7 +355,7 @@ export async function scenarioCohortThroughRuntime() {
   const tallies = ["tally_a", "tally_b"];
   const captured = {};
   const polls = { n: 0 };
-  const cohortRule = rule("cohort_agent", "You run one Common Cause query", [
+  const cohortRule = rule("cohort_agent", "You run one neighbor query", [
     { calls: tallies.map((t) => ({ name: `mcp_${t}_cc_open_query`, args: { query: q } })) },
     { calls: responders.map((r) => ({ name: `mcp_${r}_cc_answer_query`, args: { query: q } })) },
     ...Array.from({ length: 12 }, () => ({ decide: async (c) => {
@@ -410,5 +410,5 @@ export async function scenarioCohortThroughRuntime() {
   lines.push(`Consent cards: ${disc} discovery, ${cards.length - disc} call (all approved by the scripted visitor)`);
   pass = check(lines, !r.web.records.some((x) => /\/internal\//.test(x.url)), "the page never touched a tally's /internal/ prep endpoints") && pass;
   pass = check(lines, !r.router.bodiesContaining('"bit"').length && !r.router.bodiesContaining("salt").length, "no bit or salt appears in any model request") && pass;
-  return { id: "08", slug: "cohort-through-runtime", title: "Common Cause flow through the spec runtime (direct MCP, partner-cap decision)", spec: "§2.1, §3.2, §4 (product flow; supports §6 bullet 3)", pass, lines, screenshot: r.screenshot };
+  return { id: "08", slug: "cohort-through-runtime", title: "neighbor flow through the spec runtime (direct MCP, partner-cap decision)", spec: "§2.1, §3.2, §4 (product flow; supports §6 bullet 3)", pass, lines, screenshot: r.screenshot };
 }

@@ -1,8 +1,12 @@
-# Common Cause
+# neighbor
 
-> Status pages answer "is it down?" Common Cause answers "is it wrong?"
+> Status pages answer "is it down?" neighbor answers "is it wrong?"
 
-Common Cause lets one company ask the other customers of a data vendor a single yes/no
+The working name until 3 Dec 2026 was "Common Cause". Recorded evidence (`evidence/`) and the
+build log keep the old name, and the protocol identifiers stay as they are
+(`/.well-known/common-cause.json`, the `common-cause-*/0.1` schema ids, the `cc_*` tools).
+
+neighbor lets one company ask the other customers of a data vendor a single yes/no
 question ("do you see this problem too?") and get back only a count, never who said what.
 It is built for the Cognizant Open Agentic Web Challenge, on the
 [Worldwide Agentic Web MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/d6d15911048b46b74f7e5a212ebc55b3daf97951/docs/worldwide_agentic_web_mvp_spec.md)
@@ -25,7 +29,7 @@ their own pipeline. The fastest proof would be "the vendor's other customers see
 too", but those customers are other companies, and none of them will hand their
 incident state to a central service or to a competitor.
 
-## What Common Cause does
+## What neighbor does
 
 Each company runs an open agentic website. When one company's agent suspects the feed,
 it asks the other customers' sites one fixed yes/no question:
@@ -71,8 +75,8 @@ nothing central to point it at. Each peer's side is deterministic code with no m
 Needs Node.js 22+ and `git`. No API key or model is needed. `npm run e2e` uses `unshare` (Linux) to isolate ports; on macOS or Windows pass `--no-isolate` (`npm run e2e -- --no-isolate`) or run it in WSL.
 
 ```shell
-git clone https://github.com/saitejacloud/common-cause.git
-cd common-cause
+git clone https://github.com/saitejacloud/neighbor.git
+cd neighbor
 npm ci
 npm test                 # 166 tests: contract, services, harness; uses test-only stubs, no network
 npm run e2e              # start the real 11 origins on 127.0.0.1 and run the whole flow (35 steps)
@@ -108,7 +112,7 @@ Recorded runs, all on loopback against the real services (no stubs):
 |---|---|---|
 | Spec §6 interoperability checks, runtime in Node | all pass | `evidence/conformance/` |
 | The same checks in real headless Chrome | 8 of 8 pass | `evidence/conformance/chrome_*` |
-| Common Cause conformance kit across 7 responders, 2 tallies, the vendor | 111 of 111 checks | `evidence/e2e/conformance-*` |
+| neighbor conformance kit across 7 responders, 2 tallies, the vendor | 111 of 111 checks | `evidence/e2e/conformance-*` |
 | End-to-end flow incl. failure cases | 35 of 35 steps; count 4 of 7 | `evidence/e2e/` |
 | Asker page in headless Chrome | passes; screenshots | `evidence/e2e/browser-*`, `evidence/s5/` |
 | Network/linking check on the spec's Marrow Point examples | passes | `evidence/m1/` |

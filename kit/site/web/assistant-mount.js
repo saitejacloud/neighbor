@@ -1,4 +1,4 @@
-// Mounts the browser runtime's assistant on a Common Cause site page.
+// Mounts the browser runtime's assistant on a neighbor site page.
 // The page needs the mount markup (#assistant-status, #agent-app with data-ns-slot
 // children). The runtime loads this origin's agent-manifest.json and network from the
 // page's own folder. The page stays usable if the assistant fails to boot.

@@ -1,8 +1,8 @@
 {
-  "name": "@common-cause/responder",
+  "name": "@neighbor/responder",
   "version": "0.0.1",
   "private": true,
-  "description": "Common Cause responder: one site template, instantiated as r1..r7. Answers one yes/no query with Prio3Count shares.",
+  "description": "neighbor responder: one site template, instantiated as r1..r7. Answers one yes/no query with Prio3Count shares.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=22" },

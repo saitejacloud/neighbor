@@ -1,4 +1,4 @@
-# Common Cause shared contract v0.1.5
+# neighbor shared contract v0.1.5
 
 Version note: v0.1.5 (2026-12-03, S3) adds section 2.2.1 (tally details: refusal codes,
 retry semantics, what `submitted` counts, browser rules, internal prep wire forms, the

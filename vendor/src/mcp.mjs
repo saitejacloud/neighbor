@@ -38,7 +38,7 @@ export const TOOLS = [
       required: ["idempotency_key", "query", "evidence", "likely_cause_version", "contact_origin"],
       properties: {
         idempotency_key: { type: "string", pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", description: "UUID v4 made when the visitor opened the draft." },
-        query: { type: "object", description: "The Common Cause query (kit/contract/query.schema.json)." },
+        query: { type: "object", description: "The neighbor query (kit/contract/query.schema.json)." },
         evidence: { type: "object", required: ["tally_results"], properties: { tally_results: { type: "array", minItems: 2, maxItems: 2, items: { type: "object" } } } },
         likely_cause_version: { type: "string", description: "A version from the vendor's changelog." },
         contact_origin: { type: "string", description: "Origin of the asking site; must equal query.asker." },

@@ -1,6 +1,6 @@
 # vendor — Quillon Market Data (fictional)
 
-The feed vendor in the Common Cause demo. Fresh code, synthetic data, Apache-2.0. It is the
+The feed vendor in the neighbor demo. Fresh code, synthetic data, Apache-2.0. It is the
 third party that the asker's agent reads and files with: a **green status page**, a **raw
 changelog** (v2.3.0 at `2026-12-15T02:05:00Z`), and one **write**, `file_joint_incident`.
 Contract: `kit/contract/CONTRACT.md` section 2.3. Origin `http://vendor.cc.localhost:8720`.

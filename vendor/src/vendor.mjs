@@ -97,7 +97,7 @@ export class Vendor {
 
     // 2. Validate. Refusals store nothing and leave the key unused.
     const { query, evidence, likely_cause_version, contact_origin } = args;
-    if (!query || typeof query !== "object" || !this.validateQuery(query)) return decided(refuse("BAD_QUERY", "query does not match the Common Cause query schema."));
+    if (!query || typeof query !== "object" || !this.validateQuery(query)) return decided(refuse("BAD_QUERY", "query does not match the neighbor query schema."));
     if (query.feed_id !== FEED_ID) return decided(refuse("UNKNOWN_FEED", `Unknown feed. This vendor publishes ${FEED_ID}.`));
     if (typeof contact_origin !== "string" || contact_origin !== query.asker) return decided(refuse("BAD_ARGS", "contact_origin must equal query.asker."));
     if (typeof likely_cause_version !== "string" || !ENTRIES.some((e) => e.version === likely_cause_version)) return decided(refuse("UNKNOWN_VERSION", "likely_cause_version is not in the changelog."));

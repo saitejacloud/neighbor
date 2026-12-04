@@ -1,7 +1,7 @@
 // runner.js — the AgentRunner intrinsic.
 // Changed by agentic-web. See README.md in this folder for what changed.
-// Changed again by Common Cause (2026-12-03): MCP tool allow-list, name_prefix and
-// unavailable-server handling in buildToolTable/runAgent. See "Common Cause changes" in README.md.
+// Changed again by neighbor (2026-12-03): MCP tool allow-list, name_prefix and
+// unavailable-server handling in buildToolTable/runAgent. See "neighbor changes" in README.md.
 //
 // Two interchangeable implementations of one agent's LLM tool-calling loop:
 //   * runAgentManual   — a dependency-free reference loop (default).
@@ -184,7 +184,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
           continue;
         }
       }
-      // Common Cause change: an MCP server that cannot be reached or refuses this page
+      // neighbor change: an MCP server that cannot be reached or refuses this page
       // (CORS, HTTP error) is skipped and reported as unavailable (trace note plus a line
       // in the agent's system message) instead of aborting the whole agent, so one offline
       // service does not take down an agent that uses several. Nothing from it is offered.
@@ -198,7 +198,7 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
         unavailable.push(`MCP service at ${host}${typeof ref === "object" && ref.name_prefix ? ` (${ref.name_prefix})` : ""}: ${reason}`);
         continue;
       }
-      // Common Cause change (see README.md, "Common Cause changes"): an MCP descriptor
+      // neighbor change (see README.md, "neighbor changes"): an MCP descriptor
       // object may restrict the exposed tools ({url, tools: [...]}, spec 2.1) and may set
       // name_prefix so several servers offering the same tool name stay distinct
       // (mcp_<prefix>_<tool>). A name that would still collide fails closed instead of

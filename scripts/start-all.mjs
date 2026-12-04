@@ -1,4 +1,4 @@
-// Start all 11 Common Cause origins on their cohort.json ports (127.0.0.1 only).
+// Start all 11 neighbor origins on their cohort.json ports (127.0.0.1 only).
 //
 //   node scripts/start-all.mjs                 # run until Ctrl+C
 //   node scripts/start-all.mjs --smoke         # start, check every origin, stop (exit 0/1)

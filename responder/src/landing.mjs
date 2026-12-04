@@ -6,11 +6,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export function landingPage(d, origin) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(d.display_name)} — Common Cause responder</title>
+<title>${esc(d.display_name)} — neighbor responder</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f0f0f0;padding:.1em .3em;border-radius:3px}h1{font-size:1.5rem}small{color:#555}</style>
 </head><body>
 <h1>${esc(d.display_name)}</h1>
-<p><small>A fictional company in the Common Cause demo (synthetic data only). Responder <code>${esc(d.responder_id)}</code>.</small></p>
+<p><small>A fictional company in the neighbor demo (synthetic data only). Responder <code>${esc(d.responder_id)}</code>.</small></p>
 <p>This site watches the vendor feed <code>${esc(d.feeds[0])}</code> with its own monitors. Another company's agent can ask it one
 fixed yes/no question: <em>did field X on this feed deviate from its baseline after time T?</em></p>
 <h2>What this site does with a question</h2>

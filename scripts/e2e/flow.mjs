@@ -12,7 +12,7 @@ const dayMs = 1000;
  * @param {{topology: Record<string,{base:string}>, windowSeconds?: number, log?: any[]}} o
  * topology maps cohort ids to the base URL the harness connects to.
  */
-export async function runFlow({ topology, windowSeconds = 3, log = [], title = 'Common Cause end-to-end' }) {
+export async function runFlow({ topology, windowSeconds = 3, log = [], title = 'neighbor end-to-end' }) {
   const c = cohort();
   const rep = new Report(title);
   const askerOrigin = c.asker.origin;

@@ -1,15 +1,15 @@
 {
-  "brand": "Hello Common Cause Assistant",
+  "brand": "Hello neighbor Assistant",
   "networks": [
     {
       "name": "hello_common_cause",
       "front_man": "hello_assistant",
       "hocon": "./hello_common_cause.network.json",
-      "description": "A hello-world agentic site built with the Common Cause site kit: it greets you from its own MCP tool.",
+      "description": "A hello-world agentic site built with the neighbor site kit: it greets you from its own MCP tool.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-example"
+        "neighbor",
+        "neighbor-example"
       ],
       "sample_queries": [
         "Say hello.",

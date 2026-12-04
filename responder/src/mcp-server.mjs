@@ -24,7 +24,7 @@ export function toolList() {
     },
     {
       name: "cc_answer_query",
-      description: "Answer one Common Cause yes/no query about a vendor data feed. This site checks its own monitors, splits its yes/no answer into two secret shares and sends one share to each of two tally services. It returns only a receipt: it never tells the caller the answer.",
+      description: "Answer one neighbor yes/no query about a vendor data feed. This site checks its own monitors, splits its yes/no answer into two secret shares and sends one share to each of two tally services. It returns only a receipt: it never tells the caller the answer.",
       inputSchema: { type: "object", properties: { query: querySchema }, required: ["query"], additionalProperties: false },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       _meta: { effect: "write" },
@@ -56,7 +56,7 @@ export function createMcpHandler(responder) {
           status: 200, headers: { "Mcp-Session-Id": sid },
           body: { jsonrpc: "2.0", id: msg.id, result: {
             protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: `common-cause-responder-${responder.config.id}`, title: responder.config.displayName, version: "0.0.1" },
+            serverInfo: { name: `neighbor-responder-${responder.config.id}`, title: responder.config.displayName, version: "0.0.1" },
           } },
         };
       }

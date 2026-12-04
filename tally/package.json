@@ -1,8 +1,8 @@
 {
-  "name": "common-cause-tally",
+  "name": "neighbor-tally",
   "version": "0.0.1",
   "private": true,
-  "description": "Common Cause tally servers (Prio3Count leader and helper) and the shared share codec.",
+  "description": "neighbor tally servers (Prio3Count leader and helper) and the shared share codec.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {

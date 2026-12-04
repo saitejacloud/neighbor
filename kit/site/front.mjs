@@ -1,4 +1,4 @@
-// Run one Common Cause origin as: a site front on the cohort port (published agent bundle,
+// Run one neighbor origin as: a site front on the cohort port (published agent bundle,
 // /runtime/, /assistant.html, request log) + the service's own server.mjs on an internal
 // port (everything else, including /mcp, is proxied to it unchanged). One process per origin.
 //

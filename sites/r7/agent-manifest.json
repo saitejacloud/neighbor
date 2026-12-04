@@ -5,14 +5,14 @@
       "name": "hollinshaw_pay",
       "front_man": "hollinshaw_pay_desk",
       "hocon": "./hollinshaw_pay.network.json",
-      "description": "Ask what Hollinshaw Pay shares through Common Cause: the feeds it answers about and where its answers go.",
+      "description": "Ask what Hollinshaw Pay shares through neighbor: the feeds it answers about and where its answers go.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-responder"
+        "neighbor",
+        "neighbor-responder"
       ],
       "sample_queries": [
-        "Which vendor feeds does Hollinshaw Pay answer Common Cause questions about?",
+        "Which vendor feeds does Hollinshaw Pay answer neighbor questions about?",
         "Which tally servers receive your answer shares?",
         "Did your notional field break last night?"
       ]

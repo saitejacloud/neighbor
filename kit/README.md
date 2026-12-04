@@ -1,6 +1,6 @@
-# Common Cause kit
+# neighbor kit
 
-Everything a third party needs to join a Common Cause cohort, or to build their own
+Everything a third party needs to join a neighbor cohort, or to build their own
 responder, without reading the demo's source.
 
 | Part | What it is |

@@ -1,4 +1,4 @@
-// Query building and validation for the Common Cause asker.
+// Query building and validation for the neighbor asker.
 // The query is built in code from the enumerations in kit/contract/query.schema.json.
 // No free text is ever placed in a query. validateQuery() mirrors the schema so the
 // browser can check outbound bytes without a JSON Schema library; a test proves it

@@ -70,8 +70,8 @@ How to work:
         ["cohort_agent", vendorNetwork],
         { allow: { to_downstream: { sly_data: [] }, to_upstream: { sly_data: [] } } }),
       rules.agent("cohort_agent",
-        "Runs one Common Cause query over the cohort and returns the released count.",
-        `You run one Common Cause query for the {site_name} assistant. Your answer goes to that assistant, not to the visitor.
+        "Runs one neighbor query over the cohort and returns the released count.",
+        `You run one neighbor query for the {site_name} assistant. Your answer goes to that assistant, not to the visitor.
 {grounding_rules}
 How to work:
 - The request holds a query object built by the page's code. Pass it unchanged. Never write or edit a query yourself.

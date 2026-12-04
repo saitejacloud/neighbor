@@ -1,4 +1,4 @@
-// Minimal MCP Streamable-HTTP client for Common Cause tests (protocol 2025-06-18).
+// Minimal MCP Streamable-HTTP client for neighbor tests (protocol 2025-06-18).
 // Records every exchange so a harness can write an honest transcript.
 import { randomUUID } from 'node:crypto';
 
@@ -69,7 +69,7 @@ export class McpClient {
   async initialize() {
     const { res, msg } = await this._post({
       jsonrpc: '2.0', id: this._id++, method: 'initialize',
-      params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'common-cause-test-kit', version: '0.1.0' } },
+      params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'neighbor-test-kit', version: '0.1.0' } },
     });
     const sid = res.headers.get('mcp-session-id');
     if (sid) this.sessionId = sid;

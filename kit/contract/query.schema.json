@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://common-cause.invalid/kit/contract/query.schema.json",
-  "title": "Common Cause query v0.1",
+  "title": "neighbor query v0.1",
   "description": "The one yes/no question: did FIELD on FEED show DEVIATION, relative to a BASELINE_HOURS baseline, at or after SINCE? Built in code from enumerated values only. No free text anywhere. Note: the $id host is a placeholder (.invalid) until the repo is published.",
   "type": "object",
   "additionalProperties": false,

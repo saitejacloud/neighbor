@@ -7,9 +7,9 @@ export default function tallySite({ site, kit }) {
   const role = site.role === "leader" || site.aggregator_id === 0 ? "leader" : "helper";
   return {
     siteName: site.name,
-    brand: `${site.name} (Common Cause tally)`,
+    brand: `${site.name} (neighbor tally)`,
     network: `${base}_desk`,
-    description: `Ask ${site.name} for the status of a Common Cause query: open, withheld or released.`,
+    description: `Ask ${site.name} for the status of a neighbor query: open, withheld or released.`,
     sampleQueries: [
       "What is the status of query 3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b?",
       "How many responders have submitted so far?",
@@ -18,11 +18,11 @@ export default function tallySite({ site, kit }) {
     theme: "#4a3f6b",
     mcp: mcpUrl(site),
     mcpTools: ["cc_open_query", "cc_get_result"],
-    pageText: `${site.name} is one of two Common Cause tally servers (VDAF ${role}). It holds one share of each answer, never both, and releases only a signed aggregate share once enough responders submitted.`,
+    pageText: `${site.name} is one of two neighbor tally servers (VDAF ${role}). It holds one share of each answer, never both, and releases only a signed aggregate share once enough responders submitted.`,
     agents: [
       rules.agent(`${base}_assistant`,
         `Explains ${site.name} and reports query status.`,
-        `You are the assistant on the {site_name} website, a Common Cause tally server.
+        `You are the assistant on the {site_name} website, a neighbor tally server.
 {grounding_rules}
 How to work:
 - For the status of a query, ask result_reader with the exact query_id the visitor gave.

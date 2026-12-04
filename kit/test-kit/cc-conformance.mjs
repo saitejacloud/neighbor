@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Common Cause conformance runner. Usage:
+// neighbor conformance runner. Usage:
 //   node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711 [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]
 //   node kit/test-kit/cc-conformance.mjs tally     http://127.0.0.1:8731
 //   node kit/test-kit/cc-conformance.mjs vendor    http://127.0.0.1:8720
@@ -15,7 +15,7 @@ if (!['responder', 'tally', 'vendor'].includes(kind) || !base) {
   console.error('usage: cc-conformance.mjs <responder|tally|vendor> <base-url> [--tally-a URL --tally-b URL] [--asker ORIGIN] [--json]');
   process.exit(2);
 }
-const rep = new Report(`Common Cause conformance: ${kind} ${base}`);
+const rep = new Report(`neighbor conformance: ${kind} ${base}`);
 const opts = { ...(asker ? { askerOrigin: asker } : {}), id: kind };
 try {
   if (kind === 'responder') await checkResponder(rep, base, { ...opts, tallies: tallyA && tallyB ? [tallyA, tallyB] : undefined });

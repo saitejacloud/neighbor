@@ -5,14 +5,14 @@
       "name": "emberlow_home",
       "front_man": "emberlow_home_desk",
       "hocon": "./emberlow_home.network.json",
-      "description": "Ask what Emberlow Home shares through Common Cause: the feeds it answers about and where its answers go.",
+      "description": "Ask what Emberlow Home shares through neighbor: the feeds it answers about and where its answers go.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-responder"
+        "neighbor",
+        "neighbor-responder"
       ],
       "sample_queries": [
-        "Which vendor feeds does Emberlow Home answer Common Cause questions about?",
+        "Which vendor feeds does Emberlow Home answer neighbor questions about?",
         "Which tally servers receive your answer shares?",
         "Did your notional field break last night?"
       ]

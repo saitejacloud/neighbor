@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "description": "Ask what Brackenridge Grocers shares through Common Cause: the feeds it answers about and where its answers go.",
+    "description": "Ask what Brackenridge Grocers shares through neighbor: the feeds it answers about and where its answers go.",
     "sample_queries": [
-      "Which vendor feeds does Brackenridge Grocers answer Common Cause questions about?",
+      "Which vendor feeds does Brackenridge Grocers answer neighbor questions about?",
       "Which tally servers receive your answer shares?",
       "Did your notional field break last night?"
     ]
@@ -25,7 +25,7 @@
     {
       "name": "brackenridge_grocers_desk",
       "function": {
-        "description": "Answers questions about Brackenridge Grocers's Common Cause participation.",
+        "description": "Answers questions about Brackenridge Grocers's neighbor participation.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -39,7 +39,7 @@
           ]
         }
       },
-      "instructions": "You are the assistant on the {site_name} website. You explain what this company shares through Common Cause, from public facts only.\n{grounding_rules}\nHow to work:\n- For the feeds this company answers about, its signing key or its tally servers, ask cohort_facts.\n- This company never tells anyone, including you, whether its own monitors saw a problem. If asked, say that its answer goes only to the tally servers as secret shares, and an asker learns only the count.\n{cruse_rules}",
+      "instructions": "You are the assistant on the {site_name} website. You explain what this company shares through neighbor, from public facts only.\n{grounding_rules}\nHow to work:\n- For the feeds this company answers about, its signing key or its tally servers, ask cohort_facts.\n- This company never tells anyone, including you, whether its own monitors saw a problem. If asked, say that its answer goes only to the tally servers as secret shares, and an asker learns only the count.\n{cruse_rules}",
       "tools": [
         "cohort_facts"
       ]
@@ -47,7 +47,7 @@
     {
       "name": "cohort_facts",
       "function": {
-        "description": "Reads Brackenridge Grocers's public Common Cause facts with cc_describe.",
+        "description": "Reads Brackenridge Grocers's public neighbor facts with cc_describe.",
         "parameters": {
           "type": "object",
           "properties": {

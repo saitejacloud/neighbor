@@ -35,7 +35,7 @@ export class McpClient {
 
   async #init() {
     await this.#post({ jsonrpc: "2.0", id: ++this.id, method: "initialize", params: {
-      protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "common-cause-responder", version: "0.0.1" } } });
+      protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "neighbor-responder", version: "0.0.1" } } });
     await this.#post({ jsonrpc: "2.0", method: "notifications/initialized", params: {} }, { expectResult: false });
   }
 

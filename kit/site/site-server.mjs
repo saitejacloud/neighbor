@@ -1,4 +1,4 @@
-// The shared Common Cause site server: one Node http server per origin that
+// The shared neighbor site server: one Node http server per origin that
 //  - serves the origin's published agent bundle (sites/<id>/: agent-manifest.json, the
 //    network JSON, links.json, agent-mcp.json, .well-known/*) with
 //    Access-Control-Allow-Origin: * on the public agent artifacts only (spec 3.3/3.4),
@@ -108,7 +108,7 @@ export function createSiteHandler(options = {}) {
   const roots = [publicDir, ...(options.roots || []).map((r) => path.resolve(r))];
   const runtimeDir = path.resolve(options.runtimeDir || path.join(REPO_ROOT, "runtime"));
   const webDir = path.join(REPO_ROOT, "kit", "site", "web");
-  const mcp = options.mcpServer || new McpServer({ name: `common-cause-${site.id}`, tools: options.tools || [] });
+  const mcp = options.mcpServer || new McpServer({ name: `neighbor-${site.id}`, tools: options.tools || [] });
   const askerOrigin = cohort ? cohort.asker.origin : null;
   const mcpOrigins = options.mcpOrigins === "*" ? "*" : new Set(options.mcpOrigins || [askerOrigin, site.origin].filter(Boolean));
   const routes = options.routes || {};

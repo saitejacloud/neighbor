@@ -1,6 +1,6 @@
 # Third-party code and tools
 
-Common Cause itself is Apache-2.0 (see `LICENSE` and `NOTICE`; copyright Sai Teja Dodda).
+neighbor itself is Apache-2.0 (see `LICENSE` and `NOTICE`; copyright Sai Teja Dodda).
 Everything below keeps its own license. Nothing here is modified except where stated.
 
 ## 1. npm dependencies (from `package-lock.json`)
@@ -15,7 +15,7 @@ services (`responder/`, `tally/`, `vendor/`) load it in Node; dev = only tests/t
 | `fast-uri` | 3.1.9 | BSD-3-Clause | via ajv | |
 | `json-schema-traverse` | 1.0.0 | MIT | via ajv | |
 | `require-from-string` | 2.0.2 | MIT | via ajv | |
-| `@divviup/prio3` | 0.8.0 | **MPL-2.0** | runtime (responder, tally), tests | Prio3 VDAF, draft-irtf-cfrg-vdaf-08. Used **unmodified** as an npm dependency; its source is available at https://github.com/divviup/divviup-ts. MPL-2.0 is file-level: it does not apply to Common Cause's own files. |
+| `@divviup/prio3` | 0.8.0 | **MPL-2.0** | runtime (responder, tally), tests | Prio3 VDAF, draft-irtf-cfrg-vdaf-08. Used **unmodified** as an npm dependency; its source is available at https://github.com/divviup/divviup-ts. MPL-2.0 is file-level: it does not apply to neighbor's own files. |
 | `@divviup/common` | 0.2.2 | MPL-2.0 | via prio3 | unmodified |
 | `@divviup/field` | 0.2.2 | MPL-2.0 | via prio3 | unmodified |
 | `@divviup/vdaf` | 0.8.0 | MPL-2.0 | via prio3 | unmodified |
@@ -41,7 +41,7 @@ There are no other npm dependencies. Regenerate this table from the lock file wi
 - Every site's `runtime/` is a symlink to this one folder.
 - The folder is that commit's runtime **byte for byte except two changes in
   `runtime/runner.js`** (MCP tool allow-list and `name_prefix`; unavailable MCP servers are
-  skipped and reported) and a "Common Cause changes" section in `runtime/README.md`.
+  skipped and reported) and a "neighbor changes" section in `runtime/README.md`.
   `runner.js` carries a modification notice at the top, as Apache-2.0 section 4(b) asks.
   All other files, including the existing "Changed by agentic-web" headers, are untouched.
   To see the exact difference, diff it against that folder of the pinned spec checkout.

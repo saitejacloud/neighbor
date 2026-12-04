@@ -1,5 +1,5 @@
 {
-  "name": "@common-cause/vendor",
+  "name": "@neighbor/vendor",
   "version": "0.0.1",
   "private": true,
   "description": "Quillon Market Data (synthetic vendor): status, raw changelog over MCP, joint-incident write.",

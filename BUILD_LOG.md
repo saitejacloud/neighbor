@@ -173,3 +173,12 @@ different person, it is the AI-assisted build described above.
   Durable Object storage, also across a restart (5 workerd tests). The Node path is unchanged in
   behaviour: `npm test` 179/179 with the spec checkout, `npm run e2e` 35/35 green. Remaining items:
   `docs/hosting-port-plan.md`. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:24 CT — Product renamed from "Common Cause" to "neighbor" (Sai's decision), one forward
+  commit: README, NOTICE, docs, site titles and generated site bundles, package names (`neighbor`,
+  `@neighbor/*`, `neighbor-tally`), UI strings, discovery tags, MCP client/server names, the ledger
+  download file name. Unchanged on purpose: the protocol identifiers (`/.well-known/common-cause.json`,
+  the `common-cause-*/0.1` schema ids and schema `$id`s, the `cc_*` tools, `CC_*` variables), the
+  example network file names, recorded `evidence/`, and the entries above, which keep the old name as
+  written at the time. The demo's closing line stays "it's not just us". `npm test` 179/179 with the
+  spec checkout (172 + 7 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111 green.
+  Sai directing, AI-assisted (Grok Bot executor agent).

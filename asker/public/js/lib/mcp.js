@@ -66,7 +66,7 @@ export class LedgerMcpClient {
       const { entry } = await this._rpc("initialize", {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: {},
-        clientInfo: { name: "common-cause-asker", version: "0.1.0" },
+        clientInfo: { name: "neighbor-asker", version: "0.1.0" },
       }, { purpose: "discovery: initialize", consent });
       this.ledger.summarize(entry, "session opened");
       await this._rpc("notifications/initialized", {}, { purpose: "discovery: initialized", consent, notification: true });

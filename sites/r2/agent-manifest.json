@@ -5,14 +5,14 @@
       "name": "cindervale_foods",
       "front_man": "cindervale_foods_desk",
       "hocon": "./cindervale_foods.network.json",
-      "description": "Ask what Cindervale Foods shares through Common Cause: the feeds it answers about and where its answers go.",
+      "description": "Ask what Cindervale Foods shares through neighbor: the feeds it answers about and where its answers go.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-responder"
+        "neighbor",
+        "neighbor-responder"
       ],
       "sample_queries": [
-        "Which vendor feeds does Cindervale Foods answer Common Cause questions about?",
+        "Which vendor feeds does Cindervale Foods answer neighbor questions about?",
         "Which tally servers receive your answer shares?",
         "Did your notional field break last night?"
       ]

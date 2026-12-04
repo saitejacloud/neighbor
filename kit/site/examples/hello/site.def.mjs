@@ -1,15 +1,15 @@
-// Hello-world Common Cause site: the smallest site built with the shared kit.
+// Hello-world neighbor site: the smallest site built with the shared kit.
 // Two agents (front + one specialist), one grounded MCP tool on the site's own origin.
-export const HELLO_SITE = { id: "hello", role: "example", name: "Hello Common Cause", origin: "http://127.0.0.1:8740", port: 8740 };
+export const HELLO_SITE = { id: "hello", role: "example", name: "Hello neighbor", origin: "http://127.0.0.1:8740", port: 8740 };
 
 export default function helloSite({ site, kit }) {
   const { rules } = kit;
   const mcp = `${site.origin}/mcp`;
   return {
     siteName: site.name,
-    brand: "Hello Common Cause Assistant",
+    brand: "Hello neighbor Assistant",
     network: "hello_common_cause",
-    description: "A hello-world agentic site built with the Common Cause site kit: it greets you from its own MCP tool.",
+    description: "A hello-world agentic site built with the neighbor site kit: it greets you from its own MCP tool.",
     sampleQueries: [
       "Say hello.",
       "Greet Ada.",
@@ -18,7 +18,7 @@ export default function helloSite({ site, kit }) {
     theme: "#1f4e5f",
     mcp,
     mcpTools: ["hello_greeting"],
-    pageText: "The smallest site built with the Common Cause site kit. It publishes a two-agent network and one MCP tool.",
+    pageText: "The smallest site built with the neighbor site kit. It publishes a two-agent network and one MCP tool.",
     agents: [
       rules.agent("hello_assistant",
         "Greets visitors using the site's greeting tool.",

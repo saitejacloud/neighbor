@@ -1,4 +1,4 @@
-// Contract conformance checks any third-party Common Cause responder, tally or vendor can run.
+// Contract conformance checks any third-party neighbor responder, tally or vendor can run.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { connect, McpClient, newUuid } from './mcp-client.mjs';

@@ -1,15 +1,15 @@
 {
-  "brand": "Tally A (Common Cause tally)",
+  "brand": "Tally A (neighbor tally)",
   "networks": [
     {
       "name": "tally_a_desk",
       "front_man": "tally_a_assistant",
       "hocon": "./tally_a_desk.network.json",
-      "description": "Ask Tally A for the status of a Common Cause query: open, withheld or released.",
+      "description": "Ask Tally A for the status of a neighbor query: open, withheld or released.",
       "tags": [
         "agentified-website",
-        "common-cause",
-        "common-cause-tally"
+        "neighbor",
+        "neighbor-tally"
       ],
       "sample_queries": [
         "What is the status of query 3f1c2a4e-5b6d-4e7f-8a9b-0c1d2e3f4a5b?",

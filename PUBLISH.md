@@ -1,4 +1,4 @@
-# Publishing Common Cause (steps for Sai)
+# Publishing neighbor (steps for Sai)
 
 Nothing has been pushed, published or deployed. Do these steps only when you decide to go.
 Everything below happens on your personal GitHub (`saitejacloud`), Cloudflare and Devpost
@@ -16,8 +16,8 @@ accounts, not on any employer account.
 
 1. Sign in at https://github.com as `saitejacloud`.
 2. Click the **+** at the top right → **New repository**.
-3. **Owner:** `saitejacloud`. **Repository name:** `common-cause`.
-4. **Description:** `Common Cause: a minimal-disclosure "is it just us?" protocol for open agentic websites (Open Agentic Web Challenge entry).`
+3. **Owner:** `saitejacloud`. **Repository name:** `neighbor`.
+4. **Description:** `neighbor: a minimal-disclosure "is it just us?" protocol for open agentic websites (Open Agentic Web Challenge entry).`
 5. Choose **Public**.
 6. Leave **all three** boxes empty: **Add a README file: off**, **Add .gitignore: None**, **Choose a license: None**.
    (They already exist in the repo; adding them on GitHub would create a second root commit and the push would be rejected.)
@@ -32,9 +32,9 @@ verified to clone). Ask it to copy the file to a folder on your PC. Then, in a t
 installed) in that folder:
 
 ```shell
-git clone common-cause.bundle common-cause
-cd common-cause
-git remote set-url origin https://github.com/saitejacloud/common-cause.git
+git clone common-cause.bundle neighbor
+cd neighbor
+git remote set-url origin https://github.com/saitejacloud/neighbor.git
 
 # Your own identity for every commit from now on (the earlier commits keep the neutral
 # author "common-cause-dev"; BUILD_LOG.md says so. History was rewritten once, with your approval,
@@ -49,15 +49,15 @@ git push -u origin main          # pushes only the main branch
 - Your noreply address is on GitHub: profile photo → **Settings** → **Emails** → "Keep my email
   addresses private" shows `<number>+saitejacloud@users.noreply.github.com`. Use that, not a work address.
 - On the first push, Git Credential Manager opens a browser to sign in to GitHub. Sign in as `saitejacloud`.
-- Do not push other branches or tags. Open https://github.com/saitejacloud/common-cause and check the file list and the license badge.
+- Do not push other branches or tags. Open https://github.com/saitejacloud/neighbor and check the file list and the license badge.
 
 ### Option B (I push, with a token limited to this one repo)
 
 1. On GitHub: profile photo (top right) → **Settings** → left sidebar, at the bottom **Developer settings**
    → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
-2. **Token name:** `common-cause-push`. **Expiration:** **Custom**, about 60 days out (a date near 1 Feb 2027).
+2. **Token name:** `neighbor-push`. **Expiration:** **Custom**, about 60 days out (a date near 1 Feb 2027).
 3. **Resource owner:** `saitejacloud`.
-4. **Repository access:** **Only select repositories** → choose `saitejacloud/common-cause`. (The repo must exist first, step 1.)
+4. **Repository access:** **Only select repositories** → choose `saitejacloud/neighbor`. (The repo must exist first, step 1.)
 5. **Permissions** → **Repository permissions** → **Contents:** **Read and write**. Leave everything else "No access"
    (**Metadata: Read-only** is added automatically and is fine).
 6. Click **Generate token** and copy it (shown once).
@@ -84,10 +84,10 @@ Registration is done. You need to:
 
 1. Open the Open Agentic Web Challenge page on Devpost while signed in, and click the button that starts a
    project/submission (the label differs; it is on the challenge page's "Enter a submission" or "My project" area).
-2. **Project name:** Common Cause. **Tagline:** `Status pages answer "is it down?" Common Cause answers "is it wrong?"`
+2. **Project name:** neighbor. **Tagline:** `Status pages answer "is it down?" neighbor answers "is it wrong?"`
 3. **Story/description:** I will give you text from the README (problem, what it does, how it was built, limits). Edit it in your own words.
 4. **Built with:** Node.js, JavaScript, MCP, Prio3 (Divvi Up VDAF), Cloudflare Workers, the agentic-web runtime.
-5. **Try it out links:** the live asker URL (after hosting) and `https://github.com/saitejacloud/common-cause`.
+5. **Try it out links:** the live asker URL (after hosting) and `https://github.com/saitejacloud/neighbor`.
 6. **Image gallery:** screenshots from `evidence/s5/`. **Video:** the YouTube link (Thu 7 Jan), recorded in your own voice.
 7. Read the challenge rules for any required fields (for example an AI-use disclosure; `BUILD_LOG.md` is the honest record)
    and fill them. Save as draft.

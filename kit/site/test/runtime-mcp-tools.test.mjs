@@ -1,4 +1,4 @@
-// Tests for the Common Cause runtime change in runtime/runner.js buildToolTable: MCP
+// Tests for the neighbor runtime change in runtime/runner.js buildToolTable: MCP
 // descriptor allow-lists and name_prefix, and fail-closed on a name collision.
 import assert from "node:assert/strict";
 import { test } from "node:test";

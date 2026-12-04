@@ -1,4 +1,4 @@
-# Site kit: how every Common Cause origin is built and served
+# Site kit: how every neighbor origin is built and served
 
 Owner: stream S1. Code: `kit/site/`. Generated bundles: `sites/<id>/` (committed, rebuilt
 by the generator). Contract: `kit/contract/CONTRACT.md` (tool names, formats, ports).

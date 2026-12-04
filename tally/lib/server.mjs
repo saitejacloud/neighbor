@@ -55,7 +55,7 @@ export function startTally({
 
   const tools = [
     { name: "cc_open_query", effect: "write", browser: true,
-      description: "Register a Common Cause query on this tally before responders are contacted. Opens a 180 s window. One query per asker per feed, field and deviation per 24 h.",
+      description: "Register a neighbor query on this tally before responders are contacted. Opens a 180 s window. One query per asker per feed, field and deviation per 24 h.",
       inputSchema: { type: "object", properties: { query: QUERY_SCHEMA_REF }, required: ["query"], additionalProperties: false },
       handler: (args, ctx) => (ctx.origin && args?.query?.asker !== ctx.origin)
         ? { ok: false, code: "ASKER_ORIGIN_MISMATCH", reason: "A browser may only open a query whose asker is its own origin." }

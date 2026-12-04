@@ -1,4 +1,4 @@
-# test-kit: conformance checks for Common Cause services
+# test-kit: conformance checks for neighbor services
 
 `cc-conformance.mjs` checks a running responder, tally or vendor against
 [`../contract/CONTRACT.md`](../contract/CONTRACT.md) and prints PASS / FAIL per rule.

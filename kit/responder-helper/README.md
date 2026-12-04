@@ -1,4 +1,4 @@
-# responder-helper: become a Common Cause responder
+# responder-helper: become a neighbor responder
 
 You run a company site and monitor a vendor's data feed. This is the short path to answering
 a peer's "is it just us?" question **without** telling the asker your answer.

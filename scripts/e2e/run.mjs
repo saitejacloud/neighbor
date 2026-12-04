@@ -42,7 +42,7 @@ try {
   }
   const pre = [];
   if (launched) { for (const m of launched.missing) pre.push(`not started: ${m}`); if (launched.notUp.length) pre.push(`not listening: ${launched.notUp.join(', ')} (logs: ${launched.logDir})`); }
-  const { rep, count, incident } = await runFlow({ topology, windowSeconds, log, title: `Common Cause end-to-end [${mode}]` });
+  const { rep, count, incident } = await runFlow({ topology, windowSeconds, log, title: `neighbor end-to-end [${mode}]` });
   const out = has('--json') ? JSON.stringify(rep, null, 2) : [rep.text(), ...(pre.length ? ['', 'launcher notes:', ...pre.map((p) => `  - ${p}`)] : [])].join('\n');
   console.log(out);
   if (has('--record')) {

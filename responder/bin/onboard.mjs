@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Map your own monitors to the Common Cause query schema, then confirm.
+// Map your own monitors to the neighbor query schema, then confirm.
 //   node bin/onboard.mjs propose monitors-in.json [--llm] > proposal.json
 //        monitors-in.json: {"monitors":[{"name":"...","description":"...","alerts":["2026-12-15T02:10:00Z"]}]}
 //   (edit proposal.json: fix anything marked needs_review, set "confirmed": true)
