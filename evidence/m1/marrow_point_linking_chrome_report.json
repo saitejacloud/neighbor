@@ -1,6 +1,6 @@
 {
   "options": {
-    "chrome": "/tmp/ccm1/chrome-nosandbox.sh",
+    "chrome": "<tmp>/chrome-nosandbox.sh",
     "direction": "both",
     "sameHost": false,
     "noBridge": false,
@@ -11,10 +11,10 @@
     "help": false
   },
   "served": {
-    "caller": "/tmp/linking-check-IhbGW0/sites/caller_site",
-    "guesthouse": "/workspace/agentic-web-spec/examples/guesthouse_agentified",
-    "tours": "/workspace/agentic-web-spec/examples/harbor_tours_agentified",
-    "pizza": "/workspace/agentic-web-spec/examples/marrow_point_pizza_agentified"
+    "caller": "<tmp>/sites/caller_site",
+    "guesthouse": "<spec-checkout>/examples/guesthouse_agentified",
+    "tours": "<spec-checkout>/examples/harbor_tours_agentified",
+    "pizza": "<spec-checkout>/examples/marrow_point_pizza_agentified"
   },
   "setupError": null,
   "results": [
@@ -127,7 +127,7 @@
         "the calling page's action note after the call: \"Remote action bridge: No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only.\"",
         "the partner's bridge shares with this caller: nothing"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C1-caller-to-gh.json"
+      "evidence": "<tmp>/cases/C1-caller-to-gh.json"
     },
     {
       "id": "C2",
@@ -238,7 +238,7 @@
         "the calling page's action note after the call: \"Remote action bridge: No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only.\"",
         "the partner's bridge shares with this caller: nothing"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-caller-to-gh.json"
+      "evidence": "<tmp>/cases/C2-caller-to-gh.json"
     },
     {
       "id": "C3",
@@ -275,7 +275,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-caller-to-gh.json"
+      "evidence": "<tmp>/cases/C3-caller-to-gh.json"
     },
     {
       "id": "C4",
@@ -386,7 +386,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures, book_departure"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C4-gh-to-tours.json"
     },
     {
       "id": "C2",
@@ -498,7 +498,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures, book_departure"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C2-gh-to-tours.json"
     },
     {
       "id": "C3",
@@ -535,7 +535,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C3-gh-to-tours.json"
     },
     {
       "id": "C9",
@@ -594,7 +594,7 @@
       "notes": [
         "the partner's agent called website_get_tours_state; the partner served 40 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C9-gh-to-tours.json"
     },
     {
       "id": "C10",
@@ -653,7 +653,7 @@
       "notes": [
         "the partner's agent called website_book_departure; the window booked or ordered"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C10-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C10-gh-to-tours.json"
     },
     {
       "id": "C11",
@@ -708,7 +708,7 @@
       "notes": [
         "the partner's agent called website_book_departure; the window was cancelled"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C11-gh-to-tours.json"
+      "evidence": "<tmp>/cases/C11-gh-to-tours.json"
     },
     {
       "id": "C4",
@@ -819,7 +819,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-tours-to-gh.json"
+      "evidence": "<tmp>/cases/C4-tours-to-gh.json"
     },
     {
       "id": "C2",
@@ -931,7 +931,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-tours-to-gh.json"
+      "evidence": "<tmp>/cases/C2-tours-to-gh.json"
     },
     {
       "id": "C3",
@@ -968,7 +968,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-tours-to-gh.json"
+      "evidence": "<tmp>/cases/C3-tours-to-gh.json"
     },
     {
       "id": "C9",
@@ -1027,7 +1027,7 @@
       "notes": [
         "the partner's agent called website_get_guesthouse_state; the partner served 40 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-tours-to-gh.json"
+      "evidence": "<tmp>/cases/C9-tours-to-gh.json"
     },
     {
       "id": "C4",
@@ -1138,7 +1138,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_restaurant_state, place_order"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C4-gh-to-pizza.json"
     },
     {
       "id": "C2",
@@ -1250,7 +1250,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_restaurant_state, place_order"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C2-gh-to-pizza.json"
     },
     {
       "id": "C3",
@@ -1287,7 +1287,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C3-gh-to-pizza.json"
     },
     {
       "id": "C9",
@@ -1346,7 +1346,7 @@
       "notes": [
         "the partner's agent called website_get_restaurant_state; the partner served 28 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C9-gh-to-pizza.json"
     },
     {
       "id": "C10",
@@ -1405,7 +1405,7 @@
       "notes": [
         "the partner's agent called website_place_order; the window booked or ordered"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C10-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C10-gh-to-pizza.json"
     },
     {
       "id": "C11",
@@ -1460,7 +1460,7 @@
       "notes": [
         "the partner's agent called website_place_order; the window was cancelled"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C11-gh-to-pizza.json"
+      "evidence": "<tmp>/cases/C11-gh-to-pizza.json"
     },
     {
       "id": "C4",
@@ -1571,7 +1571,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-pizza-to-gh.json"
+      "evidence": "<tmp>/cases/C4-pizza-to-gh.json"
     },
     {
       "id": "C2",
@@ -1683,7 +1683,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-pizza-to-gh.json"
+      "evidence": "<tmp>/cases/C2-pizza-to-gh.json"
     },
     {
       "id": "C3",
@@ -1720,7 +1720,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-pizza-to-gh.json"
+      "evidence": "<tmp>/cases/C3-pizza-to-gh.json"
     },
     {
       "id": "C9",
@@ -1779,7 +1779,7 @@
       "notes": [
         "the partner's agent called website_get_guesthouse_state; the partner served 40 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-pizza-to-gh.json"
+      "evidence": "<tmp>/cases/C9-pizza-to-gh.json"
     },
     {
       "id": "C4",
@@ -1890,7 +1890,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_restaurant_state"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-tours-to-pizza.json"
+      "evidence": "<tmp>/cases/C4-tours-to-pizza.json"
     },
     {
       "id": "C2",
@@ -2002,7 +2002,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_restaurant_state"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-tours-to-pizza.json"
+      "evidence": "<tmp>/cases/C2-tours-to-pizza.json"
     },
     {
       "id": "C3",
@@ -2039,7 +2039,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-tours-to-pizza.json"
+      "evidence": "<tmp>/cases/C3-tours-to-pizza.json"
     },
     {
       "id": "C9",
@@ -2098,7 +2098,7 @@
       "notes": [
         "the partner's agent called website_get_restaurant_state; the partner served 28 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-tours-to-pizza.json"
+      "evidence": "<tmp>/cases/C9-tours-to-pizza.json"
     },
     {
       "id": "C4",
@@ -2209,7 +2209,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C4-pizza-to-tours.json"
+      "evidence": "<tmp>/cases/C4-pizza-to-tours.json"
     },
     {
       "id": "C2",
@@ -2321,7 +2321,7 @@
         "the calling page's action note after the call: \"You confirm actions that cannot be undone before they run. Other actions run right away.\"",
         "the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C2-pizza-to-tours.json"
+      "evidence": "<tmp>/cases/C2-pizza-to-tours.json"
     },
     {
       "id": "C3",
@@ -2358,7 +2358,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C3-pizza-to-tours.json"
+      "evidence": "<tmp>/cases/C3-pizza-to-tours.json"
     },
     {
       "id": "C9",
@@ -2417,7 +2417,7 @@
       "notes": [
         "the partner's agent called website_get_tours_state; the partner served 40 requests"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C9-pizza-to-tours.json"
+      "evidence": "<tmp>/cases/C9-pizza-to-tours.json"
     },
     {
       "id": "C5",
@@ -2442,7 +2442,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-caller.json"
+      "evidence": "<tmp>/cases/C5-caller.json"
     },
     {
       "id": "C6",
@@ -2469,7 +2469,7 @@
       "notes": [
         "site modules the bridge loaded: none"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-caller.json"
+      "evidence": "<tmp>/cases/C6-caller.json"
     },
     {
       "id": "C5",
@@ -2494,7 +2494,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-guesthouse.json"
+      "evidence": "<tmp>/cases/C5-guesthouse.json"
     },
     {
       "id": "C6",
@@ -2521,7 +2521,7 @@
       "notes": [
         "site modules the bridge loaded: /js/booking-page.js, /js/house-policies.js, /js/guesthouse-data.js, /js/reservation-book.js, /js/booking-facts.js, /js/price-calculator.js, /js/calendar.js, /js/stay-rules.js"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-guesthouse.json"
+      "evidence": "<tmp>/cases/C6-guesthouse.json"
     },
     {
       "id": "C5",
@@ -2546,7 +2546,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-tours.json"
+      "evidence": "<tmp>/cases/C5-tours.json"
     },
     {
       "id": "C6",
@@ -2573,7 +2573,7 @@
       "notes": [
         "site modules the bridge loaded: /js/good-to-know.js, /js/tours-page.js, /js/trip-book.js, /js/calendar.js, /js/fare-calculator.js, /js/tour-data.js, /js/trip-rules.js"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-tours.json"
+      "evidence": "<tmp>/cases/C6-tours.json"
     },
     {
       "id": "C5",
@@ -2598,7 +2598,7 @@
         }
       ],
       "notes": [],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C5-pizza.json"
+      "evidence": "<tmp>/cases/C5-pizza.json"
     },
     {
       "id": "C6",
@@ -2625,7 +2625,7 @@
       "notes": [
         "site modules the bridge loaded: /script.js"
       ],
-      "evidence": "/tmp/linking-check-IhbGW0/cases/C6-pizza.json"
+      "evidence": "<tmp>/cases/C6-pizza.json"
     }
   ]
 }

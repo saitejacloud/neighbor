@@ -1,5 +1,7 @@
 // runner.js — the AgentRunner intrinsic.
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Changed again by Common Cause (2026-12-03): MCP tool allow-list, name_prefix and
+// unavailable-server handling in buildToolTable/runAgent. See "Common Cause changes" in README.md.
 //
 // Two interchangeable implementations of one agent's LLM tool-calling loop:
 //   * runAgentManual   — a dependency-free reference loop (default).

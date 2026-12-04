@@ -35,8 +35,8 @@ node scripts/record-conformance.mjs     # start all, run the spec §6 checks (No
 node scripts/record-chrome-conformance.mjs   # the same checks in real headless Chrome (chrome_*.txt + screenshot)
 ```
 
-The spec checkout is found at `$CC_SPEC_DIR`, `../agentic-web-spec` or
-`/workspace/agentic-web-spec` (pinned commit in `docs/spec-pin.md`). On the shared build
+The spec checkout is found at `$CC_SPEC_DIR` or `../agentic-web-spec`
+(pinned commit in `docs/spec-pin.md`). On the shared build
 box other servers may hold some cohort ports; run the launcher inside a private network
 namespace: `unshare -rn sh -c 'ip link set lo up; node scripts/start-all.mjs --smoke'`.
 

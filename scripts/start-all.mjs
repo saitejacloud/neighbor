@@ -3,7 +3,7 @@
 //   node scripts/start-all.mjs                 # run until Ctrl+C
 //   node scripts/start-all.mjs --smoke         # start, check every origin, stop (exit 0/1)
 //   node scripts/start-all.mjs --only r1,tally-a,tally-b
-//   node scripts/start-all.mjs --log-dir /tmp/cc-logs --fresh-state
+//   node scripts/start-all.mjs --log-dir ./cc-logs --fresh-state
 //
 // Each origin runs as one process, kit/site/front.mjs with CC_ID set: a site front on the
 // cohort port (published agent bundle from sites/<id>/, /runtime/, /assistant.html, request

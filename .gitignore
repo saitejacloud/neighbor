@@ -11,3 +11,14 @@ coverage/
 target/
 .cache/
 .keys/
+# Runtime state and key material of the services: never commit (generated on first start)
+.state/
+.keys/
+*.pem
+*.key
+vdaf-verify-key
+tally-link-token
+# Scratch from local runs
+cc-logs/
+.wrangler/
+.dev.vars

@@ -132,7 +132,7 @@ Added files:
 ## Common Cause changes
 
 This copy is the agentic-web skill's runtime at spec commit
-`d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the changes below
+`d6d15911048b46b74f7e5a212ebc55b3daf97951`, byte for byte, except for the changes below (and a two-line notice at the top of `runner.js`)
 (Common Cause owns this copy, as the paragraph above allows). Diff it against
 `skills/agentify-website/runtime/` in the pinned spec checkout to see exactly this.
 

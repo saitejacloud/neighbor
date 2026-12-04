@@ -1,6 +1,5 @@
 // Where the pinned agentic-web spec checkout lives (for build_network.mjs and
-// check_partner.mjs). Order: $CC_SPEC_DIR, ../agentic-web-spec next to the repo,
-// /workspace/agentic-web-spec.
+// check_partner.mjs). Order: $CC_SPEC_DIR, then ../agentic-web-spec next to the repo.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { REPO_ROOT } from "./cohort.mjs";
@@ -11,7 +10,6 @@ export function specDir() {
   const candidates = [
     process.env.CC_SPEC_DIR,
     path.resolve(REPO_ROOT, "..", "agentic-web-spec"),
-    "/workspace/agentic-web-spec",
   ].filter(Boolean);
   for (const dir of candidates) {
     if (existsSync(path.join(dir, "skills", "agentify-website", "scripts", "build_network.mjs"))) return dir;

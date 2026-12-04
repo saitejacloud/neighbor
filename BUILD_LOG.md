@@ -18,7 +18,7 @@ author on earlier commits or keep them as-is with this note.
   the threat model section, this log, `PLAN.md`, and the workspace layout
   (`sites/asker`, `sites/responder-template`, `sites/vendor`, `sites/tally`, `kit/*`; moved to top-level directories, see the plan-change entry below).
 - 01:34 CT — Ran the spec repo's Marrow Point examples from the pinned clone
-  (`/workspace/agentic-web-spec`, outside this repo): three `build_network.mjs --check`
+  (a clone of the spec repo next to this repo): three `build_network.mjs --check`
   runs OK, 31/31 pizza-site tests, `serve_site.mjs` + `check_partner.mjs` OK, linking Node
   tests 60 pass / 3 skip / 0 fail, headless-Chrome linking check 39 pass / 0 fail. Output in
   `evidence/m1/`. AI-assisted, Sai directing.

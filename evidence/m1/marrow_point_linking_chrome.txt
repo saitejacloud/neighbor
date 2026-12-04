@@ -1,16 +1,16 @@
 # run inside a private network namespace (unshare -rn) because 127.0.0.1:8791 is held by another process on the shared box; Chrome wrapped with --no-sandbox because the namespace maps us to root
-$ node tests/linking/chrome/run_linking_check.mjs --chrome /tmp/ccm1/chrome-nosandbox.sh --direction both
-Output: /tmp/linking-check-IhbGW0
-Site guesthouse: /workspace/agentic-web-spec/examples/guesthouse_agentified
-Site tours: /workspace/agentic-web-spec/examples/harbor_tours_agentified
-Site caller: /workspace/agentic-web-spec/tests/linking/fixtures/caller_site (test site)
-Site pizza: /workspace/agentic-web-spec/examples/marrow_point_pizza_agentified
+$ node tests/linking/chrome/run_linking_check.mjs --chrome <tmp>/chrome-nosandbox.sh --direction both
+Output: <tmp>
+Site guesthouse: <spec-checkout>/examples/guesthouse_agentified
+Site tours: <spec-checkout>/examples/harbor_tours_agentified
+Site caller: <spec-checkout>/tests/linking/fixtures/caller_site (test site)
+Site pizza: <spec-checkout>/examples/marrow_point_pizza_agentified
 Mock router: http://127.0.0.1:8791/v1
-Serving the fixture caller at http://localhost:8082/ from /tmp/linking-check-IhbGW0/sites/caller_site
-Serving the guesthouse at http://127.0.0.1:8080/ from /workspace/agentic-web-spec/examples/guesthouse_agentified
-Serving the tour site at http://localhost:8081/ from /workspace/agentic-web-spec/examples/harbor_tours_agentified
-Serving the pizza site at http://[::1]:8083/ from /workspace/agentic-web-spec/examples/marrow_point_pizza_agentified
-Chrome: /tmp/ccm1/chrome-nosandbox.sh
+Serving the fixture caller at http://localhost:8082/ from <tmp>/sites/caller_site
+Serving the guesthouse at http://127.0.0.1:8080/ from <spec-checkout>/examples/guesthouse_agentified
+Serving the tour site at http://localhost:8081/ from <spec-checkout>/examples/harbor_tours_agentified
+Serving the pizza site at http://[::1]:8083/ from <spec-checkout>/examples/marrow_point_pizza_agentified
+Chrome: <tmp>/chrome-nosandbox.sh
 PASS C1 caller-to-gh
   - visitor model; every model call expected on gpt-5.2
   - consent to the partner's answer: 375 ms
@@ -30,8 +30,8 @@ PASS C4 gh-to-tours
   - the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 9
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures, book_departure
-Serving the tour site at http://localhost:8081/ from /tmp/linking-check-IhbGW0/sites/tours_other_model
-Serving the tour site at http://localhost:8081/ from /workspace/agentic-web-spec/examples/harbor_tours_agentified
+Serving the tour site at http://localhost:8081/ from <tmp>/sites/tours_other_model
+Serving the tour site at http://localhost:8081/ from <spec-checkout>/examples/harbor_tours_agentified
 PASS C2 gh-to-tours
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 361 ms
@@ -52,8 +52,8 @@ PASS C4 tours-to-gh
   - the partner served 21 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 8
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay
-Serving the guesthouse at http://127.0.0.1:8080/ from /tmp/linking-check-IhbGW0/sites/guesthouse_other_model
-Serving the guesthouse at http://127.0.0.1:8080/ from /workspace/agentic-web-spec/examples/guesthouse_agentified
+Serving the guesthouse at http://127.0.0.1:8080/ from <tmp>/sites/guesthouse_other_model
+Serving the guesthouse at http://127.0.0.1:8080/ from <spec-checkout>/examples/guesthouse_agentified
 PASS C2 tours-to-gh
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 359 ms
@@ -70,8 +70,8 @@ PASS C4 gh-to-pizza
   - the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_restaurant_state, place_order
-Serving the pizza site at http://[::1]:8083/ from /tmp/linking-check-IhbGW0/sites/pizza_other_model
-Serving the pizza site at http://[::1]:8083/ from /workspace/agentic-web-spec/examples/marrow_point_pizza_agentified
+Serving the pizza site at http://[::1]:8083/ from <tmp>/sites/pizza_other_model
+Serving the pizza site at http://[::1]:8083/ from <spec-checkout>/examples/marrow_point_pizza_agentified
 PASS C2 gh-to-pizza
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 348 ms
@@ -92,8 +92,8 @@ PASS C4 pizza-to-gh
   - the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 8
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_guesthouse_state, get_house_policies, search_rooms, quote_stay
-Serving the guesthouse at http://127.0.0.1:8080/ from /tmp/linking-check-IhbGW0/sites/guesthouse_other_model
-Serving the guesthouse at http://127.0.0.1:8080/ from /workspace/agentic-web-spec/examples/guesthouse_agentified
+Serving the guesthouse at http://127.0.0.1:8080/ from <tmp>/sites/guesthouse_other_model
+Serving the guesthouse at http://127.0.0.1:8080/ from <spec-checkout>/examples/guesthouse_agentified
 PASS C2 pizza-to-gh
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 359 ms
@@ -110,8 +110,8 @@ PASS C4 tours-to-pizza
   - the partner served 15 requests; the caller's own page had 8 website_* tools; the partner's manifest lists 5
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_restaurant_state
-Serving the pizza site at http://[::1]:8083/ from /tmp/linking-check-IhbGW0/sites/pizza_other_model
-Serving the pizza site at http://[::1]:8083/ from /workspace/agentic-web-spec/examples/marrow_point_pizza_agentified
+Serving the pizza site at http://[::1]:8083/ from <tmp>/sites/pizza_other_model
+Serving the pizza site at http://[::1]:8083/ from <spec-checkout>/examples/marrow_point_pizza_agentified
 PASS C2 tours-to-pizza
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 350 ms
@@ -128,8 +128,8 @@ PASS C4 pizza-to-tours
   - the partner served 21 requests; the caller's own page had 4 website_* tools; the partner's manifest lists 9
   - the calling page's action note after the call: "You confirm actions that cannot be undone before they run. Other actions run right away."
   - the partner's bridge shares with this caller: get_tours_state, get_good_to_know, find_departures
-Serving the tour site at http://localhost:8081/ from /tmp/linking-check-IhbGW0/sites/tours_other_model
-Serving the tour site at http://localhost:8081/ from /workspace/agentic-web-spec/examples/harbor_tours_agentified
+Serving the tour site at http://localhost:8081/ from <tmp>/sites/tours_other_model
+Serving the tour site at http://localhost:8081/ from <spec-checkout>/examples/harbor_tours_agentified
 PASS C2 pizza-to-tours
   - no visitor model; every model call expected on alibaba/qwen3.8-flash
   - consent to the partner's answer: 418 ms
@@ -153,5 +153,5 @@ PASS C5 pizza
 PASS C6 pizza
   - site modules the bridge loaded: /script.js
 39 passed, 0 failed, 0 skipped, 0 for information.
-Report: /tmp/linking-check-IhbGW0/report.json
+Report: <tmp>/report.json
 exit=0

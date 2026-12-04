@@ -1,9 +1,15 @@
 Common Cause
-Copyright 2026 the Common Cause authors
+Copyright 2026 Sai Teja Dodda
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-It includes, unchanged, the browser runtime from the agentify-website skill of
-https://github.com/cognizant-ai-labs/agentic-web (Apache License 2.0), copied
-from commit d6d15911048b46b74f7e5a212ebc55b3daf97951 into each site's runtime/
-folder. See THIRD_PARTY.md.
+It includes the browser runtime from the agentify-website skill of
+https://github.com/cognizant-ai-labs/agentic-web (Apache License 2.0), copied from
+commit d6d15911048b46b74f7e5a212ebc55b3daf97951 into runtime/. runtime/runner.js and
+runtime/README.md were changed by Common Cause; every other file there is as upstream
+(see runtime/README.md and THIRD_PARTY.md).
+
+At run time it depends on @divviup/prio3 (MPL-2.0, unmodified, installed from npm) and
+ajv (MIT). See THIRD_PARTY.md for the full list.
+
+The company names, data and scenario in this project are invented.
