@@ -29,6 +29,23 @@ spec checkout is missing.
 
 ### W1. Responder template (r1–r7, one code path, seven configs): 6–8 h
 
+**Done 3 Dec 2026** (`ebd7b42`): `responder/src/app.mjs` (shared handler, `DYNAMIC_PATHS`),
+`node.mjs` (Node defaults), `cohort-config.mjs`, `identity.mjs`; `hosting/workers/responder.mjs`;
+`hosting/test/responder.workerd.test.mjs` (5 tests, stub tallies). No per-responder budget exists
+(the query budget is the tally's), so there is no budget test here.
+
+**Interface the tally Workers must answer (responder → tally, over `TALLY_A` / `TALLY_B`):**
+`POST <tally origin>/mcp` with no `Origin` header; `initialize` (any `Mcp-Session-Id` echoed back
+is reused), `notifications/initialized` (202), then `tools/call cc_submit_share {report}`; the
+responder accepts `{ok: true, tally: <tally id>, report_id: <same>, ack_sig: <string>}` and
+treats anything else, or a 5 s timeout, as not acknowledged. The `Host` of a binding request
+is the hosted origin's host.
+
+**Build interface (for every `PORTED` entry):** the generated entry calls
+`factory({ id, cohortRaw, validateQuery, data })`; `data` comes from `port.data(id)`, a map of
+name → repo-relative JSON file bundled into the Worker; `port.validator` passes options to
+`queryValidatorSource` (tallies use `{ allErrors: true }`, like the responder).
+
 - **Refactor (Node first):** split `responder/src/mcp-server.mjs` into
   `createResponderApp({responder, origin, assets, allowedOrigins}) → (Request) → Response` and
   a Node wrapper. `responder/src/store.mjs` takes a storage backend (commitments, answered
@@ -69,6 +86,9 @@ spec checkout is missing.
 
 ### W3. Asker: 2–3 h
 
+**Done 3 Dec 2026** (`17fc0b2`): assets-only Worker (`PORTED.asker`, `askerExtras` in
+`hosting/build.mjs`); `hosting/test/asker.workerd.test.mjs` (3 tests).
+
 - Static assets (the page, `/contract/query.schema.json`, `/data/own-monitors.json`,
   `/shared/verify-result.mjs`) copied at build time; `/config.json` generated at build time
   (`scenario_now` from `hosting/config.json`, `llm: null`). `/api/propose` (LLM mode) is not
@@ -79,6 +99,10 @@ spec checkout is missing.
 
 ### W4. Static sites for all eleven origins: 2–3 h
 
+**Done 3 Dec 2026** (`d786ab1`): `buildAssets(id, …)` in `hosting/build.mjs`, `--static-only`
+for origins not ported yet, `hosting/test/sites.test.mjs` (11 tests). A port without a home
+page of its own gets the assistant page at `/` too (the Node front's fallback).
+
 - Generalise the vendor's asset step in `build.mjs` (pages, regenerated bundle with the hosted
   cohort, `runtime/`, `cc-site/`, `_headers`) into a function every `PORTED` entry uses. Run
   `build_network.mjs --check` on each regenerated bundle.
@@ -87,6 +111,8 @@ spec checkout is missing.
   with ACAO on public files and the sandbox-worker CSP; no `cc.localhost`/`127.0.0.1` anywhere.
 
 ### W5. Multi-Worker local e2e and conformance on workerd: 4–6 h
+
+**Not started: waits for W2 on main** (checked 3 Dec 2026 20:35 CT; W2 is still on its own branch).
 
 - One `wrangler dev` with all eleven configs is not reachable per origin (only the first config
   gets the port). Run one `wrangler dev` per public origin with `--persist-to` per origin, and the

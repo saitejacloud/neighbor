@@ -205,3 +205,6 @@ different person, it is the AI-assisted build described above.
   `_headers` with the asker page's own CSP (hosted origins only) and no-referrer; `/api/propose` is not
   hosted. 3 workerd tests. (The W1 entry's start time above was corrected from a mistyped 20:42 to 20:31.)
   `npm test` 200/200 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:35 CT — `docs/hosting-port-plan.md` status: W1, W3, W4 done; the responder→tally binding interface
+  and the build's `PORTED` interface written down for the W2 port; W5 waits for W2 on main (not there yet).
+  Sai directing, AI-assisted (Grok Bot executor agent).
