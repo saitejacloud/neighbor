@@ -1,19 +1,18 @@
 // Private per-responder answer log: (query_id, query_hash, bit, salt, receipt, unsent
-// envelopes). Kept for 30 days so the responder can open a commitment on audit. Lives in
-// <CC_STATE_DIR, default responder/.state>/answers-<id>.json (gitignored, mode 0600). Never returned by any tool.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+// envelopes). Kept for 30 days so the responder can open a commitment on audit. Never
+// returned by any tool. Where it lives is the storage backend's business
+// (kit/server/storage*.mjs): in Node <CC_STATE_DIR, default responder/.state>/answers-<id>.json
+// (gitignored, mode 0600, see node.mjs); in a Worker the responder's Durable Object.
+import { memoryBackend } from "../../kit/server/storage.mjs";
 
 const KEEP_MS = 30 * 24 * 3600 * 1000;
 
 export class AnswerStore {
-  constructor(dir, id, { now = () => Date.now() } = {}) {
-    this.file = dir ? join(dir, `answers-${id}.json`) : null;
+  constructor(backend = memoryBackend(), { now = () => Date.now() } = {}) {
+    this.backend = backend;
     this.now = now;
     this.entries = {};
-    if (this.file && existsSync(this.file)) {
-      try { this.entries = JSON.parse(readFileSync(this.file, "utf8")); } catch { this.entries = {}; }
-    }
+    try { this.entries = backend.read() || {}; } catch { this.entries = {}; }
     this.#prune();
   }
   #prune() {
@@ -24,10 +23,6 @@ export class AnswerStore {
   get(queryId) { return this.entries[queryId]; }
   put(queryId, entry) {
     this.entries[queryId] = entry;
-    if (!this.file) return;
-    mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 });
-    const tmp = `${this.file}.tmp`;
-    writeFileSync(tmp, JSON.stringify(this.entries), { mode: 0o600 });
-    renameSync(tmp, this.file);
+    this.backend.write(this.entries);
   }
 }

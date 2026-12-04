@@ -170,3 +170,14 @@ test("binds only to 127.0.0.1", async () => {
     if (other) await assert.rejects(fetch(`http://${other.address}:${new URL(s.base).port}/.well-known/common-cause.json`, { signal: AbortSignal.timeout(1000) }));
   } finally { await s.close(); }
 });
+
+test("sessions are stateless: a call with an unknown or missing Mcp-Session-Id is served", async () => {
+  const s = await boot("r2", {});
+  try {
+    for (const headers of [{ "mcp-session-id": "not-issued-by-this-server" }, {}]) {
+      const r = await rpc(s.base, "tools/list", {}, { id: 7, headers });
+      assert.equal(r.status, 200);
+      assert.equal((await r.json()).result.tools.length, 2);
+    }
+  } finally { await s.close(); }
+});

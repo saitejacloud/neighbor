@@ -29,6 +29,15 @@ export const PORTED = {
     validator: { allErrors: false },
     dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "vendor/src/app.mjs")).href)).DYNAMIC_PATHS.filter((p) => p !== "/_test/fault"),
   },
+  // r1..r7: one template; each Worker bundles its own monitors file.
+  ...Object.fromEntries(["r1", "r2", "r3", "r4", "r5", "r6", "r7"].map((id) => [id, {
+    entry: "workers/responder.mjs",
+    factory: "makeResponderWorker",
+    durableObject: { binding: "RESPONDER", className: "ResponderState" },
+    validator: { allErrors: true },
+    data: (rid) => ({ monitors: `responder/data/${rid}/monitors.json`, querySchema: "kit/contract/query.schema.json" }),
+    dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "responder/src/app.mjs")).href)).DYNAMIC_PATHS,
+  }])),
 };
 
 const WORKER_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";

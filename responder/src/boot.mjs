@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadCohort, loadResponderConfig, RESPONDER_ROOT } from "./config.mjs";
-import { createResponder } from "./responder.mjs";
+import { createNodeResponder } from "./node.mjs";
 import { startResponderServer } from "./mcp-server.mjs";
 
 export async function bootResponders(ids, { env = process.env, log = console.log } = {}) {
@@ -12,7 +12,7 @@ export async function bootResponders(ids, { env = process.env, log = console.log
   const handles = [];
   for (const id of ids) {
     const config = loadResponderConfig(id, { cohort, env });
-    const responder = createResponder(config);
+    const responder = createNodeResponder(config);
     handles.push(await startResponderServer(responder, { siteDir: existsSync(siteDir) ? siteDir : undefined, allowedOrigins }));
     log(`${id} (${config.displayName}) listening on http://127.0.0.1:${config.port}  [${config.origin}]`);
   }

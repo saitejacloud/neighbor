@@ -189,3 +189,13 @@ different person, it is the AI-assisted build described above.
   validator options; the standalone validator now also has an `allErrors` mode, parity-tested). Fixed: a
   hosted cohort has no ports, so the asker's partner link to the vendor network now uses the https origin.
   11 new site tests; `npm test` 191/191 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:42-20:33 CT — Workers port W1 (responder template ×7), local only: the responder is split into a
+  pure core (`responder.mjs` with injected monitors, keys, validator, store and per-tally fetch), a shared
+  fetch handler (`app.mjs`: /mcp, well-known, landing page, stateless MCP sessions) and Node wiring
+  (`node.mjs`, `mcp-server.mjs`). The answer log goes through the storage interface (file in Node, Durable
+  Object in the Worker). `hosting/workers/responder.mjs` + seven `PORTED` entries (each bundles its own
+  monitors file). On local workerd with two stub tallies behind the service bindings: landing page and
+  assets, well-known key from the secret, MCP over CORS, shares acknowledged by both tallies, answer-once
+  replay, refusal of a changed question, persistence across a restart (5 tests). Node path unchanged:
+  `npm test` 197/197 with the spec checkout, e2e 35/35, conformance 111/111. Sai directing, AI-assisted
+  (Grok Bot executor agent).
