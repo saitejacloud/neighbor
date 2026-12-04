@@ -1,4 +1,4 @@
-# Hosting on Cloudflare (assessment, nothing deployed)
+# Hosting on Cloudflare (assessment; port started, nothing deployed)
 
 Written 3 Dec 2026 for Sai's brand-new personal Cloudflare account (free plan, no custom
 domain, nothing configured). Facts about Cloudflare come from its docs read on 3 Dec 2026;
@@ -6,7 +6,7 @@ facts about our code were tested locally in `workerd` (`evidence/hosting/`).
 
 ## Recommendation (one design)
 
-**Eleven Cloudflare Workers on the free plan, each on its own `https://cc-<id>.<your-subdomain>.workers.dev`
+**Eleven Cloudflare Workers on the free plan, each on its own `https://neighbor-<id>.<subdomain>.workers.dev`
 address. Static files go in each Worker's static assets; the MCP endpoints and state go in
 the Worker script plus one SQLite-backed Durable Object per origin. Deploy with `wrangler`
 from the box using a scoped API token (Path A below).** No custom domain, no card, no Pages.
@@ -16,15 +16,18 @@ Workers (static assets are supported there, free and unlimited). Pages Functions
 Durable Objects, so a Pages design would need 11 Pages projects *plus* separate Workers for
 state. Same dashboard, same free tier, fewer moving parts with Workers.
 
-Origins (the subdomain `<sub>` is Sai's account-wide `workers.dev` name, chosen once in the dashboard):
+Origins. The subdomain is Sai's account-wide `workers.dev` name, chosen once in the dashboard. It and the
+Worker name prefix live in one file, `hosting/config.json` (`"slug": "neighbor"`,
+`"workers_dev_subdomain": "neighbor"`, fallback `"neighbor-agents"` used when
+`"use_fallback_subdomain": true`), so a rename is a one-line change:
 
 | Origin | Worker name | State |
 |---|---|---|
-| asker | `cc-asker` | none (static page + tiny Worker; optional LLM proxy off) |
-| vendor | `cc-vendor` | DO: incidents, idempotency keys |
-| r1..r7 | `cc-r1` .. `cc-r7` | DO per responder: commitments, used query ids, budget |
-| tally-a (leader) | `cc-tally-a` | DO: queries, reports, results |
-| tally-b (helper) | `cc-tally-b` | DO: its shares |
+| asker | `neighbor-asker` | none (static page + tiny Worker; optional LLM proxy off) |
+| vendor | `neighbor-vendor` | DO: incidents, idempotency keys (**ported, tested on workerd**) |
+| r1..r7 | `neighbor-r1` .. `neighbor-r7` | DO per responder: commitments, used query ids, budget |
+| tally-a (leader) | `neighbor-tally-a` | DO: queries, reports, results |
+| tally-b (helper) | `neighbor-tally-b` | DO: its shares |
 
 ## What was tested (local workerd, wrangler 4.171.0, `nodejs_compat`)
 
@@ -35,23 +38,29 @@ Origins (the subdomain `<sub>` is Sai's account-wide `workers.dev` name, chosen 
 | Our `ajv` schema validation? | **No, as written.** `new Ajv().compile()` fails with "Code generation from strings disallowed". **Fix:** compile the schema at build time with `ajv/dist/standalone` (tested: works, 10 KB). |
 | Our `node:http` servers and sync `fs` state files? | Not portable as written. They need a thin Request/Response adapter and a Durable Object storage layer (the domain logic in `tally.mjs`, `vendor.mjs`, `responder.mjs` is plain JS and reusable). |
 
-Not tested yet (needs the port): leader→helper service binding, `Mcp-Session-Id` through the
-Workers runtime, the full flow on workerd. All are ordinary Workers features.
+Since then (port foundation, `hosting/`, see `docs/hosting-port-plan.md`): the vendor runs on
+local workerd with its MCP tools, `Mcp-Session-Id` exposed through CORS, idempotency and replay on
+Durable Object storage (also across a restart), and tally keys read over service bindings
+(`hosting/test/vendor.workerd.test.mjs`). Still open: leader→helper binding with real tallies and
+the full multi-Worker flow.
 
 ## Design details
 
 - **Static + CORS.** Each Worker serves `sites/<id>/` (manifest, network JSON, HOCON, `links.json`,
   `.well-known/*`, `runtime/`) from static assets. A `_headers` file sets
   `Access-Control-Allow-Origin: *` on the public files and the CSP the site front sets today.
-  `run_worker_first` routes `/mcp` and `/internal/*` to the script.
+  `run_worker_first` lists the service's dynamic paths (for the vendor: `/mcp`, the JSON feeds,
+  the well-known file); everything else is a static asset. `/_test/fault` is never routed when hosted.
 - **MCP endpoints.** The Worker returns the same CORS headers as today, including
   `Access-Control-Expose-Headers: Mcp-Session-Id`, and answers `OPTIONS`. The responder keeps
   session ids in an in-memory `Set`; in Workers it must accept any well-formed session id
   (stateless), which the spec allows.
 - **State and idempotency.** One Durable Object (SQLite-backed, the only kind the free plan
   offers) per origin, a single instance named `main`. It loads its JSON document on first use and
-  writes through with `ctx.storage.put` after each mutation, inside `blockConcurrencyWhile`, so
-  one-at-a-time processing gives the same idempotency guarantees as the single Node process.
+  writes through with the synchronous `ctx.storage.kv` API after each mutation. A Durable Object
+  runs one request's synchronous code at a time, so this gives the same idempotency guarantees as
+  the single Node process. The same `read()/write()` storage interface has a file backend for Node
+  (`kit/server/storage*.mjs`).
   Vendor "file_joint_incident" idempotency keys, tally used-query ids and the 24 h query budget move there unchanged.
 - **Server-to-server calls** (responder→tally-a/b, tally-a→tally-b) use **service bindings**
   (`services = [...]` in each `wrangler` config), not public URLs: no internet hop, no
@@ -59,13 +68,18 @@ Workers runtime, the full flow on workerd. All are ordinary Workers features.
   leader calls the helper, so no circular binding.
 - **Keys and secrets.** `vdaf-verify-key` and `tally-link-token` must be identical on both tallies:
   generate on the box, send with `wrangler secret put` (never printed, never written to the repo).
-  Each service's own Ed25519 identity key is generated on first start inside its Durable
-  Object and stays there; its public half is published in `/.well-known/common-cause.json`.
+  Each service's own Ed25519 identity key is a Worker secret `CC_SIGNING_KEY` (PKCS#8,
+  base64url). For local runs `node hosting/build.mjs <id> --dev-keys` generates keys into the
+  gitignored `hosting/.keys/` and writes a gitignored `.dev.vars`; at deploy
+  `hosting/scripts/put-secrets.mjs <id> --yes` sends them with `wrangler secret put` over stdin
+  (dry run without `--yes`; values are never printed). The public half is published in
+  `/.well-known/common-cause.json`.
   The optional server-side LLM mode stays off (no key set).
 - **Deploy profile.** Origins are baked into the published bundles (manifest, network JSON,
-  `links.json`, CORS allow-lists). A `hosting/` build step reads one value (`<sub>`),
-  writes a cohort file with the 11 `https://cc-<id>.<sub>.workers.dev` origins, regenerates the
-  bundles, runs `build_network.mjs --check` on each, and emits the 11 `wrangler.jsonc` files.
+  `links.json`, CORS allow-lists). `npm run build:hosting -- <id>` reads `hosting/config.json`,
+  writes a cohort file with the 11 `https://neighbor-<id>.<subdomain>.workers.dev` origins,
+  regenerates that origin's bundle, refuses output that still names a local origin, and writes
+  `hosting/dist/<id>/wrangler.json` (rebuildable, not committed).
   The local `*.cc.localhost` setup stays the default for tests.
 - **Free-plan limits that matter** (Workers Free: 100,000 requests/day shared by the account's Workers,
   10 ms CPU per request, 50 subrequests/request, 100 Workers; Durable Objects Free: 100,000 requests/day,
@@ -89,7 +103,10 @@ No hard blocker found. Known risks:
 3. The account subdomain appears in every URL and is public. Pick a neutral name, not an employer or personal-identifying one beyond what Sai wants public.
 4. A free-plan 10 ms CPU cap is tight for one request that does many Prio3 preparations. The
    design does one report per request, so it fits. Needs a check on the live runtime (Step H9).
-5. Unverified until built: `Mcp-Session-Id` exposure and service bindings on workerd. Low risk.
+5. Verified locally for the vendor: `Mcp-Session-Id` exposure and service bindings on workerd.
+   Still to verify: the leader→helper exchange between two real tally Workers.
+6. The `workers.dev` subdomain `neighbor` may already be taken; that is only known when Sai sets
+   it. Fallback: `neighbor-agents` (flip `use_fallback_subdomain` in `hosting/config.json`).
 
 ## Effort
 
@@ -106,6 +123,10 @@ No hard blocker found. Known risks:
 | H9 | Deploy; live §6 checks, live headless-Chrome run, evidence refresh | 3–5 |
 | H10 | Bugs and buffer | 4 |
 | | **Total agent work** | **29–40 h** (about 10–14 h wall-clock with parallel streams) |
+
+Status 3 Dec 2026: H1 (per origin), H2–H5 and H7 are done as shared code and proven on the
+vendor; H6 is done for the vendor. The remaining per-service items, with hours, are in
+`docs/hosting-port-plan.md`.
 
 Sai's own time: about 15–20 minutes for Path A, plus a final look at the live site. Start by
 **Dec 16** to leave a week of slack before the Dec 22 hosting milestone in `PLAN.md`.
@@ -125,13 +146,14 @@ works but depends on that machine staying on.
 1. Open https://dash.cloudflare.com and sign in. In the left sidebar choose **Workers & Pages**
    (it may be listed under **Compute**).
 2. If a banner or the right-hand "Your subdomain" box shows no name yet, click **Set up** /
-   **Change** next to **Your subdomain**, type a neutral name (it becomes
-   `<name>.workers.dev` and appears in all 11 URLs), and save. Tell me the name.
+   **Change** next to **Your subdomain**, type `neighbor` (if taken:
+   `neighbor-agents`; it becomes `<name>.workers.dev` and appears in all 11 URLs), and save.
+   Tell me which one you got.
 3. On the same **Workers & Pages** overview page, find **Account ID** in the right-hand
    sidebar and copy it. It is not a secret; you can paste it in chat.
 4. Click your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token** →
    next to **Create Custom Token** click **Get started**.
-5. **Token name:** `common-cause-deploy`.
+5. **Token name:** `neighbor-deploy`.
 6. **Permissions** (click **+ Add more** for the second row). Use exactly these two rows:
    - `Account` | `Workers Scripts` | `Edit`
    - `Account` | `Account Settings` | `Read`
@@ -145,7 +167,7 @@ works but depends on that machine staying on.
     (the account ID goes with it or in chat).
 11. After the challenge (after Jan 18): **My Profile → API Tokens →** the token's `…` menu → **Delete**.
 
-I then run `wrangler` from the box. I deploy only the 11 `cc-*` Workers and their Durable
+I then run `wrangler` from the box. I deploy only the 11 `neighbor-*` Workers and their Durable
 Objects and secrets. Nothing else in the account is touched, and I will not deploy until you
 say go.
 
@@ -157,23 +179,25 @@ projects, secrets set one by one in the dashboard, and deploy order matters.
 
 1. **Workers & Pages** → **Create application** (or **Create**) → **Import a repository**
    (the **GitHub** option). Click **Connect GitHub / Authorize**.
-2. On GitHub's page, choose **Only select repositories** → `saitejacloud/common-cause` →
+2. On GitHub's page, choose **Only select repositories** → `saitejacloud/neighbor` →
    **Install & Authorize**. (Do not choose "All repositories".)
-3. Pick `saitejacloud/common-cause`. Set **Project name** to `cc-tally-b` (it **must equal** the
-   `name` in that folder's `wrangler.jsonc`, or the build fails).
+3. Pick `saitejacloud/neighbor`. Set **Project name** to `neighbor-tally-b` (it **must equal** the
+   `name` in the generated `hosting/dist/tally-b/wrangler.json`, or the build fails).
 4. **Build configuration** (open **Advanced settings** if collapsed):
-   - Root directory: `hosting/tally-b`
-   - Build command: `npm ci && npm run build:hosting -- tally-b`
-   - Deploy command: `npx wrangler deploy`
+   - Root directory: `/` (repo root)
+   - Build command: `npm ci && npm --prefix hosting ci && npm run build:hosting -- tally-b`
+     (also needs the pinned spec checkout for the bundle step; not wired for Cloudflare builds yet)
+   - Deploy command: `npx --prefix hosting wrangler deploy -c hosting/dist/tally-b/wrangler.json`
    - Production branch: `main`
-5. **Save and Deploy.** Repeat steps 1, 3–5 for `cc-tally-a`, `cc-vendor`, `cc-r1`..`cc-r7`,
-   `cc-asker`, in that order, changing the project name and the folder.
-6. For each of `cc-tally-a` and `cc-tally-b`: open the Worker → **Settings** → **Variables and
-   Secrets** → **Add** → Type **Secret**; add `CC_VDAF_VERIFY_KEY` and `CC_TALLY_LINK_TOKEN`
-   (values come from the assistant through the secure secret request, identical on both).
-7. Service bindings are in the committed `wrangler.jsonc`; no dashboard step.
+5. **Save and Deploy.** Repeat steps 1, 3–5 for `neighbor-tally-a`, `neighbor-vendor`, `neighbor-r1`..`neighbor-r7`,
+   `neighbor-asker`, in that order, changing the project name and the folder.
+6. For each Worker except the asker: open it → **Settings** → **Variables and Secrets** → **Add**
+   → Type **Secret** → `CC_SIGNING_KEY`; for both tallies also `CC_VDAF_VERIFY_KEY` and
+   `CC_TALLY_LINK_TOKEN` (identical on both). Values come from the assistant through the secure
+   secret request.
+7. Service bindings are in the generated `wrangler.json`; no dashboard step.
 
 ## Not covered here
 
-Nothing was deployed, no account was touched, and no token was requested. The porting work
-above has not started; this document is the decision aid.
+Nothing was deployed, no account was touched, and no token was requested. The port foundation
+and the vendor are done and tested locally; the rest is in `docs/hosting-port-plan.md`.

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { boot, makeArgs, makeQuery, makeTally, signedResult, sharesOf, ASKER } from "./helpers.mjs";
-import { Vendor, loadCohort } from "../src/vendor.mjs";
+import { createNodeVendor, loadCohort } from "../src/node.mjs";
 import { verifySig } from "../src/evidence.mjs";
 
 const bare = ({ sig, ...rest }) => rest;
@@ -180,7 +180,7 @@ test("incidents persist across a restart and keep their ids and keys", async () 
   const s = await boot();
   const args = makeArgs({ tallies: s.tallies });
   try { await file(s, args); } finally { await s.close(); }
-  const again = new Vendor({ cohort: loadCohort(), stateDir: s.stateDir, getTallyKey: async () => { throw new Error("down"); } });
+  const again = createNodeVendor({ cohort: loadCohort(), stateDir: s.stateDir, getTallyKey: async () => { throw new Error("down"); } });
   const out = await again.fileJointIncident(args);
   assert.equal(out.result.replayed, true); assert.equal(out.result.incident_id, "QMD-INC-0001");
   assert.ok(JSON.parse(readFileSync(path.join(s.stateDir, "incidents.json"), "utf8")).incidents.length === 1);

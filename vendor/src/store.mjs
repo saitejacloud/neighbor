@@ -1,19 +1,18 @@
-// Incident store: in memory, persisted atomically to <stateDir>/incidents.json.
-import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
-import path from "node:path";
+// Incident store: in memory, written through to a storage backend (kit/server/storage.mjs)
+// after every change: a JSON file in Node, Durable Object storage in Workers.
 import { createHash } from "node:crypto";
+import { memoryBackend } from "../../kit/server/storage.mjs";
 
 const h = (key) => createHash("sha256").update(key).digest("hex");
 
 export class IncidentStore {
-  /** @param {string|null} dir state dir, or null for memory only */
-  constructor(dir) {
-    this.file = dir ? path.join(dir, "incidents.json") : null;
+  /** @param {{read:()=>object|null, write:(doc:object)=>void}} [backend] */
+  constructor(backend = memoryBackend()) {
+    this.backend = backend;
     this.incidents = [];
     this.byKey = new Map(); // sha256(idempotency key) -> {argsHash, incident_id}
-    if (dir) mkdirSync(dir, { recursive: true });
-    if (this.file && existsSync(this.file)) {
-      const saved = JSON.parse(readFileSync(this.file, "utf8"));
+    const saved = backend.read();
+    if (saved) {
       this.incidents = saved.incidents || [];
       for (const [k, v] of saved.keys || []) this.byKey.set(k, v);
     }
@@ -40,14 +39,7 @@ export class IncidentStore {
   add(incident, key, argsHash) {
     this.incidents.push(incident);
     this.byKey.set(h(key), { argsHash, incident_id: incident.incident_id });
-    this.persist();
+    this.backend.write({ incidents: this.incidents, keys: [...this.byKey] });
     return incident;
-  }
-
-  persist() {
-    if (!this.file) return;
-    const tmp = `${this.file}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify({ incidents: this.incidents, keys: [...this.byKey] }, null, 2));
-    renameSync(tmp, this.file);
   }
 }

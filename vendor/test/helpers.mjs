@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Vendor, loadCohort } from "../src/vendor.mjs";
+import { createNodeVendor, loadCohort } from "../src/node.mjs";
 import { createServer } from "../src/http.mjs";
 import { FaultMode } from "../src/fault.mjs";
 import { queryHash } from "../src/canonical.mjs";
@@ -55,7 +55,7 @@ export async function boot({ stateDir = mkdtempSync(path.join(tmpdir(), "cc-vend
   const tallies = [makeTally("tally-a"), makeTally("tally-b")];
   const keys = Object.fromEntries(tallies.map((t) => [t.id, t.signing_key]));
   const fault = testMode ? new FaultMode() : null;
-  const vendor = new Vendor({ cohort, now, stateDir, fault, getTallyKey: async (id) => { if (!keys[id]) throw new Error("down"); return keys[id]; } });
+  const vendor = createNodeVendor({ cohort, now, stateDir, fault, getTallyKey: async (id) => { if (!keys[id]) throw new Error("down"); return keys[id]; } });
   const server = createServer({ vendor, siteDir: SITE_DIR, origin: cohort.vendor.origin, fault });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;

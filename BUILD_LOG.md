@@ -155,3 +155,21 @@ different person, it is the AI-assisted build described above.
   no real findings (`docs/publish-checks.md`). Wrote `docs/hosting-cloudflare.md` (with local workerd probes under
   `evidence/hosting/`), `PUBLISH.md`, and a final README. `docs/demo-script.md` is marked a draft
   that Sai rewrites in his own words.
+- 2026-12-03 20:06-20:10 CT — One approved history rewrite (Sai's explicit decision, D5 amended): backup
+  bundle first, then `git filter-repo` replaced the employer-reference lines in old `PLAN.md` and
+  `docs/publish-checks.md` revisions only. Every commit's author, committer, dates and message kept, the
+  121-commit count and the final tree identical; old objects expired and pruned; gitleaks and the private
+  term search re-run clean; fresh clone `npm ci && npm test` and `npm run e2e` 35/35 green. Main moved
+  from `8bfbeb7` to `709115a`. No further rewrites. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:10-20:22 CT — Cloudflare Workers port foundation, local only (no account, no deploy, no
+  login): `hosting/config.json` holds the slug (`neighbor`) and the workers.dev subdomain (`neighbor`,
+  fallback `neighbor-agents`); Workers are named `neighbor-<id>`. Shared runtime-neutral pieces in
+  `kit/server/` (fetch handler helpers and a Node adapter, CORS with `Mcp-Session-Id`, a storage
+  interface with file and Durable Object backends); the query validator is compiled at build time
+  (Ajv standalone) because Workers refuse run-time code generation. Ed25519 keys are Worker secrets
+  (generated locally into gitignored `hosting/.keys/` for dev; `put-secrets.mjs` for deploy, not run).
+  Service bindings responder→tallies, vendor→tallies, leader→helper. `npm run build:hosting -- <id>`.
+  The vendor is ported end to end: on local workerd its MCP tools, idempotency and replay work on
+  Durable Object storage, also across a restart (5 workerd tests). The Node path is unchanged in
+  behaviour: `npm test` 179/179 with the spec checkout, `npm run e2e` 35/35 green. Remaining items:
+  `docs/hosting-port-plan.md`. Sai directing, AI-assisted (Grok Bot executor agent).

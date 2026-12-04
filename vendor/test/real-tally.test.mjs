@@ -8,8 +8,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { startPair, makeQuery } from "../../tally/test/harness.mjs";
-import { Vendor, loadCohort } from "../src/vendor.mjs";
-import { tallyKeyFetcher } from "../server.mjs";
+import { createNodeVendor, loadCohort } from "../src/node.mjs";
+import { tallyKeyFetcher } from "../src/tally-keys.mjs";
 
 let p;
 before(async () => { p = await startPair(); });
@@ -31,7 +31,7 @@ async function release(bits) {
 }
 const newVendor = () => {
   const cohort = loadCohort();
-  return new Vendor({ cohort, stateDir: mkdtempSync(path.join(tmpdir(), "cc-vendor-real-")), getTallyKey: tallyKeyFetcher(cohort, p.urls) });
+  return createNodeVendor({ cohort, stateDir: mkdtempSync(path.join(tmpdir(), "cc-vendor-real-")), getTallyKey: tallyKeyFetcher(cohort, { baseUrls: p.urls }) });
 };
 const args = (q, rs, over = {}) => ({ idempotency_key: randomUUID(), query: q, evidence: { tally_results: rs }, likely_cause_version: "2.3.0", contact_origin: q.asker, ...over });
 

@@ -1,7 +1,6 @@
-// The vendor's Ed25519 key: made on first start in <keyDir>, never printed or committed.
+// The vendor's Ed25519 signer. Runtime-neutral: the key comes from a file (node.mjs), a
+// Worker secret (hosting/workers/vendor.mjs) or is made fresh (tests). Never printed.
 import { generateKeyPairSync, createPrivateKey, createPublicKey, sign } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 
 export function makeSigner(privateKey) {
   const publicKey = createPublicKey(privateKey);
@@ -19,12 +18,12 @@ export function ephemeralSigner() {
   return makeSigner(generateKeyPairSync("ed25519").privateKey);
 }
 
-export function loadOrCreateSigner(keyDir) {
-  const file = path.join(keyDir, "vendor-ed25519.pem");
-  mkdirSync(keyDir, { recursive: true, mode: 0o700 });
-  if (!existsSync(file)) {
-    const { privateKey } = generateKeyPairSync("ed25519");
-    writeFileSync(file, privateKey.export({ format: "pem", type: "pkcs8" }), { mode: 0o600 });
-  }
-  return makeSigner(createPrivateKey(readFileSync(file)));
+/** From a PEM (PKCS#8) string. */
+export function signerFromPem(pem) {
+  return makeSigner(createPrivateKey(pem));
+}
+
+/** From base64url PKCS#8 DER, the form Worker secrets carry (one line, no PEM armour). */
+export function signerFromPkcs8B64u(b64u) {
+  return makeSigner(createPrivateKey({ key: Buffer.from(b64u, "base64url"), format: "der", type: "pkcs8" }));
 }

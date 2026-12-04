@@ -1,0 +1,15 @@
+{
+  "name": "neighbor-hosting",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Cloudflare Workers build of the eleven origins (local wrangler/workerd tests; deploy only on the owner's say-so).",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

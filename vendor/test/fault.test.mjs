@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { boot, makeArgs, makeTally } from "./helpers.mjs";
 import { FaultMode } from "../src/fault.mjs";
-import { tallyKeyFetcher } from "../server.mjs";
-import { loadCohort } from "../src/vendor.mjs";
+import { tallyKeyFetcher } from "../src/tally-keys.mjs";
+import { loadCohort } from "../src/node.mjs";
 
 const file = (s, args, opts) => s.client.call("file_joint_incident", args, opts);
 const fault = (s, body) => fetch(`${s.base}/_test/fault`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -109,7 +109,7 @@ test("tallyKeyFetcher reads signing_key from a tally's well-known file", async (
   await new Promise((r) => stub.listen(0, "127.0.0.1", r));
   try {
     const base = `http://127.0.0.1:${stub.address().port}`;
-    const get = tallyKeyFetcher(loadCohort(), { "tally-a": base, "tally-b": base });
+    const get = tallyKeyFetcher(loadCohort(), { baseUrls: { "tally-a": base, "tally-b": base } });
     assert.equal(await get("tally-a"), t.signing_key);
     await assert.rejects(get("tally-b"), "id mismatch is refused");
     await assert.rejects(get("nope"));
@@ -121,7 +121,7 @@ test("the vendor key is created once, kept in the key dir and reused", async () 
   const { mkdtempSync, readFileSync, statSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const path = await import("node:path");
-  const { loadOrCreateSigner } = await import("../src/keys.mjs");
+  const { loadOrCreateSigner } = await import("../src/node.mjs");
   const dir = mkdtempSync(path.join(tmpdir(), "cc-vendor-keys-"));
   const a = loadOrCreateSigner(dir);
   const b = loadOrCreateSigner(dir);

@@ -1,7 +1,6 @@
-// The vendor's three tools, independent of HTTP. Contract section 2.3.
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
+// The vendor's three tools, independent of HTTP and of the runtime (Node or Workers).
+// Contract section 2.3. No node:fs here: the cohort, the query validator and the storage
+// backend are passed in (see node.mjs for the Node wiring, hosting/workers/vendor.mjs for Workers).
 import { stableStringify, canonicalQuery, queryHash, parseUtc, toUtc, sha256Hex } from "./canonical.mjs";
 import { ENTRIES } from "./changelog.mjs";
 import { FEED_ID } from "./feed.mjs";
@@ -9,40 +8,37 @@ import { verifyEvidence } from "./evidence.mjs";
 import { IncidentStore } from "./store.mjs";
 import { ephemeralSigner } from "./keys.mjs";
 
-const require = createRequire(import.meta.url);
-const Ajv2020 = require("ajv/dist/2020.js").default;
-const here = new URL(".", import.meta.url);
-export const CONTRACT_DIR = fileURLToPath(new URL("../../kit/contract/", here));
 const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const MAX_SPAN_MS = 7 * 24 * 3600 * 1000;
 
 export const ok = (o) => ({ ok: true, ...o });
 export const refuse = (code, reason, extra = {}) => ({ ok: false, reason, code, ...extra });
 
-export function loadCohort() {
-  const c = JSON.parse(readFileSync(`${CONTRACT_DIR}cohort.json`, "utf8"));
+/** The vendor's view of a parsed cohort.json. */
+export function cohortView(c) {
   return { raw: c, feedId: c.feed_id, nMin: c.n_min, k: c.k, tallies: c.tallies, responders: c.responders, askerOrigin: c.asker.origin, vendor: c.vendor };
 }
 
 export class Vendor {
   /**
    * @param {object} o
-   * @param {object} o.cohort           from loadCohort()
+   * @param {object} o.cohort           from cohortView() / node.mjs loadCohort()
+   * @param {(query:object)=>boolean} o.validateQuery  the query JSON Schema validator (Ajv at run time in Node, precompiled in Workers)
    * @param {()=>number} [o.now]        clock, ms
    * @param {(tallyId:string)=>Promise<string>} o.getTallyKey
-   * @param {string|null} [o.stateDir]
+   * @param {object} [o.storage]        a storage backend (kit/server/storage.mjs); memory when omitted
    * @param {object} [o.fault]          a FaultMode (test mode only)
    * @param {object} [o.signer]         from keys.mjs; signs the filing result
    */
-  constructor({ cohort, now = Date.now, getTallyKey, stateDir = null, fault = null, signer = ephemeralSigner() }) {
+  constructor({ cohort, validateQuery, now = Date.now, getTallyKey, storage, fault = null, signer = ephemeralSigner() }) {
+    if (typeof validateQuery !== "function") throw new Error("Vendor needs validateQuery");
     this.signer = signer;
     this.cohort = cohort;
     this.now = now;
     this.getTallyKey = getTallyKey;
-    this.store = new IncidentStore(stateDir);
+    this.store = new IncidentStore(storage);
     this.fault = fault;
-    const ajv = new Ajv2020({ allErrors: false, strict: true });
-    this.validateQuery = ajv.compile(JSON.parse(readFileSync(`${CONTRACT_DIR}query.schema.json`, "utf8")));
+    this.validateQuery = validateQuery;
   }
 
   checkedAt() { return toUtc(this.now()); }

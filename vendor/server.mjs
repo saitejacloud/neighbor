@@ -1,26 +1,12 @@
 // Entry point: CC_ID=vendor node vendor/server.mjs   (contract section 5.1)
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { Vendor, loadCohort } from "./src/vendor.mjs";
+import { createNodeVendor, loadCohort, loadOrCreateSigner } from "./src/node.mjs";
+import { tallyKeyFetcher } from "./src/tally-keys.mjs";
 import { createServer } from "./src/http.mjs";
 import { FaultMode } from "./src/fault.mjs";
-import { loadOrCreateSigner } from "./src/keys.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-
-/** Reads a tally's public key from its well-known file, server-to-server (contract 3.5). */
-export function tallyKeyFetcher(cohort, baseUrls = {}) {
-  return async (tallyId) => {
-    const t = cohort.tallies.find((x) => x.id === tallyId);
-    if (!t) throw new Error("unknown tally");
-    const base = baseUrls[tallyId] || `http://127.0.0.1:${t.port}`;
-    const resp = await fetch(`${base}/.well-known/common-cause.json`, { signal: AbortSignal.timeout(3000) });
-    if (!resp.ok) throw new Error(`well-known ${resp.status}`);
-    const j = await resp.json();
-    if (j.id !== tallyId || typeof j.signing_key !== "string") throw new Error("bad well-known file");
-    return j.signing_key;
-  };
-}
 
 export async function start(env = process.env) {
   if ((env.CC_ID || "vendor") !== "vendor") throw new Error("vendor/server.mjs serves CC_ID=vendor only");
@@ -32,11 +18,11 @@ export async function start(env = process.env) {
   const fixed = env.CC_NOW ? Date.parse(env.CC_NOW) : null;
   if (env.CC_NOW && Number.isNaN(fixed)) throw new Error("CC_NOW is not a valid time");
   const signer = loadOrCreateSigner(env.CC_KEY_DIR || path.join(here, ".keys"));
-  const vendor = new Vendor({
+  const vendor = createNodeVendor({
     signer,
     cohort,
     now: fixed == null ? Date.now : () => fixed,
-    getTallyKey: tallyKeyFetcher(cohort, env.CC_TALLY_BASE_URLS ? JSON.parse(env.CC_TALLY_BASE_URLS) : {}),
+    getTallyKey: tallyKeyFetcher(cohort, { baseUrls: env.CC_TALLY_BASE_URLS ? JSON.parse(env.CC_TALLY_BASE_URLS) : {} }),
     stateDir,
     fault,
   });
