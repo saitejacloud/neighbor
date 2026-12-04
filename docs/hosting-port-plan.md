@@ -135,17 +135,30 @@ page of its own gets the assistant page at `/` too (the Node front's fallback).
 
 ### W5. Multi-Worker local e2e and conformance on workerd: 4–6 h
 
-**Not started.** W2 is on main now; ready to start.
+**Done (3 Dec, local only).** `npm run e2e:workers` (`scripts/e2e/workers.mjs`) builds all 11
+Workers with one key directory and runs them in one `wrangler dev` behind a local router Worker
+(`hosting/local/router.mjs`, never deployed) that dispatches `/_o/<id>/…` or the `X-Neighbor-Host`
+header to real service bindings. Everything runs under `unshare -rn` (no network). Three phases,
+each on fresh Durable Object state:
 
-- One `wrangler dev` with all eleven configs is not reachable per origin (only the first config
-  gets the port). Run one `wrangler dev` per public origin with `--persist-to` per origin, and the
-  peers each needs in the same process; or a small local router Worker that dispatches on
-  `Host` to service bindings. Pick the router: one process, real bindings.
-- Point `scripts/e2e/run.mjs` and `kit/test-kit/cc-conformance.mjs` at the local workerd origins
-  (they already accept base URLs; add a `--hosting-local` profile). Target: 35/35 GREEN and the
-  conformance kit clean, same as Node.
+- **flow:** `scripts/e2e/run.mjs`'s flow against the Workers: 35/35 GREEN (count 4 of 7, signed
+  receipts and results, QMD-INC-0001 with both unknown-outcome cases, replay and conflict,
+  round B, withheld below n_min 5, BAD_EVIDENCE filing refusal, query budget, responder replay,
+  forged-report refusal). Tally prep timings from `CC_LOG_TIMINGS`: 90 steps, max 2 ms.
+- **conformance:** the `conformance:all` loop: 111/111 across 10 services.
+- **browser:** the asker page in headless Chrome (`--no-sandbox --disable-extensions`) on the
+  hosted `https://neighbor-*.neighbor.workers.dev` names, mapped by `--host-resolver-rules` to a
+  local TLS front (`hosting/local/tls-front.mjs`, throwaway self-signed cert): all checks pass,
+  including the agent-mode handoff to `/assistant`.
+
+Not run against the Workers: the browser `--timeout-write` variant (it needs the Node front's
+`/_test/fault`, which is not hosted; the flow covers both unknown outcomes through its own
+proxy) and the §6 site scenarios in `kit/site/conformance/` (they drive LLM visitor turns
+against the Node origins; hosted mode has the LLM off). Evidence: `evidence/workers/`.
 
 ### W6. Deploy (only after Sai says go and gives a scoped token): 3–5 h
+
+Step-by-step commands: "W6 deploy runbook" in `docs/hosting-cloudflare.md`.
 
 - Sai sets the `workers.dev` subdomain (`neighbor`, else flip `use_fallback_subdomain`).
 - `npm run build:hosting` for each id; `put-secrets.mjs <id> --yes`; `wrangler deploy` in

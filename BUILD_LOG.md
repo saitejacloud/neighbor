@@ -223,3 +223,15 @@ different person, it is the AI-assisted build described above.
   CPU timings: 0–1 ms per prep step on workerd's coarse clock); the test harness now isolates wrangler's dev
   registry per run. `npm test` 211/211 with the spec checkout, `npm run e2e` 35/35, `conformance:all`
   111/111. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:40-20:49 CT — W5: all 11 Workers together on local workerd, local only (no account, no deploy,
+  no login, no network: everything runs under `unshare -rn`). `npm run e2e:workers` builds the 11 Workers with
+  one key directory and runs them in one `wrangler dev` behind a local-only router Worker, so the real service
+  bindings resolve; headless Chrome (`--no-sandbox --disable-extensions`) reaches the hosted
+  `neighbor-*.neighbor.workers.dev` names through a local TLS front with a throwaway self-signed certificate.
+  Results: scenario flow 35/35 (4 of 7, signed receipts and results, QMD-INC-0001, threshold refusals),
+  conformance 111/111 across 10 services, browser run all checks passed; tally prep steps max 2 ms on workerd's
+  coarse clock. One difference from Node: Workers static assets answer `/assistant.html` at `/assistant`, so the
+  browser handoff check accepts both. Evidence in `evidence/workers/`. Added the W6 deploy runbook to
+  `docs/hosting-cloudflare.md` (not run) and made `Workers Tail: Read` a required token row for its alarm CPU
+  check. `npm test` 211/211 with the spec checkout (175 + 36 skipped without), `npm run e2e` 35/35,
+  `conformance:all` 111/111, `npm run e2e:browser` green. Sai directing, AI-assisted (Grok Bot executor agent).

@@ -157,10 +157,11 @@ works but depends on that machine staying on.
 4. Click your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token** →
    next to **Create Custom Token** click **Get started**.
 5. **Token name:** `neighbor-deploy`.
-6. **Permissions** (click **+ Add more** for the second row). Use exactly these two rows:
+6. **Permissions** (click **+ Add more** for each extra row). Use exactly these three rows:
    - `Account` | `Workers Scripts` | `Edit`
    - `Account` | `Account Settings` | `Read`
-   Optional third row for log tailing: `Account` | `Workers Tail` | `Read`.
+   - `Account` | `Workers Tail` | `Read` (needed for the live alarm CPU check in the W6 runbook
+     below; without it you would have to read the CPU times from the dashboard for me).
    Add **no** Zone or User permissions.
 7. **Account Resources:** `Include` | `Specific account` | choose your account.
 8. **Client IP Address Filtering:** leave empty. **TTL:** set the end date to **20 Jan 2027**.
@@ -200,7 +201,96 @@ projects, secrets set one by one in the dashboard, and deploy order matters.
    secret request.
 7. Service bindings are in the generated `wrangler.json`; no dashboard step.
 
+## W6 deploy runbook (not run yet; only after Sai says go)
+
+Nothing below has been run. It needs the token from Path A (three permission rows) in
+`CLOUDFLARE_API_TOKEN` and the account ID in `CLOUDFLARE_ACCOUNT_ID`, given through the secure
+secret request. All commands run from the repo root on the box. `npm run e2e:workers` (all 11
+Workers on local workerd) must be GREEN on the commit being deployed.
+
+**0. Preflight (no account access).** Build every Worker with one key directory, so the
+responder public keys pinned into the tallies (`CC_RESPONDER_KEYS`) match the signing keys sent
+as secrets. The default `hosting/.keys/` (gitignored) is that one directory; do not set
+`CC_HOSTING_KEY_DIR` to anything else for any step below, and keep a private copy of it until
+the challenge ends (losing it means new keys for all 10 signing Workers).
+
+```sh
+for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do npm run build:hosting -- $id || break; done
+for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do
+  npx --prefix hosting wrangler deploy --dry-run -c hosting/dist/$id/wrangler.json || break; done
+```
+
+The build fails if any local origin is left; `--dry-run` uploads nothing (checked offline for
+tally-b, r1 and asker on 3 Dec).
+
+**1. Subdomain check (before any deploy).** Origins are baked into the build (cohort, CSP,
+CORS allow-lists), so the subdomain must be right first.
+
+```sh
+curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+```
+
+`result.subdomain` must be `neighbor`. If Sai got `neighbor-agents`, set
+`"use_fallback_subdomain": true` in `hosting/config.json`, commit, and redo step 0. Anything
+else: stop and ask. After the first deploy, the URL wrangler prints must be
+`https://neighbor-tally-b.<subdomain>.workers.dev`.
+
+**2. Deploy in `DEPLOY_ORDER`, secrets right after each Worker.** tally-b first (tally-a binds
+to it), then tally-a, vendor, r1–r7 (they bind to the tallies), asker last. A service binding to
+a Worker that does not exist yet fails the deploy, so do not reorder.
+
+```sh
+for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do
+  npx --prefix hosting wrangler deploy -c hosting/dist/$id/wrangler.json || break
+  [ $id = asker ] || { node hosting/scripts/put-secrets.mjs $id && node hosting/scripts/put-secrets.mjs $id --yes; } || break
+done
+```
+
+`put-secrets.mjs <id>` alone only names the secrets it would set; `--yes` sends them on stdin
+(never on the command line, never printed): `CC_SIGNING_KEY` for all but the asker, plus
+`CC_VDAF_VERIFY_KEY` and `CC_TALLY_LINK_TOKEN` (identical) for both tallies. Until a Worker's
+secrets are in, it fails its signed calls; send no traffic before all 11 are done. Then check
+each origin answers `/.well-known/common-cause.json` (the asker: `/`).
+
+**3. Error-1010 check.** `workers.dev` runs Browser Integrity Check, which cannot be turned off:
+
+```sh
+U=https://neighbor-vendor.neighbor.workers.dev/.well-known/common-cause.json
+curl -s -o /dev/null -w "curl %{http_code}\n" $U
+node -e "fetch(process.argv[1]).then(r=>console.log('node fetch', r.status))" $U
+python3 -c "import sys,urllib.request as u;print('urllib',u.urlopen(sys.argv[1]).status)" $U
+```
+
+Expected: curl and Node 200; Python `urllib` with its default User-Agent may get 403 with
+error code 1010 in the body. Record the result in the evidence. If the organisers' validator
+gets 1010, that is the custom-domain fallback in Risks item 1 (Sai's decision).
+
+**4. Live e2e, conformance and Chrome.** Run the W5 phases against the live origins (the flow,
+the conformance loop and the headless-Chrome asker run; `scripts/e2e/workers.mjs` needs a live
+target added for this, which is W6 work). Save under `evidence/workers/live-<UTC stamp>/`.
+
+**5. Alarm CPU check.** The free plan caps CPU at 10 ms per invocation, and the leader's close
+preps every accepted report in one Durable Object alarm run. With the tallies redeployed with
+timing logs on, tail both while one 7-responder query closes:
+
+```sh
+npx --prefix hosting wrangler deploy -c hosting/dist/tally-a/wrangler.json --var CC_LOG_TIMINGS:1
+npx --prefix hosting wrangler deploy -c hosting/dist/tally-b/wrangler.json --var CC_LOG_TIMINGS:1
+npx --prefix hosting wrangler tail neighbor-tally-a --format json > tail-a.jsonl &
+npx --prefix hosting wrangler tail neighbor-tally-b --format json > tail-b.jsonl &
+```
+
+Pass: every alarm and `TallyLink` event has `"outcome":"ok"` (not `exceededCpu`), and the
+`cc-timing` steps (`leader_prep_init`, `leader_prep_combine`, `leader_prep_finish`,
+`helper_prep_*`) sum well under 10 ms per invocation (local workerd: 0–2 ms per step, coarse
+clock). The dashboard's Workers Logs (observability is on) also shows CPU time per invocation.
+Fail: split the close across alarm runs (prep a batch per run, re-arm) before going further.
+Afterwards redeploy both tallies without `--var` and stop the tails (only those PIDs).
+
 ## Not covered here
 
-Nothing was deployed, no account was touched, and no token was requested. The port foundation
-and the vendor are done and tested locally; the rest is in `docs/hosting-port-plan.md`.
+Nothing was deployed, no account was touched, and no token was requested. All 11 Workers are
+ported and pass the scenario e2e, the conformance kit and the headless-Chrome run together on
+local workerd (`npm run e2e:workers`, `evidence/workers/`); the rest is in
+`docs/hosting-port-plan.md`.
