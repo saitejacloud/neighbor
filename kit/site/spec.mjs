@@ -20,3 +20,8 @@ export function specDir() {
 export function skillScript(name) {
   return path.join(specDir(), "skills", "agentify-website", "scripts", name);
 }
+
+/** True when the pinned spec checkout can be found (the two spec-check tests skip without it). */
+export function specAvailable() {
+  try { specDir(); return true; } catch { return false; }
+}

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { startSite } from "../site-server.mjs";
 import { listSites, loadCohort } from "../cohort.mjs";
 import { generateOne } from "../generate.mjs";
+import { specAvailable, SPEC_COMMIT } from "../spec.mjs";
 import { buildHello } from "../examples/hello/build.mjs";
 import { startHello } from "../examples/hello/server.mjs";
 
@@ -101,14 +102,16 @@ test("hello site: public artifacts carry ACAO *, private paths do not, runtime i
   assert.equal((await fetch(`${s.url}/../package.json`)).status, 404);
 });
 
-test("hello site bundle passes the spec's build_network.mjs --check", async () => {
+const NEEDS_SPEC = specAvailable() ? false : `needs the agentic-web spec checkout at ${SPEC_COMMIT} (set CC_SPEC_DIR or clone it next to this repo; see docs/spec-pin.md)`;
+
+test("hello site bundle passes the spec's build_network.mjs --check", { skip: NEEDS_SPEC }, async () => {
   const r = await buildHello({ check: true });
   assert.deepEqual(r.problems, []);
   assert.equal(r.build.status, 0, r.build.stdout);
   assert.doesNotMatch(r.build.stdout, /WARNING/);
 });
 
-test("all 11 cohort bundles are up to date and pass build_network.mjs --check with zero warnings", async () => {
+test("all 11 cohort bundles are up to date and pass build_network.mjs --check with zero warnings", { skip: NEEDS_SPEC }, async () => {
   const cohort = loadCohort();
   for (const site of listSites(cohort)) {
     const r = await generateOne(site, { check: true, cohort });

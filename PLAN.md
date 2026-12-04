@@ -56,13 +56,17 @@ plus one manual run with a real BYOK key (Sai's key, entered by Sai).
 | R8 | 90 s / 24-call budget | 7 + 2 + 2 MCP calls plus model steps in one message | Cohort agent with high `max_steps`; or split into two visitor messages ("ask peers", "get result") |
 | R9 | Public hosting | Judges need a live site until Jan 18; needs accounts Sai hasn't made | Decision D3 below, by Dec 15 |
 
-## Decisions needed from Sai
+## Decisions (all decided by Sai, 3 Dec 2026, 7:50 PM CT)
 
-1. **D1 Thresholds:** N_MIN = 5 (of 7) to release a count, K = 3 yes votes to file. OK?
-2. **D2 Partner cap:** call responders/tallies as direct MCP (default) vs. patch the runtime's 4-partner cap (disclosed)?
-3. **D3 Hosting:** which host for 11 HTTPS subdomains (e.g. a static host + small Node host), and when to create personal accounts (GitHub, host, Devpost)? Nothing is deployed or pushed until you say so.
-4. **D4 Fictional names:** Ashgrove Outfitters, Quillon Market Data, r1–r7 names in `cohort.json` — keep, or rename after a trademark check?
-5. **D5 Git identity:** commits use `common-cause-dev <common-cause-dev@localhost>`. Set your own identity before publishing; rewrite earlier authors or keep them with the BUILD_LOG note?
-6. **D6 Dependency licence:** `@divviup/prio3` is MPL-2.0 (used unmodified as an npm dependency in an Apache-2.0 repo). OK?
-7. **D7 k semantics:** tallies release the count whenever ≥ N_MIN submitted; K gates only the filing. OK (the alternative leaks "count < K" anyway)?
-8. **D8 Employer agreement:** confirm you have checked it before anything is published.
+| # | Decision | Outcome |
+|---|---|---|
+| D1 | Thresholds | **Decided 2026-12-03:** N_MIN = 5 of 7 to release a count; K = 3 yes votes to file. |
+| D2 | Partner cap | **Decided 2026-12-03:** call responders and tallies as direct MCP, with the vendor as a linked partner; both runtime patches in `runtime/runner.js` stay and are disclosed. |
+| D3 | Hosting and accounts | **Decided 2026-12-03:** Cloudflare on Sai's personal account; GitHub user `saitejacloud`; Devpost registered (project not created yet). Design and steps: `docs/hosting-cloudflare.md` (recommends Workers with static assets rather than Pages projects); publishing steps: `PUBLISH.md`. Nothing is pushed or deployed until Sai says go. |
+| D4 | Fictional names | **Decided 2026-12-03:** keep Ashgrove Outfitters, Quillon Market Data and the seven responder names. |
+| D5 | Git identity | **Decided 2026-12-03:** keep commit history as is (no rewrite); the BUILD_LOG note about the neutral `common-cause-dev` identity stays; Sai's own identity applies from publication on. |
+| D6 | Dependency license | **Decided 2026-12-03:** `@divviup/prio3` (MPL-2.0, unmodified npm dependency, disclosed, VDAF-08) is OK. |
+| D7 | k semantics | **Decided 2026-12-03:** the count is released at >= N_MIN submitted; K gates only the filing. |
+| D8 | Employer agreement | **Decided 2026-12-03:** Sai checked his employer agreement; OK to proceed. |
+| D9 | Modes | **Decided 2026-12-03:** keep the no-key path plus "Run with agent"; optional server-side LLM mode kept, off by default. |
+| D10 | UX | **Decided 2026-12-03:** about 10 consent clicks are OK; the visible scenario clock is OK. |

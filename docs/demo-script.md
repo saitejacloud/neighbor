@@ -1,5 +1,9 @@
 # Demo script for the submission video (Thu 7 Jan 2027)
 
+> **DRAFT: not the author's narration.** The "Say (draft)" column is placeholder wording to show
+> timing and content. Sai rewrites every spoken line in his own words before recording; the
+> challenge rules do not allow AI-generated narration. Do not publish or read this text as is.
+
 Rules to follow: under 2 minutes, public on YouTube, **Sai explaining in his own voice**
 (not AI-generated narration), shows one real interaction end to end. Target 1:50 so there is slack.
 The words below are a draft for Sai to rewrite in his own words; read it aloud once and cut what

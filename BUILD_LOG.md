@@ -7,10 +7,11 @@ Times are America/Chicago (CT).
 architecture decisions and the acceptance of each milestone. Code and docs are written
 with AI assistance (Grok Bot coding agents) under that direction. Each entry says which.
 
-**Git identity.** Commits so far use a neutral local identity,
-`common-cause-dev <common-cause-dev@localhost>`. Before publishing, Sai should set his
-own identity (`git config user.name/user.email`) and decide whether to rewrite the
-author on earlier commits or keep them as-is with this note.
+**Git identity.** Commits up to the publication prep use a neutral local identity,
+`common-cause-dev <common-cause-dev@localhost>`. Sai decided on 2026-12-03 to keep that history
+as it is (no rewrite). From publication on, commits carry Sai's own identity (`git config
+user.name/user.email`, see `PUBLISH.md`); the neutral author on earlier commits is not a
+different person, it is the AI-assisted build described above.
 
 ## 2026-12-03 (Thu)
 - **Milestone 1 started.** Sai directing, AI-assisted (Grok Bot executor agent).
@@ -144,3 +145,13 @@ author on earlier commits or keep them as-is with this note.
   handoff: the asker's button now opens `/assistant.html` with the query already in the chat box
   (sessionStorage, never sent). The assistant badge reads "scripted model (test)" for scripted runs.
   Sai directing, AI-assisted (Grok Bot executor, stream S5).
+- 2026-12-03 evening (19:50-20:20 CT) — Publication prep, local only (nothing pushed, no remote, no
+  deploy). Sai directing, AI-assisted (Grok Bot executor agent). Sai's decisions D1-D10 recorded in
+  `PLAN.md`. Found and fixed: `package-lock.json` was missing the `asker` and `tally` workspaces, so
+  `npm ci` failed on a fresh clone; two spec-check tests now skip with a message when the spec
+  checkout is absent. Completed `THIRD_PARTY.md` and `NOTICE` (copyright Sai Teja Dodda; the
+  runtime's two changes disclosed, a modification notice added to `runtime/runner.js`). Scrubbed box
+  paths from docs, evidence and code. Hardened `.gitignore`. Gitleaks over all history and the tree:
+  no real findings (`docs/publish-checks.md`). Wrote `docs/hosting-cloudflare.md` (with local workerd probes under
+  `evidence/hosting/`), `PUBLISH.md`, and a final README. `docs/demo-script.md` is marked a draft
+  that Sai rewrites in his own words.

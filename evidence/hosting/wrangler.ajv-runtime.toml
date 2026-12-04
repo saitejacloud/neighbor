@@ -1,0 +1,4 @@
+name = "cc-probe-ajv-runtime"
+main = "probe-ajv-runtime.mjs"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]

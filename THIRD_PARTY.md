@@ -65,8 +65,7 @@ There are no other npm dependencies. Regenerate this table from the lock file wi
 
   Which of these end up inside the minified file is decided by the bundler and was not
   verified here; the list is the full closure, so it is a superset. All are MIT or Apache-2.0.
-- The bundle contains the literal string `/workspace/outputs`; that comes from the
-  upstream LangChain code, not from this project.
+- The bundle contains an upstream sandbox-path string from LangChain's code; it is not from this project.
 
 ## 3. Referenced, not copied
 

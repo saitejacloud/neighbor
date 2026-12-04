@@ -2,10 +2,19 @@
 
 > Status pages answer "is it down?" Common Cause answers "is it wrong?"
 
-**Status: work in progress, local only. Not published, not deployed.** The whole thing runs on one machine; see `docs/e2e.md` for what is verified end to end today.
-An entry being built for the Cognizant Open Agentic Web Challenge, on the
+Common Cause lets one company ask the other customers of a data vendor a single yes/no
+question ("do you see this problem too?") and get back only a count, never who said what.
+It is built for the Cognizant Open Agentic Web Challenge, on the
 [Worldwide Agentic Web MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/d6d15911048b46b74f7e5a212ebc55b3daf97951/docs/worldwide_agentic_web_mvp_spec.md)
 (spec repo pinned at `d6d15911048b46b74f7e5a212ebc55b3daf97951`).
+
+**Status.** Everything runs end to end on one machine (see [Quick start](#quick-start) and
+`docs/e2e.md`); a public demo site is planned (`docs/hosting-cloudflare.md`). All companies,
+data and names are invented.
+
+> **Read this first: what the demo does and does not show.** One person runs every "company"
+> site, the vendor site and **both** tally servers. The demo shows the *protocol*, not a real split
+> between independent operators. See [Threat model and honest limits](#threat-model-and-honest-limits).
 
 ## The problem
 
@@ -57,6 +66,57 @@ central service. An agent can ask each owner's site, with the visitor's consent 
 tools the owners publish, and combine the answers; a plain dashboard cannot, because there is
 nothing central to point it at. Each peer's side is deterministic code with no model at answer time.
 
+## Quick start
+
+Needs Node.js 22+ and `git`. No API key or model is needed. `npm run e2e` uses `unshare` (Linux) to isolate ports; on macOS or Windows pass `--no-isolate` (`npm run e2e -- --no-isolate`) or run it in WSL.
+
+```shell
+git clone https://github.com/saitejacloud/common-cause.git
+cd common-cause
+npm ci
+npm test                 # 166 tests: contract, services, harness; uses test-only stubs, no network
+npm run e2e              # start the real 11 origins on 127.0.0.1 and run the whole flow (35 steps)
+npm start                # start all 11 origins; open http://asker.cc.localhost:8700/ in Chrome
+```
+
+`*.cc.localhost` names resolve to the local machine in Chrome and Firefox. The no-key mode on the
+asker page builds the query from drop-downs; "Run with agent" opens the spec's assistant with the
+same query filled in (you bring your own model key; the page never sees it).
+
+Spec checks that need the pinned spec checkout (two tests skip without it): clone
+`https://github.com/cognizant-ai-labs/agentic-web` at `d6d15911048b46b74f7e5a212ebc55b3daf97951`
+next to this repo as `agentic-web-spec`, or set `CC_SPEC_DIR`. See `docs/spec-pin.md`.
+
+## Demo flow
+
+1. Open the asker page; type "notional looks 1000 times too big since last night".
+2. The model (or the drop-downs) only picks from a fixed list; code builds the one query.
+3. Approve the consent cards (about ten clicks: one per site contacted).
+4. Seven receipts arrive; the page shows **4 of 7** with both tally signatures verified.
+5. The disclosure ledger shows every byte sent to each origin; no answer is in any receipt.
+6. The vendor's raw changelog shows v2.3.0 at 02:05, before the anomalies at 02:10.
+7. With consent, one joint incident is filed with the vendor: count only, idempotent, never auto-retried.
+
+Architecture and a step-by-step diagram: [`docs/architecture.md`](docs/architecture.md).
+The video script in [`docs/demo-script.md`](docs/demo-script.md) is a **draft**; the author rewrites it in his own words.
+
+## Conformance evidence
+
+Recorded runs, all on loopback against the real services (no stubs):
+
+| What | Result | Where |
+|---|---|---|
+| Spec §6 interoperability checks, runtime in Node | all pass | `evidence/conformance/` |
+| The same checks in real headless Chrome | 8 of 8 pass | `evidence/conformance/chrome_*` |
+| Common Cause conformance kit across 7 responders, 2 tallies, the vendor | 111 of 111 checks | `evidence/e2e/conformance-*` |
+| End-to-end flow incl. failure cases | 35 of 35 steps; count 4 of 7 | `evidence/e2e/` |
+| Asker page in headless Chrome | passes; screenshots | `evidence/e2e/browser-*`, `evidence/s5/` |
+| Network/linking check on the spec's Marrow Point examples | passes | `evidence/m1/` |
+| Why a browser request was sometimes dropped (preinstalled extensions) | root cause and fix | `evidence/s5/abort-root-cause.md` |
+
+The official Stage One validator did not exist at the pinned commit, so the spec's
+`build_network.mjs --check`, `serve_site.mjs` and `check_partner.mjs` are the stand-ins.
+
 ## Reusable kit
 
 The question format is a published JSON Schema, and a conformance script lets any site check that
@@ -77,25 +137,18 @@ it speaks the same protocol.
 | `responder/` | One template, served as 7 companies on separate host names. |
 | `tally/` | Tally server (Prio3Count), run as two origins. |
 | `vendor/` | The feed vendor: green status page, raw changelog over MCP, joint-incident write. |
-| `runtime/` | The spec skill's browser runtime, copied unchanged from the pinned commit. |
+| `runtime/` | The spec skill's browser runtime, copied from the pinned commit with two disclosed changes in `runner.js` (see `runtime/README.md`, `THIRD_PARTY.md`). |
 | `docs/` | `architecture.md` (diagrams), `e2e.md`, `demo-script.md`, spec pin. |
 | `scripts/e2e/` | The end-to-end harness (11 origins, full flow, negative paths). |
 | `evidence/` | Recorded runs used as conformance and end-to-end evidence. |
 
-## How to run
-
-Needs Node.js 22+.
+## More commands
 
 ```shell
-npm install
-npm test            # contract, conformance and e2e-harness tests (the harness runs against test-only stubs)
-npm run e2e         # start the real 11 origins on 127.0.0.1 and run the whole flow headlessly, green/red per step
-npm run e2e:record  # same, and record the run under evidence/e2e/
+npm run e2e:record  # same as e2e, and record the run under evidence/e2e/
+npm run conformance:all                                                # kit checks against every real service
 node kit/test-kit/cc-conformance.mjs responder http://127.0.0.1:8711   # check one service against the contract
 ```
-
-The spec repo is expected at `../agentic-web-spec`, checked out at the pinned commit
-(see `docs/spec-pin.md`).
 
 ## Threat model and honest limits
 
@@ -131,15 +184,30 @@ show a real separation of operators, and it gives no privacy against the author.
   tally code, which the operators control.
 - **Query text is visible.** The question itself (feed, field, time) reaches every
   responder and every tally. Do not put secrets in a query.
+- **Scenario clock and fixed data.** The demo pins "now" to 15 Dec 2026 09:15 UTC (`CC_NOW`) and the
+  feed, monitors and answers are generated from seeds, so a run is reproducible. That is a demo
+  convenience, not evidence about real systems.
 - **Library version.** `@divviup/prio3` 0.8 implements draft-irtf-cfrg-vdaf-08, not the
   current draft (vdaf-22 at the time of writing). It will not interoperate with current
   DAP aggregators. It is used here as a VDAF, not as DAP.
 
+## How this was built (AI-assisted)
+
+Sai Teja Dodda conceived the project, directed the design, made every product and scope decision
+and accepts the result. The code, tests and documentation were written with AI coding
+assistants (Grok Bot agents) working under that direction. [`BUILD_LOG.md`](BUILD_LOG.md) records,
+entry by entry, what was built and by whom. The demo video narration is the author's own voice.
+Early commits use the neutral author `common-cause-dev`; from publication on, commits carry the
+author's own identity. History is kept as it was; nothing was rewritten.
+
 ## Credits
 
-Built on the agentic-web spec's reference runtime and skill. The "answer only yes/no,
-within limits" pattern was shown first by the Overlap site in the community list.
+Built on the agentic-web spec's reference runtime and skill (Apache-2.0, Cognizant AI Labs).
+The "answer only yes/no, within limits" pattern was shown first by the Overlap site in the
+community list. Prio3 comes from [`@divviup/prio3`](https://github.com/divviup/divviup-ts) (MPL-2.0,
+used unmodified). Details: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## License
 
-Apache-2.0. See `LICENSE`, `NOTICE` and `THIRD_PARTY.md`.
+Apache-2.0. Copyright 2026 Sai Teja Dodda. See `LICENSE`, `NOTICE` and `THIRD_PARTY.md`
+(the vendored runtime keeps its Apache-2.0 license; `@divviup/prio3` is MPL-2.0).

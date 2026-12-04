@@ -1,0 +1,4 @@
+name = "cc-probe-prio3"
+main = "probe-prio3.mjs"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
