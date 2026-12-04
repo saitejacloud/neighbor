@@ -15,7 +15,8 @@ Run before the first push. Re-run `gitleaks git` and the greps below if anything
   e2e runs). Those paths, `*.pem`, `*.key`, `.state/`, `.dev.vars` are in `.gitignore`. The one test that
   mentions `BEGIN PRIVATE KEY` only checks that the file the service wrote starts with it.
 - Test-run signing keys are generated fresh per run and never committed; none are labelled "test keys" because none exist in the repo.
-- History rewrite was not done (decision D5). No history hit needed one.
+- History was rewritten once, on 3 Dec 2026 about 20:07 CT, with Sai's explicit approval (D5 amended), for the
+  employer reference below. No secrets finding needed it. Gitleaks re-run afterwards: same known false positives only.
 
 ## Employer and customer references
 
@@ -24,9 +25,12 @@ product names, e-mail addresses, local machine and assistant paths, and personal
 
 - Tree: no hits. (Intended mentions remain: "Grok Bot" as the AI assistant in `BUILD_LOG.md` and `README.md`,
   Cognizant AI Labs as the spec's owner, "Sai Teja Dodda" as author.)
-- History: one hit. An earlier `PLAN.md` revision named the author's employer agreement in a decision item
-  (D8 wording). The current file says "employer agreement" without a name. The older revisions stay (no rewrite);
-  the text names no company data. Earlier revisions of docs and evidence also contain the box path of the spec clone
+- History: before the rewrite, earlier revisions of `PLAN.md` (the D8 decision line) and of this file named the
+  author's employer and related terms. The one approved rewrite (`git filter-repo` blob callback) replaced those
+  lines in every revision with the current wording. Kept identical: every commit's author, committer, dates and
+  message, the commit count (121) and the final tree. Main moved from `8bfbeb7` to `709115a`; the pre-rewrite
+  state is kept as a local backup bundle on the build box only (not published). After the rewrite, no revision
+  matches the private term list. Earlier revisions of docs and evidence also contain the box path of the spec clone
   (`/workspace/agentic-web-spec`) and `/tmp` paths; removed from the tree, left in history.
 
 ## Repository hygiene

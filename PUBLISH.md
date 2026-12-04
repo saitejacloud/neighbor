@@ -37,7 +37,8 @@ cd common-cause
 git remote set-url origin https://github.com/saitejacloud/common-cause.git
 
 # Your own identity for every commit from now on (the earlier commits keep the neutral
-# author "common-cause-dev"; BUILD_LOG.md says so, and we are not rewriting history):
+# author "common-cause-dev"; BUILD_LOG.md says so. History was rewritten once, with your approval,
+# only to drop an employer reference; authors and dates were kept):
 git config user.name  "Sai Teja Dodda"
 git config user.email "<your-id>+saitejacloud@users.noreply.github.com"
 
