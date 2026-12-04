@@ -33,7 +33,9 @@
     "conformance:chrome": "node scripts/record-chrome-conformance.mjs",
     "e2e:browser": "sh scripts/e2e/browser.sh",
     "build:hosting": "node hosting/build.mjs",
-    "test:hosting": "node --test \"hosting/test/*.test.mjs\""
+    "test:hosting": "node --test \"hosting/test/*.test.mjs\"",
+    "e2e:workers": "node scripts/e2e/workers.mjs",
+    "e2e:workers:record": "node scripts/e2e/workers.mjs --record"
   },
   "devDependencies": {
     "ajv": "8.17.1",

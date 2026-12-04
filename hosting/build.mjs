@@ -210,22 +210,23 @@ function entrySource(out, id, port) {
 /**
  * Build one origin into hosting/dist/<id>/.
  *   configOnly: only wrangler.json (works for every id; used by the config tests).
+ *   outDir:     where to write (default hosting/dist/<id>); extraVars: more plain vars (local runs).
  *   staticOnly: an assets-only Worker with the origin's static site (for origins not ported
  *               yet; never deploy one of those in place of the real service).
  */
-export async function build(id, { devKeys = false, configOnly = false, staticOnly = false } = {}) {
+export async function build(id, { devKeys = false, configOnly = false, staticOnly = false, outDir = null, extraVars = {} } = {}) {
   const cfg = loadHostingConfig();
   const raw = JSON.parse(readFileSync(path.join(REPO_ROOT, "kit/contract/cohort.json"), "utf8"));
   if (!originMap(cfg, raw).size || !DEPLOY_ORDER.includes(id)) throw new Error(`unknown origin id ${id}; expected one of ${DEPLOY_ORDER.join(", ")}`);
   const port = staticOnly ? { assetsOnly: true, ...(PORTED[id]?.assetsOnly ? PORTED[id] : {}) } : PORTED[id];
   if (!port && !configOnly) throw new Error(`${id} is not ported to Workers yet (see docs/hosting-port-plan.md); use --config-only or --static-only`);
-  const out = path.join(HOSTING_DIR, "dist", id);
+  const out = outDir ?? path.join(HOSTING_DIR, "dist", id);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const cohort = hostedCohort(cfg, raw);
   const dynamicPaths = port?.dynamicPaths ? await port.dynamicPaths() : [];
   // Per-origin vars need local key material, so only a full build computes them.
-  const vars = port?.vars && !configOnly ? port.vars() : {};
+  const vars = { ...(port?.vars && !configOnly ? port.vars() : {}), ...extraVars };
   writeFileSync(path.join(out, "wrangler.json"), JSON.stringify(wranglerConfig(cfg, id, { port, dynamicPaths, vars }), null, 2) + "\n");
   if (configOnly) return { out, origin: hostedOrigin(cfg, id) };
 

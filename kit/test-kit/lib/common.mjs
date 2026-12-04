@@ -13,7 +13,8 @@ export const P = 2n ** 64n - 2n ** 32n + 1n; // Field64 modulus
 export const b64u = (buf) => Buffer.from(buf).toString('base64url');
 export const sha256hex = (s) => createHash('sha256').update(s).digest('hex');
 export const loadJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
-export const cohort = () => loadJson(join(CONTRACT_DIR, 'cohort.json'));
+// CC_COHORT_FILE: another cohort (e.g. the hosted origins for the local Workers run, scripts/e2e/workers.mjs).
+export const cohort = () => loadJson(process.env.CC_COHORT_FILE || join(CONTRACT_DIR, 'cohort.json'));
 export const querySchema = () => loadJson(join(CONTRACT_DIR, 'query.schema.json'));
 
 export const QUERY_KEY_ORDER = ['schema', 'query_id', 'feed_id', 'field', 'deviation', 'since', 'baseline_hours', 'issued_at', 'asker'];

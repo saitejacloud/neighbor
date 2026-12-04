@@ -3,6 +3,9 @@
 // services with --real). Drives the page over the Chrome DevTools Protocol, clicks every
 // consent card like a visitor would, and saves screenshots.
 // Usage: node asker/test/browser/run.mjs [--chrome /usr/bin/google-chrome] [--out evidence/s5] [--real] [--timeout-write]
+//        node asker/test/browser/run.mjs --hosted <file> --out <dir>
+//          against Workers already running (scripts/e2e/workers.mjs): <file> is JSON
+//          { cohort, chromeArgs } with the hosted cohort and the Chrome flags that reach them.
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +19,9 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const chrome = opt("--chrome", process.env.CHROME || "/usr/bin/google-chrome");
 const out = resolve(opt("--out", join(here, "../../../evidence/s5")));
-const real = args.includes("--real");
+const hostedFile = opt("--hosted", null);
+const hosted = hostedFile ? JSON.parse(readFileSync(hostedFile, "utf8")) : null;
+const real = args.includes("--real") || Boolean(hosted); // real services (Node origins, or hosted Workers)
 const clickMode = opt("--click", "cdp"); // cdp: harness clicks consent cards through DevTools; page: an in-page timer clicks them
 const noNetworkDomain = args.includes("--no-network-domain");
 const loseResponse = args.includes("--lose-response");
@@ -24,7 +29,8 @@ const slowWrite = args.includes("--timeout-write") || loseResponse;
 mkdirSync(out, { recursive: true });
 
 let cohort;
-if (real) cohort = JSON.parse(readFileSync(join(here, "../../../kit/contract/cohort.json"), "utf8"));
+if (hosted) cohort = hosted.cohort;
+else if (real) cohort = JSON.parse(readFileSync(join(here, "../../../kit/contract/cohort.json"), "utf8"));
 else {
   // Same names as the demo, shifted ports so the demo ports stay free.
   cohort = JSON.parse(readFileSync(join(here, "../../../kit/contract/cohort.json"), "utf8"));
@@ -37,8 +43,11 @@ else {
 // state and keys). Run it in a private network namespace if other work holds those ports:
 //   unshare -rn sh -c 'ip link set lo up && node asker/test/browser/run.mjs --real'
 let launched = null, asker = null;
+if (hosted && slowWrite) throw new Error("--timeout-write needs the vendor's test fault mode, which hosted Workers do not route");
 const stubs = real ? null : await startStubs({ cohort, vendorDelayMs: slowWrite ? 30000 : 0 });
-if (real) {
+if (hosted) {
+  // Workers already running; nothing to start.
+} else if (real) {
   const { launchOrigins } = await import("../../../scripts/e2e/launch.mjs");
   if (slowWrite) process.env.CC_VENDOR_TEST_MODE = "1";
   launched = await launchOrigins({ windowSeconds: 60 });
@@ -54,7 +63,7 @@ if (real) {
 }
 
 const profile = mkdtempSync(join(tmpdir(), "cc-s5-chrome-"));
-const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", ...(process.env.KEEP_EXTENSIONS ? [] : ["--disable-extensions"]), `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
+const proc = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", ...(process.env.KEEP_EXTENSIONS ? [] : ["--disable-extensions"]), `--user-data-dir=${profile}`, "--remote-debugging-port=0", "--window-size=1440,1000", ...(hosted?.chromeArgs || []), ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`, "--net-log-capture-mode=Everything"] : []), "about:blank"], { stdio: "ignore" });
 const cleanup = async () => { proc.kill("SIGKILL"); await new Promise((r) => setTimeout(r, 400)); try { rmSync(profile, { recursive: true, force: true, maxRetries: 3 }); } catch { /* best effort */ } if (asker) asker.close(); if (stubs) await stubs.close(); if (launched) await launched.stop(); };
 
 let traceEvents = [], traceDone = false;
@@ -81,7 +90,7 @@ async function waitFor(expr, ms = 30000) {
   throw new Error("timed out waiting for: " + expr);
 }
 
-const report = { started: new Date().toISOString(), mode: real ? "real services" : "contract stubs", checks: [] };
+const report = { started: new Date().toISOString(), mode: hosted ? "hosted Workers (local workerd)" : real ? "real services" : "contract stubs", checks: [] };
 const check = (name, ok, detail) => { report.checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`); };
 try {
   // Chrome picks a free debugging port itself (no collisions with other streams' runs) and
@@ -245,9 +254,10 @@ try {
     await cdp("Runtime.evaluate", { expression: `document.getElementById('agent-open').click(); true`, userGesture: true }); // popups need a user gesture
     let tab;
     for (let i = 0; i < 100 && !tab; i++) {
-      tab = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page" && /\/assistant\.html/.test(t.url));
+      tab = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page" && /\/assistant(\.html)?$/.test(t.url));
       if (!tab) await sleep(100);
     }
+    // Workers static assets redirect /assistant.html to /assistant (html_handling auto-trailing-slash).
     check("'Open the assistant' opens /assistant.html in a new tab", !!tab, tab && tab.url);
     if (tab) {
       const ws2 = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => ws2.addEventListener("open", r));
