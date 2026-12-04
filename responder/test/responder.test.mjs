@@ -6,7 +6,7 @@ import { verifyObject, queryHash, canonicalQuery } from "../src/canonical.mjs";
 import { makeCommitment } from "../src/report.mjs";
 import { startStubTally, tallyCount } from "./helpers/stub-tally.mjs";
 import { DEMO_QUERY, makeResponder, tmpConfig, uuid } from "./helpers/fixtures.mjs";
-import { createResponder } from "../src/responder.mjs";
+import { createNodeResponder as createResponder } from "../src/node.mjs";
 
 async function withTallies(fn, optsA, optsB) {
   const a = await startStubTally("tally-a", optsA);

@@ -1,11 +1,10 @@
-// The responder's two tools (CONTRACT.md 2.1), with no HTTP in it so it can be tested directly.
+// The responder's two tools (CONTRACT.md 2.1), with no HTTP and no file system in it, so it
+// runs the same in Node (node.mjs fills in files, keys and Ajv) and in a Worker
+// (hosting/workers/responder.mjs: Durable Object storage, key from a secret, service bindings).
 import { randomBytes } from "node:crypto";
-import Ajv2020 from "ajv/dist/2020.js";
-import { loadMonitors, loadQuerySchema } from "./config.mjs";
 import { queryHash } from "./canonical.mjs";
 import { signObject } from "./canonical.mjs";
 import { evaluateQuery } from "./evaluate.mjs";
-import { loadOrCreateKeys } from "./keys.mjs";
 import { McpClient } from "./mcp-client.mjs";
 import { buildReports, makeCommitment, nowIso } from "./report.mjs";
 import { AnswerStore } from "./store.mjs";
@@ -13,19 +12,33 @@ import { AnswerStore } from "./store.mjs";
 const SCHEMA_ID = "common-cause-query/0.1";
 const refuse = (code, reason, extra = {}) => ({ ok: false, reason, code, ...extra });
 
+/**
+ * @param config  responderConfig() (cohort-config.mjs), optionally with Node file paths
+ * @param deps
+ *   monitors       this responder's monitors document (required)
+ *   keys           { privateKeyPem, publicKey } (required; identity.mjs)
+ *   validateQuery  query schema validator with Ajv's `errors` (required; allErrors: true)
+ *   store          AnswerStore (default: in memory)
+ *   tallyUrls      { "tally-a": url, "tally-b": url } server-to-server MCP endpoints
+ *                  (default: 127.0.0.1:<port>/mcp, or <origin>/mcp when the cohort has no ports)
+ *   fetchFor       (tallyId) => fetch function for that tally (Worker: its service binding)
+ */
 export function createResponder(config, {
-  tallyUrls, // { "tally-a": url, "tally-b": url } server-to-server MCP endpoints (default: 127.0.0.1:<port>/mcp)
-  monitors = loadMonitors(config.monitorsFile),
-  keys = loadOrCreateKeys(config.keysDir, config.id),
+  monitors,
+  keys,
+  validateQuery,
+  tallyUrls,
   now = config.now ?? (() => new Date()),
-  store = new AnswerStore(config.stateDir, config.id, { now: () => now().getTime() }),
+  store = new AnswerStore(undefined, { now: () => now().getTime() }),
   rng = randomBytes,
   fetchImpl = fetch,
+  fetchFor = () => fetchImpl,
   timeoutMs = 5000,
 } = {}) {
-  const validateQuery = new Ajv2020({ strict: true, allErrors: true }).compile(loadQuerySchema());
-  const urls = tallyUrls ?? Object.fromEntries(config.tallies.map((t) => [t.id, `http://127.0.0.1:${t.port}/mcp`]));
-  const clients = Object.fromEntries(config.tallies.map((t) => [t.id, new McpClient(urls[t.id], { timeoutMs, fetchImpl })]));
+  if (!monitors || !keys || typeof validateQuery !== "function") throw new Error("createResponder needs monitors, keys and validateQuery");
+  const defaultUrl = (t) => (t.port == null ? `${t.origin}/mcp` : `http://127.0.0.1:${t.port}/mcp`);
+  const urls = tallyUrls ?? Object.fromEntries(config.tallies.map((t) => [t.id, defaultUrl(t)]));
+  const clients = Object.fromEntries(config.tallies.map((t) => [t.id, new McpClient(urls[t.id], { timeoutMs, fetchImpl: fetchFor(t.id) })]));
   const inflight = new Map();
 
   function describe() {

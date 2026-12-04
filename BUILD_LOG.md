@@ -182,3 +182,29 @@ different person, it is the AI-assisted build described above.
   written at the time. The demo's closing line stays "it's not just us". `npm test` 179/179 with the
   spec checkout (172 + 7 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111 green.
   Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:30-20:29 CT — Workers port W4 (static sites ×11), local only: `hosting/build.mjs` now builds the
+  static site of any origin (`buildAssets`: bundle regenerated for the hosted origins, service pages, runtime,
+  `_headers`; `/` falls back to the assistant page when the service has no home page), a `--static-only`
+  assets-only Worker for origins not ported yet, and a generic generated entry (data files, per-service
+  validator options; the standalone validator now also has an `allErrors` mode, parity-tested). Fixed: a
+  hosted cohort has no ports, so the asker's partner link to the vendor network now uses the https origin.
+  11 new site tests; `npm test` 191/191 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:31-20:33 CT — Workers port W1 (responder template ×7), local only: the responder is split into a
+  pure core (`responder.mjs` with injected monitors, keys, validator, store and per-tally fetch), a shared
+  fetch handler (`app.mjs`: /mcp, well-known, landing page, stateless MCP sessions) and Node wiring
+  (`node.mjs`, `mcp-server.mjs`). The answer log goes through the storage interface (file in Node, Durable
+  Object in the Worker). `hosting/workers/responder.mjs` + seven `PORTED` entries (each bundles its own
+  monitors file). On local workerd with two stub tallies behind the service bindings: landing page and
+  assets, well-known key from the secret, MCP over CORS, shares acknowledged by both tallies, answer-once
+  replay, refusal of a changed question, persistence across a restart (5 tests). Node path unchanged:
+  `npm test` 197/197 with the spec checkout, e2e 35/35, conformance 111/111. Sai directing, AI-assisted
+  (Grok Bot executor agent).
+- 2026-12-03 20:34-20:34 CT — Workers port W3 (asker), local only: the asker is an assets-only Worker (no script,
+  no secrets). The build writes what its Node server computed as files (hosted `contract/cohort.json`, the
+  query schema, its own monitors, the tally-owned shared verifier, `config.json` with the LLM mode off) and
+  `_headers` with the asker page's own CSP (hosted origins only) and no-referrer; `/api/propose` is not
+  hosted. 3 workerd tests. (The W1 entry's start time above was corrected from a mistyped 20:42 to 20:31.)
+  `npm test` 200/200 with the spec checkout. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-03 20:35 CT — `docs/hosting-port-plan.md` status: W1, W3, W4 done; the responder→tally binding interface
+  and the build's `PORTED` interface written down for the W2 port; W5 waits for W2 on main (not there yet).
+  Sai directing, AI-assisted (Grok Bot executor agent).

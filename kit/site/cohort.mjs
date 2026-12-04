@@ -54,6 +54,8 @@ export function internalBase(site) {
  * answers there. Hosted, this becomes the site's https origin.
  */
 export function localPartnerUrl(site, networkName) {
+  // A hosted cohort (hosting/build.mjs) has https origins and no ports.
+  if (site.port == null) return `${site.origin}/${networkName}`;
   return `http://127.0.0.1:${site.port}/${networkName}`;
 }
 

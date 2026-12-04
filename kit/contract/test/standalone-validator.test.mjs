@@ -12,13 +12,13 @@ import { queryValidatorSource } from "../build-validator.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
-test("standalone validator matches the run-time Ajv validator on all examples", async () => {
+for (const allErrors of [false, true]) test(`standalone validator matches the run-time Ajv validator on all examples (allErrors ${allErrors})`, async () => {
   const file = path.join(mkdtempSync(path.join(tmpdir(), "cc-val-")), "validate.mjs");
-  writeFileSync(file, queryValidatorSource());
+  writeFileSync(file, queryValidatorSource({ allErrors }));
   // The generated module imports Ajv's small runtime helpers; resolve them from this repo.
   const standalone = (await import(pathToFileURL(file).href)).default;
   const Ajv2020 = require("ajv/dist/2020.js").default;
-  const runtime = new Ajv2020({ allErrors: false, strict: true }).compile(JSON.parse(readFileSync(path.join(HERE, "..", "query.schema.json"), "utf8")));
+  const runtime = new Ajv2020({ allErrors, strict: true }).compile(JSON.parse(readFileSync(path.join(HERE, "..", "query.schema.json"), "utf8")));
   let n = 0;
   for (const kind of ["valid", "invalid"]) {
     const dir = path.join(HERE, "..", "examples", kind);
@@ -26,6 +26,7 @@ test("standalone validator matches the run-time Ajv validator on all examples", 
       const q = JSON.parse(readFileSync(path.join(dir, f), "utf8"));
       assert.equal(standalone(q), runtime(q), `${kind}/${f}`);
       assert.equal(standalone(q), kind === "valid", `${kind}/${f}`);
+      assert.deepEqual(standalone.errors?.[0] ?? null, runtime.errors?.[0] ?? null, `${kind}/${f} first error`);
       n++;
     }
   }

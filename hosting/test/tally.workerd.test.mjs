@@ -150,6 +150,25 @@ test("honest demo: 7 submit (4 yes), leader closes over TALLY_B, shares combine 
   assert.equal((await answer(q, "r1", 1)).ackA.code, "QUERY_CLOSED");
 });
 
+test("responder interface: initialize, notifications/initialized, cc_submit_share with the session -> {ok, tally, report_id, ack_sig}", { skip: SKIP }, async () => {
+  const q = makeQuery("https://asker-iface.example");
+  await open(q);
+  const built = await buildReports({ query: q, responder_id: "r2", bit: 1, privateKey: responderKey("r2") });
+  for (const [t, id, i] of [["a", "tally-a", 0], ["b", "tally-b", 1]]) {
+    const post = (body, session) => fetch(`${dev.base}/${t}/mcp`, { method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(session ? { "mcp-session-id": session } : {}) },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
+    const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "r2", version: "0" } } });
+    assert.equal(init.status, 200);
+    const session = init.headers.get("mcp-session-id");
+    assert.ok(session);
+    assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" }, session)).status, 202);
+    const res = await (await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "cc_submit_share", arguments: { report: built.reports[i] } } }, session)).json();
+    const ack = res.result.structuredContent;
+    assert.deepEqual([ack.ok, ack.tally, ack.report_id, typeof ack.ack_sig], [true, id, built.report_id, "string"]);
+  }
+});
+
 test("replay protection: retry gets the same ack, a changed vote is DUPLICATE, a re-signed reuse is REPLAY", { skip: SKIP }, async () => {
   const q = makeQuery("https://asker-dup.example");
   await open(q);

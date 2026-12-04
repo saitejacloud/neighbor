@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadCohort, loadResponderConfig } from "../../src/config.mjs";
-import { createResponder } from "../../src/responder.mjs";
+import { createNodeResponder } from "../../src/node.mjs";
 
 export const DEMO_QUERY = {
   schema: "common-cause-query/0.1", query_id: "3f1c2a9e-7b4d-4c1a-9e2f-5a6b7c8d9e01", feed_id: "quillon.fx_spot.5m",
@@ -18,5 +18,5 @@ export function tmpConfig(id, port) {
 }
 
 export function makeResponder(id, tallyUrls, opts = {}) {
-  return createResponder(tmpConfig(id), { tallyUrls, ...opts });
+  return createNodeResponder(tmpConfig(id), { tallyUrls, ...opts });
 }
