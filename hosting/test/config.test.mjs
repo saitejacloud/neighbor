@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { loadHostingConfig, workerName, hostedOrigin, hostedCohort, originMap, REPO_ROOT } from "../lib/config.mjs";
 import { DEPLOY_ORDER, peersOf, bindingName, peerFetcher } from "../lib/bindings.mjs";
-import { wranglerConfig } from "../build.mjs";
+import { wranglerConfig, PORTED } from "../build.mjs";
 
 const cfg = loadHostingConfig();
 const raw = JSON.parse(readFileSync(path.join(REPO_ROOT, "kit/contract/cohort.json"), "utf8"));
@@ -51,4 +51,19 @@ test("wrangler config for every origin: names, service bindings, DO only when po
   const v = wranglerConfig(cfg, "vendor", { port: { durableObject: { binding: "VENDOR", className: "VendorState" } }, dynamicPaths: ["/mcp"] });
   assert.deepEqual(v.migrations, [{ tag: "v1", new_sqlite_classes: ["VendorState"] }]);
   assert.deepEqual(v.assets.run_worker_first, ["/mcp"]);
+});
+
+test("tallies: leader reaches the helper's TallyLink entrypoint; /internal/* is never a public path", async () => {
+  const a = wranglerConfig(cfg, "tally-a", { port: PORTED["tally-a"], dynamicPaths: await PORTED["tally-a"].dynamicPaths() });
+  assert.deepEqual(a.services, [{ binding: "TALLY_B", service: "neighbor-tally-b", entrypoint: "TallyLink" }]);
+  assert.deepEqual(a.durable_objects.bindings, [{ name: "TALLY", class_name: "TallyState" }]);
+  assert.deepEqual(a.assets.run_worker_first, ["/mcp", "/.well-known/common-cause.json"]);
+  const b = wranglerConfig(cfg, "tally-b", { port: PORTED["tally-b"], dynamicPaths: await PORTED["tally-b"].dynamicPaths() });
+  assert.equal(b.services, undefined);
+  assert.ok(!b.assets.run_worker_first.some((p) => p.startsWith("/internal")));
+  // responders and the vendor use the helper's default (public) entrypoint
+  for (const id of ["r1", "vendor"]) {
+    const c = wranglerConfig(cfg, id, { port: undefined, dynamicPaths: [] });
+    assert.ok(c.services.every((s) => s.entrypoint === undefined), id);
+  }
 });

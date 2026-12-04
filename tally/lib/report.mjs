@@ -4,7 +4,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { signedBytes, queryHash, utcSeconds } from "./codec.mjs";
 import { shardBit } from "./vdaf.mjs";
-import { signB64u } from "./keys.mjs";
+import { signB64u } from "./sign.mjs";
 
 export function commit(queryHashHex, bit, salt = randomBytes(32)) {
   const c = createHash("sha256").update(Buffer.from(queryHashHex, "hex")).update(Buffer.of(bit)).update(salt).digest("hex");

@@ -15,8 +15,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { HOSTING_DIR, REPO_ROOT, hostedCohort, hostedOrigin, loadHostingConfig, originMap, workerName } from "./lib/config.mjs";
-import { DEPLOY_ORDER, bindingName, peersOf } from "./lib/bindings.mjs";
-import { devVars } from "./scripts/keys.mjs";
+import { DEPLOY_ORDER, bindingName, peerEntrypoint, peersOf } from "./lib/bindings.mjs";
+import { devVars, responderPublicKeys } from "./scripts/keys.mjs";
 
 /** Origins ported so far, and how. The rest are listed in docs/hosting-port-plan.md. */
 export const PORTED = {
@@ -27,6 +27,16 @@ export const PORTED = {
     pagesDir: "vendor/site",
     dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "vendor/src/app.mjs")).href)).DYNAMIC_PATHS.filter((p) => p !== "/_test/fault"),
   },
+  ...Object.fromEntries(["tally-a", "tally-b"].map((id) => [id, {
+    entry: "workers/tally.mjs",
+    factory: "makeTallyWorker",
+    durableObject: { binding: "TALLY", className: "TallyState" },
+    entrypoints: ["TallyLink"],
+    // /internal/* is not listed: it is never public (the leader uses the TallyLink entrypoint).
+    dynamicPaths: async () => (await import(pathToFileURL(path.join(REPO_ROOT, "tally/lib/app.mjs")).href)).PUBLIC_PATHS,
+    // The responders' public keys, pinned (a tally has no binding to the responders; they bind to it).
+    vars: () => ({ CC_RESPONDER_KEYS: JSON.stringify(responderPublicKeys()) }),
+  }])),
 };
 
 const WORKER_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
@@ -46,7 +56,7 @@ function walk(dir, base = dir) {
 }
 
 /** The wrangler config for one origin. */
-export function wranglerConfig(cfg, id, { port, dynamicPaths }) {
+export function wranglerConfig(cfg, id, { port, dynamicPaths, vars = {} }) {
   const conf = {
     $schema: "../../node_modules/wrangler/config-schema.json",
     name: workerName(cfg, id),
@@ -56,11 +66,16 @@ export function wranglerConfig(cfg, id, { port, dynamicPaths }) {
     workers_dev: true,
     preview_urls: false,
     assets: { directory: "./assets", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "none", run_worker_first: dynamicPaths },
-    vars: { CC_NOW: cfg.scenario_now || "" },
+    vars: { CC_NOW: cfg.scenario_now || "", ...vars },
     observability: { enabled: true },
   };
   const peers = peersOf(id);
-  if (peers.length) conf.services = peers.map((p) => ({ binding: bindingName(p), service: workerName(cfg, p) }));
+  if (peers.length) {
+    conf.services = peers.map((p) => {
+      const entrypoint = peerEntrypoint(id, p);
+      return { binding: bindingName(p), service: workerName(cfg, p), ...(entrypoint ? { entrypoint } : {}) };
+    });
+  }
   if (port?.durableObject) {
     conf.durable_objects = { bindings: [{ name: port.durableObject.binding, class_name: port.durableObject.className }] };
     conf.migrations = [{ tag: "v1", new_sqlite_classes: [port.durableObject.className] }];
@@ -86,7 +101,9 @@ export async function build(id, { devKeys = false, configOnly = false } = {}) {
   mkdirSync(out, { recursive: true });
   const cohort = hostedCohort(cfg, raw);
   const dynamicPaths = port ? await port.dynamicPaths() : [];
-  writeFileSync(path.join(out, "wrangler.json"), JSON.stringify(wranglerConfig(cfg, id, { port, dynamicPaths }), null, 2) + "\n");
+  // Per-origin vars need local key material, so only a full build computes them.
+  const vars = port?.vars && !configOnly ? port.vars() : {};
+  writeFileSync(path.join(out, "wrangler.json"), JSON.stringify(wranglerConfig(cfg, id, { port, dynamicPaths, vars }), null, 2) + "\n");
   if (configOnly) return { out, origin: hostedOrigin(cfg, id) };
 
   writeFileSync(path.join(out, "cohort.json"), JSON.stringify(cohort, null, 2) + "\n");
@@ -99,9 +116,10 @@ export async function build(id, { devKeys = false, configOnly = false } = {}) {
     'import validateQuery from "./gen/validate-query.mjs";',
     'import cohortRaw from "./cohort.json";',
     `import { ${port.factory} } from "${entryRel}";`,
-    `const built = ${port.factory}({ cohortRaw, validateQuery });`,
+    `const built = ${port.factory}({ cohortRaw, validateQuery, id: ${JSON.stringify(id)} });`,
     "export default built.worker;",
     `export const ${port.durableObject.className} = built.${port.durableObject.className};`,
+    ...(port.entrypoints || []).map((name) => `export const ${name} = built.${name};`),
     "",
   ].join("\n"));
 

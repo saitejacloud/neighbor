@@ -1,8 +1,10 @@
-// Key files under tally/.keys/ (gitignored). Created on first start, never printed.
+// Key files under tally/.keys/ (gitignored). Created on first start, never printed. Node only;
+// the signing helpers themselves are runtime-neutral (sign.mjs) and re-exported here.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { randomBytes, generateKeyPairSync, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
+import { randomBytes, generateKeyPairSync, createPrivateKey } from "node:crypto";
+export { publicKeyB64u, signB64u, verifyB64u } from "./sign.mjs";
 
 export const DEFAULT_KEYS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".keys");
 
@@ -23,15 +25,4 @@ export function loadTallyKeys(id, dir = DEFAULT_KEYS_DIR) {
   const pem = loadOrCreate(join(dir, `${id}-ed25519.pem`),
     () => generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }));
   return { verifyKey, linkToken, signingKey: createPrivateKey(pem) };
-}
-
-export const publicKeyB64u = (privateKey) => createPublicKey(privateKey).export({ format: "jwk" }).x;
-export const signB64u = (privateKey, bytes) => sign(null, bytes, privateKey).toString("base64url");
-
-export function verifyB64u(publicB64u, bytes, sigB64u) {
-  try {
-    if (typeof sigB64u !== "string" || typeof publicB64u !== "string") return false;
-    const key = createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: publicB64u }, format: "jwk" });
-    return verify(null, bytes, key, Buffer.from(sigB64u, "base64url"));
-  } catch { return false; }
 }

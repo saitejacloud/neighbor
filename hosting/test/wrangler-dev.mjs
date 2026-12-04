@@ -26,7 +26,10 @@ export async function startWranglerDev({ configs, persistTo, timeoutMs = 60000 }
     "--inspector-port", String(inspector), "--persist-to", persistTo, "--show-interactive-dev-session=false", "--log-level", "warn"];
   const child = spawn(WRANGLER, args, {
     cwd: HOSTING_DIR, stdio: ["ignore", "pipe", "pipe"], detached: true,
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1", NO_COLOR: "1" },
+    // Own dev registry per run: wrangler otherwise resolves service bindings through a registry
+    // shared by every `wrangler dev` on the machine, so parallel test files that define Workers
+    // with the same names (stub and real tallies) would reach each other's Workers.
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1", NO_COLOR: "1", WRANGLER_REGISTRY_PATH: `${persistTo}.registry` },
   });
   let log = "";
   child.stdout.on("data", (d) => { log += d; });

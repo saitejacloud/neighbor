@@ -6,7 +6,7 @@
 //   CC_SIGNING_KEY        Ed25519 private key, PKCS#8 DER, base64url (vendor, r1..r7, tally-a, tally-b)
 //   CC_VDAF_VERIFY_KEY    16 random bytes, base64url, identical on tally-a and tally-b
 //   CC_TALLY_LINK_TOKEN   32 random bytes, base64url, identical on tally-a and tally-b
-import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { HOSTING_DIR } from "../lib/config.mjs";
@@ -36,4 +36,15 @@ export function secretsFor(id) {
 /** .dev.vars text (dotenv) for `wrangler dev`. */
 export function devVars(id) {
   return Object.entries(secretsFor(id)).map(([k, v]) => `${k}="${v}"`).join("\n") + "\n";
+}
+
+/**
+ * The responders' public Ed25519 keys {r1: x, ...} (JWK x, base64url), derived from their
+ * local signing keys. Public values: the tallies pin them as the CC_RESPONDER_KEYS var.
+ */
+export function responderPublicKeys(ids = ["r1", "r2", "r3", "r4", "r5", "r6", "r7"]) {
+  return Object.fromEntries(ids.map((id) => {
+    const priv = createPrivateKey({ key: Buffer.from(secretsFor(id).CC_SIGNING_KEY, "base64url"), format: "der", type: "pkcs8" });
+    return [id, createPublicKey(priv).export({ format: "jwk" }).x];
+  }));
 }

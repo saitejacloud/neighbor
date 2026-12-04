@@ -12,6 +12,15 @@ export function peersOf(id) {
   return [];                                               // tally-b, asker (browser does the rest)
 }
 
+/**
+ * Named entrypoint a binding targets, or undefined for the peer's default (public) fetch.
+ * The leader reaches the helper's prep exchange through the helper's TallyLink entrypoint,
+ * which is not reachable from the public workers.dev URL.
+ */
+export function peerEntrypoint(from, to) {
+  return from === "tally-a" && to === "tally-b" ? "TallyLink" : undefined;
+}
+
 /** First deploy order: every Worker after the Workers it binds to. */
 export const DEPLOY_ORDER = ["tally-b", "tally-a", "vendor", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "asker"];
 
