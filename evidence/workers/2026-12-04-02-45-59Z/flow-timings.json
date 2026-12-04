@@ -1,0 +1,452 @@
+[
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 2
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 1
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 1
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 1
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_init",
+    "ms": 0
+  },
+  {
+    "tally": "tally-b",
+    "step": "helper_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_combine",
+    "ms": 0
+  },
+  {
+    "tally": "tally-a",
+    "step": "leader_prep_finish",
+    "ms": 0
+  }
+]

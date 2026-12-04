@@ -1,0 +1,889 @@
+[
+  {
+    "title": "conformance: responder r1",
+    "startedAt": "2026-12-04T02:46:08.778Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r1.mcp-init",
+        "title": "r1: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 82
+      },
+      {
+        "id": "r1.cors-expose",
+        "title": "r1: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r1.cors-preflight",
+        "title": "r1: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r1.tools-list",
+        "title": "r1: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 5
+      },
+      {
+        "id": "r1.describe",
+        "title": "r1: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r1 (Brackenridge Grocers)",
+        "ms": 6
+      },
+      {
+        "id": "r1.schema-valid",
+        "title": "r1: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r1.open-query",
+        "title": "r1: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 52
+      },
+      {
+        "id": "r1.answer",
+        "title": "r1: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 23
+      },
+      {
+        "id": "r1.receipt-sig",
+        "title": "r1: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 1
+      },
+      {
+        "id": "r1.no-leak",
+        "title": "r1: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r1.replay",
+        "title": "r1: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r1.refuse-invalid",
+        "title": "r1: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 53
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r2",
+    "startedAt": "2026-12-04T02:46:09.011Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r2.mcp-init",
+        "title": "r2: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 15
+      },
+      {
+        "id": "r2.cors-expose",
+        "title": "r2: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r2.cors-preflight",
+        "title": "r2: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 4
+      },
+      {
+        "id": "r2.tools-list",
+        "title": "r2: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 7
+      },
+      {
+        "id": "r2.describe",
+        "title": "r2: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r2 (Cindervale Foods)",
+        "ms": 5
+      },
+      {
+        "id": "r2.schema-valid",
+        "title": "r2: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r2.open-query",
+        "title": "r2: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 31
+      },
+      {
+        "id": "r2.answer",
+        "title": "r2: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 20
+      },
+      {
+        "id": "r2.receipt-sig",
+        "title": "r2: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 1
+      },
+      {
+        "id": "r2.no-leak",
+        "title": "r2: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r2.replay",
+        "title": "r2: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 4
+      },
+      {
+        "id": "r2.refuse-invalid",
+        "title": "r2: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 48
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r3",
+    "startedAt": "2026-12-04T02:46:09.146Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r3.mcp-init",
+        "title": "r3: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 18
+      },
+      {
+        "id": "r3.cors-expose",
+        "title": "r3: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r3.cors-preflight",
+        "title": "r3: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 7
+      },
+      {
+        "id": "r3.tools-list",
+        "title": "r3: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 5
+      },
+      {
+        "id": "r3.describe",
+        "title": "r3: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r3 (Duskmere Freight)",
+        "ms": 7
+      },
+      {
+        "id": "r3.schema-valid",
+        "title": "r3: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r3.open-query",
+        "title": "r3: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 41
+      },
+      {
+        "id": "r3.answer",
+        "title": "r3: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 21
+      },
+      {
+        "id": "r3.receipt-sig",
+        "title": "r3: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 0
+      },
+      {
+        "id": "r3.no-leak",
+        "title": "r3: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r3.replay",
+        "title": "r3: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r3.refuse-invalid",
+        "title": "r3: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 49
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r4",
+    "startedAt": "2026-12-04T02:46:09.299Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r4.mcp-init",
+        "title": "r4: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 15
+      },
+      {
+        "id": "r4.cors-expose",
+        "title": "r4: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r4.cors-preflight",
+        "title": "r4: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r4.tools-list",
+        "title": "r4: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 4
+      },
+      {
+        "id": "r4.describe",
+        "title": "r4: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r4 (Emberlow Home)",
+        "ms": 5
+      },
+      {
+        "id": "r4.schema-valid",
+        "title": "r4: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 1
+      },
+      {
+        "id": "r4.open-query",
+        "title": "r4: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 27
+      },
+      {
+        "id": "r4.answer",
+        "title": "r4: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 20
+      },
+      {
+        "id": "r4.receipt-sig",
+        "title": "r4: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 1
+      },
+      {
+        "id": "r4.no-leak",
+        "title": "r4: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r4.replay",
+        "title": "r4: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r4.refuse-invalid",
+        "title": "r4: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 51
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r5",
+    "startedAt": "2026-12-04T02:46:09.433Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r5.mcp-init",
+        "title": "r5: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 16
+      },
+      {
+        "id": "r5.cors-expose",
+        "title": "r5: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r5.cors-preflight",
+        "title": "r5: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 3
+      },
+      {
+        "id": "r5.tools-list",
+        "title": "r5: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 5
+      },
+      {
+        "id": "r5.describe",
+        "title": "r5: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r5 (Fallowfield Travel)",
+        "ms": 7
+      },
+      {
+        "id": "r5.schema-valid",
+        "title": "r5: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r5.open-query",
+        "title": "r5: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 33
+      },
+      {
+        "id": "r5.answer",
+        "title": "r5: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 18
+      },
+      {
+        "id": "r5.receipt-sig",
+        "title": "r5: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 0
+      },
+      {
+        "id": "r5.no-leak",
+        "title": "r5: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r5.replay",
+        "title": "r5: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 6
+      },
+      {
+        "id": "r5.refuse-invalid",
+        "title": "r5: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 54
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r6",
+    "startedAt": "2026-12-04T02:46:09.575Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r6.mcp-init",
+        "title": "r6: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 16
+      },
+      {
+        "id": "r6.cors-expose",
+        "title": "r6: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r6.cors-preflight",
+        "title": "r6: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 3
+      },
+      {
+        "id": "r6.tools-list",
+        "title": "r6: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 4
+      },
+      {
+        "id": "r6.describe",
+        "title": "r6: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r6 (Gorsebrook Energy)",
+        "ms": 5
+      },
+      {
+        "id": "r6.schema-valid",
+        "title": "r6: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r6.open-query",
+        "title": "r6: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 31
+      },
+      {
+        "id": "r6.answer",
+        "title": "r6: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 24
+      },
+      {
+        "id": "r6.receipt-sig",
+        "title": "r6: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 0
+      },
+      {
+        "id": "r6.no-leak",
+        "title": "r6: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r6.replay",
+        "title": "r6: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 6
+      },
+      {
+        "id": "r6.refuse-invalid",
+        "title": "r6: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 49
+      }
+    ]
+  },
+  {
+    "title": "conformance: responder r7",
+    "startedAt": "2026-12-04T02:46:09.714Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 12
+    },
+    "steps": [
+      {
+        "id": "r7.mcp-init",
+        "title": "r7: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 16
+      },
+      {
+        "id": "r7.cors-expose",
+        "title": "r7: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r7.cors-preflight",
+        "title": "r7: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 3
+      },
+      {
+        "id": "r7.tools-list",
+        "title": "r7: tools/list exposes cc_describe, cc_answer_query",
+        "status": "pass",
+        "detail": "cc_describe, cc_answer_query",
+        "ms": 5
+      },
+      {
+        "id": "r7.describe",
+        "title": "r7: cc_describe returns public facts only",
+        "status": "pass",
+        "detail": "r7 (Hollinshaw Pay)",
+        "ms": 4
+      },
+      {
+        "id": "r7.schema-valid",
+        "title": "r7: (setup) the test query validates against query.schema.json",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r7.open-query",
+        "title": "r7: (setup) cc_open_query accepted by both tallies",
+        "status": "pass",
+        "detail": "",
+        "ms": 65
+      },
+      {
+        "id": "r7.answer",
+        "title": "r7: cc_answer_query returns a well-formed signed receipt",
+        "status": "pass",
+        "detail": "status submitted, 2 tally acks",
+        "ms": 23
+      },
+      {
+        "id": "r7.receipt-sig",
+        "title": "r7: receipt signature verifies with the published signing_key",
+        "status": "pass",
+        "detail": "verified (as received)",
+        "ms": 0
+      },
+      {
+        "id": "r7.no-leak",
+        "title": "r7: the response never contains the bit, salt, a share or monitor details",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "r7.replay",
+        "title": "r7: same query_id again -> ALREADY_ANSWERED, same receipt, no second submission",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "r7.refuse-invalid",
+        "title": "r7: every invalid example query is refused with ok:false and a code",
+        "status": "pass",
+        "detail": "10 invalid queries refused",
+        "ms": 48
+      }
+    ]
+  },
+  {
+    "title": "conformance: tally-a",
+    "startedAt": "2026-12-04T02:46:09.883Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 10
+    },
+    "steps": [
+      {
+        "id": "tally-a.mcp-init",
+        "title": "tally-a: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 11
+      },
+      {
+        "id": "tally-a.cors-expose",
+        "title": "tally-a: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "tally-a.cors-preflight",
+        "title": "tally-a: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 3
+      },
+      {
+        "id": "tally-a.tools-list",
+        "title": "tally-a: tools/list exposes cc_open_query, cc_get_result",
+        "status": "pass",
+        "detail": "cc_open_query, cc_get_result",
+        "ms": 5
+      },
+      {
+        "id": "tally-a.open",
+        "title": "tally-a: cc_open_query registers a query",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "tally-a.budget",
+        "title": "tally-a: a second query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET",
+        "status": "pass",
+        "detail": "",
+        "ms": 7
+      },
+      {
+        "id": "tally-a.open-status",
+        "title": "tally-a: cc_get_result before close reports status open with a count of submissions only",
+        "status": "pass",
+        "detail": "",
+        "ms": 4
+      },
+      {
+        "id": "tally-a.submit-not-for-browsers",
+        "title": "tally-a: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused",
+        "status": "pass",
+        "detail": "hidden from the browser tool list",
+        "ms": 7
+      },
+      {
+        "id": "tally-a.reject-garbage",
+        "title": "tally-a: server-to-server cc_submit_share refuses a forged report and the count stays 0",
+        "status": "pass",
+        "detail": "BAD_SIGNATURE",
+        "ms": 23
+      },
+      {
+        "id": "tally-a.unknown",
+        "title": "tally-a: cc_get_result for an unknown query_id is refused",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      }
+    ]
+  },
+  {
+    "title": "conformance: tally-b",
+    "startedAt": "2026-12-04T02:46:09.953Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 10
+    },
+    "steps": [
+      {
+        "id": "tally-b.mcp-init",
+        "title": "tally-b: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 9
+      },
+      {
+        "id": "tally-b.cors-expose",
+        "title": "tally-b: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "tally-b.cors-preflight",
+        "title": "tally-b: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 4
+      },
+      {
+        "id": "tally-b.tools-list",
+        "title": "tally-b: tools/list exposes cc_open_query, cc_get_result",
+        "status": "pass",
+        "detail": "cc_open_query, cc_get_result",
+        "ms": 4
+      },
+      {
+        "id": "tally-b.open",
+        "title": "tally-b: cc_open_query registers a query",
+        "status": "pass",
+        "detail": "",
+        "ms": 6
+      },
+      {
+        "id": "tally-b.budget",
+        "title": "tally-b: a second query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET",
+        "status": "pass",
+        "detail": "",
+        "ms": 6
+      },
+      {
+        "id": "tally-b.open-status",
+        "title": "tally-b: cc_get_result before close reports status open with a count of submissions only",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "tally-b.submit-not-for-browsers",
+        "title": "tally-b: a browser (asker Origin) cannot submit shares: cc_submit_share is hidden from tools/list or refused",
+        "status": "pass",
+        "detail": "hidden from the browser tool list",
+        "ms": 5
+      },
+      {
+        "id": "tally-b.reject-garbage",
+        "title": "tally-b: server-to-server cc_submit_share refuses a forged report and the count stays 0",
+        "status": "pass",
+        "detail": "BAD_SIGNATURE",
+        "ms": 19
+      },
+      {
+        "id": "tally-b.unknown",
+        "title": "tally-b: cc_get_result for an unknown query_id is refused",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      }
+    ]
+  },
+  {
+    "title": "conformance: vendor",
+    "startedAt": "2026-12-04T02:46:10.016Z",
+    "finishedAt": "2026-12-04T02:46:10.063Z",
+    "green": true,
+    "counts": {
+      "pass": 7
+    },
+    "steps": [
+      {
+        "id": "vendor.mcp-init",
+        "title": "vendor: MCP initialize over POST /mcp",
+        "status": "pass",
+        "detail": "protocol 2025-06-18",
+        "ms": 17
+      },
+      {
+        "id": "vendor.cors-expose",
+        "title": "vendor: Access-Control-Expose-Headers includes Mcp-Session-Id",
+        "status": "pass",
+        "detail": "",
+        "ms": 0
+      },
+      {
+        "id": "vendor.cors-preflight",
+        "title": "vendor: OPTIONS preflight allows content-type, mcp-session-id, mcp-protocol-version, accept",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "vendor.tools-list",
+        "title": "vendor: tools/list exposes vendor_status, vendor_read_changelog, file_joint_incident",
+        "status": "pass",
+        "detail": "vendor_status, vendor_read_changelog, file_joint_incident",
+        "ms": 4
+      },
+      {
+        "id": "vendor.status",
+        "title": "vendor: vendor_status is green (\"is it down?\" says fine)",
+        "status": "pass",
+        "detail": "",
+        "ms": 5
+      },
+      {
+        "id": "vendor.changelog",
+        "title": "vendor: vendor_read_changelog returns the raw v2.3.0 entry",
+        "status": "pass",
+        "detail": "",
+        "ms": 7
+      },
+      {
+        "id": "vendor.refuse-forged",
+        "title": "vendor: file_joint_incident refuses forged evidence and changes nothing",
+        "status": "pass",
+        "detail": "BAD_EVIDENCE",
+        "ms": 7
+      }
+    ]
+  }
+]
