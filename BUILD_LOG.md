@@ -145,7 +145,7 @@ different person, it is the AI-assisted build described above.
   handoff: the asker's button now opens `/assistant.html` with the query already in the chat box
   (sessionStorage, never sent). The assistant badge reads "scripted model (test)" for scripted runs.
   Sai directing, AI-assisted (Grok Bot executor, stream S5).
-- 2026-12-03 evening (19:50-20:20 CT) — Publication prep, local only (nothing pushed, no remote, no
+- 2026-12-03 evening (19:50-20:10 CT) — Publication prep, local only (nothing pushed, no remote, no
   deploy). Sai directing, AI-assisted (Grok Bot executor agent). Sai's decisions D1-D10 recorded in
   `PLAN.md`. Found and fixed: `package-lock.json` was missing the `asker` and `tally` workspaces, so
   `npm ci` failed on a fresh clone; two spec-check tests now skip with a message when the spec
