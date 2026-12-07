@@ -1,7 +1,7 @@
 # UI audit: neighbor screens against Material 3 / Apple HIG / WCAG 2.2 AA
 
 Phase 1 of the UI pass Sai asked for on 2026-12-06 ("make sure if we are creating any UI those should
-be at google, apple standards"). Audited 2026-12-06 22:20–22:45 CT on commit `67c730c` (main as pushed),
+be at google, apple standards"). Audited 2026-12-06 22:12–22:17 CT on commit `67c730c` (main as pushed),
 local Node stack (all 11 origins, `scripts/e2e/launch.mjs`) under `unshare -rn`, headless Chrome
 `--no-sandbox --disable-extensions`.
 
@@ -92,7 +92,7 @@ P = pass, F = fail, ~ = partial.
 
 ## Phase 2 result (after)
 
-Polished 2026-12-06 22:50 – 2026-12-07 00:00 CT on branch `ui-polish`. Same audit command, output in
+Polished 2026-12-06 22:18–22:35 CT on branch `ui-polish`. Same audit command, output in
 `evidence/ui/after/` (screenshots quantised to 256 colours to keep the repo small; `-1280-dark.png` and
 `-390-dark.png` are the dark scheme).
 
