@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-07T04:32:26.098Z",
+  "started": "2026-12-07T04:49:11.375Z",
   "commit": null,
   "chrome": "/usr/bin/google-chrome",
   "axe_version": "4.11.0",
@@ -23,7 +23,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -34,6 +34,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -51,7 +52,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -62,6 +63,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -81,18 +83,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -101,7 +99,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -113,18 +112,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -133,7 +128,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -168,6 +164,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -195,6 +192,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -229,6 +227,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -256,6 +255,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -290,6 +290,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -317,6 +318,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -336,18 +338,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -356,7 +354,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -368,18 +367,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -388,7 +383,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -407,18 +403,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -427,7 +419,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -439,18 +432,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -459,7 +448,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -478,18 +468,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -498,7 +484,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -510,18 +497,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -530,7 +513,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -549,18 +533,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -569,7 +549,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -581,18 +562,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -601,7 +578,73 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "runtime-components",
+      "url": "http://r1.neighbor.localhost:8711/assistant.html",
+      "file": "runtime/ui.js (chat, consent card, widget, status badges, developer trace; sample markup with the runtime's own classes)",
+      "axe": [],
+      "probe1280": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 2,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 121,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargetList": [],
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 2,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 121,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -636,6 +679,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -664,6 +708,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -683,18 +728,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -703,7 +744,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -715,18 +757,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -735,7 +773,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -754,18 +793,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -774,7 +809,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -786,18 +822,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -806,7 +838,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -825,18 +858,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -845,7 +874,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -857,18 +887,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -877,7 +903,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -896,18 +923,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -916,7 +939,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -928,18 +952,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -948,7 +968,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -967,18 +988,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -987,7 +1004,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -999,18 +1017,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -1019,7 +1033,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -1038,18 +1053,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -1058,7 +1069,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -1070,18 +1082,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -1090,7 +1098,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -1109,18 +1118,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -1129,7 +1134,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axeDark": [],
       "probe390": {
@@ -1141,18 +1147,14 @@
           "footer": 0
         },
         "h1": 1,
-        "liveRegions": 1,
+        "liveRegions": 2,
         "reducedMotion": true,
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 114,
+        "customProps": 121,
         "distinctFontSizes": [
-          "10px",
-          "11px",
           "12px",
-          "13px",
-          "13.3333px",
           "14px",
           "16px",
           "18px",
@@ -1161,7 +1163,8 @@
         "inlineStyleBlocks": 2,
         "styleAttrs": 5,
         "overflowX": 0,
-        "smallTargets": 2
+        "smallTargetList": [],
+        "smallTargets": 0
       },
       "axe390": [],
       "overflow360": 0
@@ -1185,7 +1188,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1197,6 +1200,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -1214,7 +1218,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1225,6 +1229,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "overflow360": 0,
@@ -1249,7 +1254,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1260,8 +1265,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -1279,7 +1285,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1289,8 +1295,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "overflow360": 0,
@@ -1315,7 +1322,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1326,8 +1333,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -1345,7 +1353,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1355,8 +1363,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "overflow360": 0,
@@ -1381,7 +1390,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1392,8 +1401,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -1411,7 +1421,7 @@
         "darkMode": true,
         "focusVisible": true,
         "outlineNone": true,
-        "customProps": 104,
+        "customProps": 106,
         "distinctFontSizes": [
           "12px",
           "14px",
@@ -1421,8 +1431,9 @@
           "36px"
         ],
         "inlineStyleBlocks": 0,
-        "styleAttrs": 2,
+        "styleAttrs": 3,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "overflow360": 0,
@@ -1458,6 +1469,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axeDark": [],
@@ -1486,6 +1498,7 @@
         "inlineStyleBlocks": 0,
         "styleAttrs": 0,
         "overflowX": 0,
+        "smallTargetList": [],
         "smallTargets": 0
       },
       "axe390": [],
@@ -1529,8 +1542,38 @@
     "consent_focus_trapped": true,
     "consent_focus_not_visible": [],
     "escape_declines_irreversible": true,
-    "focus_after_escape": "summary"
+    "focus_after_escape": "#h-step-5"
+  },
+  "timeline": {
+    "390": {
+      "axis_hidden_list_shown": 2
+    },
+    "700": {
+      "ticks": 5,
+      "overlaps": 0,
+      "rows": "5",
+      "outside": 0
+    },
+    "1280": {
+      "ticks": 5,
+      "overlaps": 0,
+      "rows": "4",
+      "outside": 0
+    }
+  },
+  "ledgerBar": {
+    "visible": true,
+    "text": "Disclosure ledger 46 requests · 7261 B sent",
+    "controls": "ledger-panel",
+    "after": {
+      "focus": "ledger-title",
+      "label": "Back to the investigation",
+      "inView": true
+    },
+    "back": {
+      "focus": "page-title"
+    }
   },
   "console": [],
-  "finished": "2026-12-07T04:33:23.475Z"
+  "finished": "2026-12-07T04:50:16.501Z"
 }

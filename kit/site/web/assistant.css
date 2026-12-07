@@ -6,27 +6,27 @@
    visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
    (Send while a turn is steered), so both use the site's brand colour, which is dark
    enough for white text (>= 4.5:1). --ns-accent also underlines the chat header.
-   The runtime draws many of its own light colours, so the panel stays in the light scheme
-   even when the page is dark: it sits on the page as a light card. */
+   The runtime's dark scheme (runtime/ui.js, neighbor theme block) follows the page through
+   these variables. */
 #agent-app {
-  color-scheme: light;
   --ns-font: var(--font-sans, system-ui, sans-serif);
-  --ns-bg: #ffffff;
-  --ns-fg: #1c2320;
+  --ns-bg: var(--c-surface, #ffffff);
+  --ns-fg: var(--c-on-surface, #1c2320);
   --ns-primary: var(--brand, #2f5d50);
   --ns-accent: var(--brand, #2f5d50);
-  --ns-border: #d0d4d2;
-  --ns-panelbg: #ffffff;
-  --ns-msgbg: #f2f0ea;
-  --ns-muted: #4c5752;
-  background: #ffffff;
-  color: #1c2320;
+  --ns-border: var(--c-outline-variant, #d0d4d2);
+  --ns-panelbg: var(--c-surface, #ffffff);
+  --ns-msgbg: var(--c-surface-2, #f2f0ea);
+  --ns-muted: var(--c-on-surface-variant, #4c5752);
+  --ns-link: var(--c-link, #1d5a8f);
+  --ns-focus: var(--c-focus, #0b57d0);
+  background: var(--c-surface, #ffffff);
+  color: var(--c-on-surface, #1c2320);
   border: 1px solid var(--c-outline-variant, #d9d5cb);
   border-radius: var(--r-lg, 16px);
   padding: var(--sp-4, 16px);
   box-shadow: var(--el-1, none);
 }
-#agent-app :focus-visible { outline-color: #0b57d0; }
 @media (max-width: 600px) { #agent-app { padding: var(--sp-3, 12px); border-radius: var(--r-md, 10px); } }
 
 .assistant-panels {
@@ -68,10 +68,10 @@
    their dark text. Keep the runtime's own backgrounds. */
 #agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover { background: transparent; }
-#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-w-choice:disabled:hover { background: var(--ns-msgbg); }
 /* The runtime's message rule hides the partner consent card's own background, and its
    Decline label then has too little contrast. */
-#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-consent { background: color-mix(in srgb, #f59e0b 10%, var(--ns-bg)); }
 /* While a consent card waits, the status line above it already says "Contacting", though
    nothing has been sent. Hide it until the visitor answers. */
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
@@ -90,7 +90,7 @@ body > dialog h2 { margin: 0 0 12px; font: 700 1.25em var(--font-sans, system-ui
 body > dialog button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px var(--font-sans, system-ui, sans-serif); color-scheme: light; background: #ffffff; color: #1c2320; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid var(--c-outline, #888); border-radius: 12px; padding: 24px; font: 16px var(--font-sans, system-ui, sans-serif); background: var(--c-surface, #ffffff); color: var(--c-on-surface, #1c2320); }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }

@@ -5,8 +5,8 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 It includes the browser runtime from the agentify-website skill of
 https://github.com/cognizant-ai-labs/agentic-web (Apache License 2.0), copied from
-commit d6d15911048b46b74f7e5a212ebc55b3daf97951 into runtime/. runtime/runner.js and
-runtime/README.md were changed by neighbor; every other file there is as upstream
+commit d6d15911048b46b74f7e5a212ebc55b3daf97951 into runtime/. runtime/runner.js,
+runtime/ui.js and runtime/README.md were changed by neighbor; every other file there is as upstream
 (see runtime/README.md and THIRD_PARTY.md).
 
 At run time it depends on @divviup/prio3 (MPL-2.0, unmodified, installed from npm) and
