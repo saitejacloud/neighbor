@@ -149,7 +149,7 @@ Escape on the irreversible card declines the filing ("Not filed. Nothing was sen
 | Touch targets | P (0 under 24 px at 390) | ~: 2 runtime targets under 24 px | P | P |
 | Shared design tokens | P | P (page), runtime via `--ns-*` | P | P |
 
-### Round 2 (2026-12-06 22:40 – 23:30 CT): the three open items
+### Round 2 (2026-12-06 22:37 – 22:52 CT): the three open items
 
 - Step-4 timeline: each label keeps its true time; a label that would collide moves up a row (taller
   bar), measured in the browser and re-laid-out on resize and when ticks change. Below 600 px the axis
