@@ -20,6 +20,7 @@ services (`responder/`, `tally/`, `vendor/`) load it in Node; dev = only tests/t
 | `@divviup/field` | 0.2.2 | MPL-2.0 | via prio3 | unmodified |
 | `@divviup/vdaf` | 0.8.0 | MPL-2.0 | via prio3 | unmodified |
 | `@divviup/xof` | 0.2.0 | MPL-2.0 | via prio3 | unmodified |
+| `axe-core` | 4.11.0 | **MPL-2.0** | dev only: `scripts/ui/audit.mjs` (accessibility audit, injected into headless Chrome) | Used **unmodified** as an npm devDependency; not shipped in any page or Worker. Source: https://github.com/dequelabs/axe-core. |
 | `@noble/hashes` | 1.8.0 | MIT | via divviup | |
 | `base64-js` | 1.5.1 | MIT | via buffer | |
 | `buffer` | 6.0.3 | MIT | via divviup | |

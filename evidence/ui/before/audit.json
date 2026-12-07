@@ -1,0 +1,2075 @@
+{
+  "started": "2026-12-07T04:14:26.359Z",
+  "commit": null,
+  "chrome": "/usr/bin/google-chrome",
+  "axe_version": "4.11.0",
+  "screens": [
+    {
+      "id": "asker-app",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".pill :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Page should contain a level-one heading",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 1
+      },
+      "axeDark": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".pill :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        }
+      ],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 1
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "asker-assistant",
+      "url": "http://asker.neighbor.localhost:8700/assistant.html",
+      "file": "sites/asker/index.html (+ kit/site/web/assistant.*)",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-status",
+      "url": "http://vendor.neighbor.localhost:8720/",
+      "file": "vendor/site/index.html",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 4,
+          "sample": [
+            "#banner-text :: Element has insufficient color contrast of 3.85 (foreground color: #1f8a4c, background color: #e6f4ec, font size: 15.0pt (20px), font weight",
+            ".row:nth-child(1) > .ok :: Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 12.0pt (16px), font weight",
+            ".row:nth-child(2) > .ok :: Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 12.0pt (16px), font weight"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Status · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "20px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 4,
+          "sample": [
+            "#banner-text :: Element has insufficient color contrast of 3.85 (foreground color: #1f8a4c, background color: #e6f4ec, font size: 15.0pt (20px), font weight",
+            ".row:nth-child(1) > .ok :: Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 12.0pt (16px), font weight",
+            ".row:nth-child(2) > .ok :: Element has insufficient color contrast of 4.37 (foreground color: #1f8a4c, background color: #ffffff, font size: 12.0pt (16px), font weight"
+          ]
+        }
+      ],
+      "probe390": {
+        "title": "Status · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "20px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-changelog",
+      "url": "http://vendor.neighbor.localhost:8720/changelog.html",
+      "file": "vendor/site/changelog.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Changelog · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Changelog · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-incidents",
+      "url": "http://vendor.neighbor.localhost:8720/incidents.html",
+      "file": "vendor/site/incidents.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 8,
+        "distinctFontSizes": [
+          "14px",
+          "15px",
+          "16px",
+          "18px",
+          "26px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-assistant",
+      "url": "http://vendor.neighbor.localhost:8720/assistant.html",
+      "file": "sites/vendor/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Quillon Market Data | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Quillon Market Data | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-a-home",
+      "url": "http://tally-a.neighbor.localhost:8731/",
+      "file": "sites/tally-a/index.html (fallback)",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-a-assistant",
+      "url": "http://tally-a.neighbor.localhost:8731/assistant.html",
+      "file": "sites/tally-a/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-b-assistant",
+      "url": "http://tally-b.neighbor.localhost:8732/assistant.html",
+      "file": "sites/tally-b/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Tally B | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally B | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r1-landing",
+      "url": "http://r1.neighbor.localhost:8711/",
+      "file": "responder/src/landing.mjs",
+      "axe": [
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 9,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "p:nth-child(2) :: Some page content is not contained by landmarks",
+            "p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Brackenridge Grocers — neighbor responder",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 0,
+        "distinctFontSizes": [
+          "13.3333px",
+          "16px",
+          "24px"
+        ],
+        "inlineStyleBlocks": 1,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Brackenridge Grocers — neighbor responder",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 0,
+        "distinctFontSizes": [
+          "13.3333px",
+          "16px",
+          "24px"
+        ],
+        "inlineStyleBlocks": 1,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r1-assistant",
+      "url": "http://r1.neighbor.localhost:8711/assistant.html",
+      "file": "sites/r1/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r2-assistant",
+      "url": "http://r2.neighbor.localhost:8712/assistant.html",
+      "file": "sites/r2/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Cindervale Foods | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Cindervale Foods | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r3-assistant",
+      "url": "http://r3.neighbor.localhost:8713/assistant.html",
+      "file": "sites/r3/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Duskmere Freight | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Duskmere Freight | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r4-assistant",
+      "url": "http://r4.neighbor.localhost:8714/assistant.html",
+      "file": "sites/r4/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Emberlow Home | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Emberlow Home | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r5-assistant",
+      "url": "http://r5.neighbor.localhost:8715/assistant.html",
+      "file": "sites/r5/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Fallowfield Travel | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Fallowfield Travel | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r6-assistant",
+      "url": "http://r6.neighbor.localhost:8716/assistant.html",
+      "file": "sites/r6/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Gorsebrook Energy | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Gorsebrook Energy | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r7-assistant",
+      "url": "http://r7.neighbor.localhost:8717/assistant.html",
+      "file": "sites/r7/index.html",
+      "axe": [
+        {
+          "id": "landmark-complementary-is-top-level",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Aside should not be contained in another landmark",
+          "nodes": 1,
+          "sample": [
+            ".ns-agents :: The null landmark is contained in another landmark."
+          ]
+        },
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Document should have one main landmark",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "tags": [],
+          "help": "All page content should be contained by landmarks",
+          "nodes": 7,
+          "sample": [
+            "h1 :: Some page content is not contained by landmarks",
+            "body > p:nth-child(2) :: Some page content is not contained by landmarks",
+            "body > p:nth-child(3) :: Some page content is not contained by landmarks"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Hollinshaw Pay | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Hollinshaw Pay | neighbor",
+        "landmarks": {
+          "main": 0,
+          "header": 0,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "16px",
+          "18px",
+          "24px",
+          "32px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "asker-consent",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: consent)",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".pill :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "17.55px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "17.55px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "overflow360": 0
+    },
+    {
+      "id": "asker-ready-to-file",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: ready-to-file)",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".ok :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Page should contain a level-one heading",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "tags": [
+            "wcag2a",
+            "wcag211",
+            "wcag213"
+          ],
+          "help": "Scrollable region must have keyboard access",
+          "nodes": 1,
+          "sample": [
+            "#draft-args :: Element should have focusable content"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 49
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 49
+      },
+      "overflow360": 0
+    },
+    {
+      "id": "asker-irreversible-consent",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: irreversible-consent)",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".ok :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "tags": [
+            "wcag2a",
+            "wcag211",
+            "wcag213"
+          ],
+          "help": "Scrollable region must have keyboard access",
+          "nodes": 2,
+          "sample": [
+            "#draft-args :: Element should have focusable content",
+            "#consent-bytes :: Element should have focusable content"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "17.55px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 50
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "17.55px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 50
+      },
+      "overflow360": 0
+    },
+    {
+      "id": "asker-filed",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: filed)",
+      "axe": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": 1,
+          "sample": [
+            ".pill.ok :: Element has insufficient color contrast of 4.37 (foreground color: #2e7d4f, background color: #e2f3e8, font size: 9.0pt (12px), font weight:"
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "tags": [],
+          "help": "Page should contain a level-one heading",
+          "nodes": 1,
+          "sample": [
+            "html"
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "tags": [
+            "wcag2a",
+            "wcag211",
+            "wcag213"
+          ],
+          "help": "Scrollable region must have keyboard access",
+          "nodes": 1,
+          "sample": [
+            "#draft-args :: Element should have focusable content"
+          ]
+        }
+      ],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 50
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 0,
+        "liveRegions": 0,
+        "reducedMotion": false,
+        "darkMode": false,
+        "focusVisible": false,
+        "outlineNone": false,
+        "customProps": 9,
+        "distinctFontSizes": [
+          "11px",
+          "12px",
+          "12.5px",
+          "13px",
+          "13.5px",
+          "15px",
+          "16px",
+          "17px",
+          "20px",
+          "38px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 50
+      },
+      "overflow360": 0
+    }
+  ],
+  "console": [],
+  "finished": "2026-12-07T04:15:14.221Z"
+}

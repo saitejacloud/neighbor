@@ -38,7 +38,8 @@
     "e2e:workers:record": "node scripts/e2e/workers.mjs --record"
   },
   "devDependencies": {
+    "@divviup/prio3": "0.8.0",
     "ajv": "8.17.1",
-    "@divviup/prio3": "0.8.0"
+    "axe-core": "4.11.0"
   }
 }
