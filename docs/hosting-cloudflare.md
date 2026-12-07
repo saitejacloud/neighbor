@@ -201,92 +201,229 @@ projects, secrets set one by one in the dashboard, and deploy order matters.
    secret request.
 7. Service bindings are in the generated `wrangler.json`; no dashboard step.
 
-## W6 deploy runbook (not run yet; only after Sai says go)
+## W6 deploy runbook (preflight done 6 Dec 2026; the deploy itself has NOT been run)
 
-Nothing below has been run. It needs the token from Path A (three permission rows) in
-`CLOUDFLARE_API_TOKEN` and the account ID in `CLOUDFLARE_ACCOUNT_ID`, given through the secure
-secret request. All commands run from the repo root on the box. `npm run e2e:workers` (all 11
-Workers on local workerd) must be GREEN on the commit being deployed.
+Everything here is for one account: the credentials are in the environment as
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (never printed, logged or committed; show at
+most the last 4 characters of the account ID). **Nothing in steps 2 to 9 runs before Sai says
+"go".** Steps 0 and 1 are read-only and were run on 6 Dec.
 
-**0. Preflight (no account access).** Build every Worker with one key directory, so the
-responder public keys pinned into the tallies (`NEIGHBOR_RESPONDER_KEYS`) match the signing keys sent
-as secrets. The default `hosting/.keys/` (gitignored) is that one directory; do not set
-`NEIGHBOR_HOSTING_KEY_DIR` to anything else for any step below, and keep a private copy of it until
-the challenge ends (losing it means new keys for all 10 signing Workers).
+Deploy order (service bindings need their target to exist): `tally-b, tally-a, vendor, r1, r2, r3,
+r4, r5, r6, r7, asker`. Worker names are `neighbor-<id>`; origins
+`https://neighbor-<id>.<subdomain>.workers.dev`.
+
+### 0. Read-only token and account check (run 6 Dec 2026, FAILED: see "Preflight result")
 
 ```sh
+cf() { curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+cf /user/tokens/verify                                        # must say active
+cf /accounts/$CLOUDFLARE_ACCOUNT_ID                           # needs Account Settings Read: 200
+cf /accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts           # needs Workers Scripts (Read or Edit): 200
+cf /accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain         # 200 with a subdomain, or an error if none
+npx --prefix hosting wrangler whoami                          # lists the account by name
+```
+
+A user-owned token answers `/user/tokens/verify` (not `/accounts/<id>/tokens/verify`, which says
+"Invalid API Token" for it; that is normal). `GET /accounts` returning an empty list means the
+token has no account-level access. The token cannot show its own permissions (that needs
+`API Tokens Read`), so the 200s above are the proof. Workers Tail Read cannot be proven without
+opening a tail (step 7 does, read-only). Workers Scripts **Edit** cannot be told apart from Read
+without a write; the first deploy is the proof.
+
+**Preflight result (6 Dec 2026, 10 PM CT):** `/user/tokens/verify` = active, and `/memberships`
+shows the account ID in `CLOUDFLARE_ACCOUNT_ID` belongs to Sai's login (Super Administrator), so the
+ID is right. But `GET /accounts` is empty and **every** account-scoped call returns 403
+(`/accounts/<id>`: 9109 Unauthorized; `/workers/scripts`, `/workers/subdomain`,
+`/workers/account-settings`, `/workers/subdomains/<name>`: 10000 Authentication error). So the token
+carries none of the three permissions on this account. Most likely it was created with the
+permission rows on the wrong scope or with no account resource selected. Fix: create the token again
+exactly as in Path A (three `Account` rows, `Account Resources` = `Include | Specific account | <the
+account>`) and redo step 0 until all four calls return 200.
+
+### 1. Local build and dry run (no network, no account; run 6 Dec 2026: 11/11 passed)
+
+```sh
+git clone https://github.com/saitejacloud/neighbor.git /workspace/neighbor-deploy && cd /workspace/neighbor-deploy
+git log --oneline -1                    # expect the pushed main
+npm ci && npm --prefix hosting ci
+mkdir -p /workspace/neighbor-keys && chmod 700 /workspace/neighbor-keys   # outside the repo; back it up
+export NEIGHBOR_HOSTING_KEY_DIR=/workspace/neighbor-keys NEIGHBOR_SPEC_DIR=/workspace/agentic-web-spec
+NEIGHBOR_SPEC_DIR=$NEIGHBOR_SPEC_DIR npm test && npm run test:hosting
 for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do npm run build:hosting -- $id || break; done
 for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do
-  npx --prefix hosting wrangler deploy --dry-run -c hosting/dist/$id/wrangler.json || break; done
+  env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID unshare -rn sh -c \
+    "ip link set lo up; hosting/node_modules/.bin/wrangler deploy --dry-run -c hosting/dist/$id/wrangler.json" || break; done
 ```
 
-The build fails if any local origin is left; `--dry-run` uploads nothing (checked offline for
-tally-b, r1 and asker on 3 Dec).
+Use one key directory for everything: the tallies pin the responders' public keys at build time
+(`NEIGHBOR_RESPONDER_KEYS`), so the same keys must be sent as secrets. Losing that directory means
+rebuilding and redeploying everything with new keys. Rebuild only if the subdomain changes (step 2).
 
-**1. Subdomain check (before any deploy).** Origins are baked into the build (cohort, CSP,
-CORS allow-lists), so the subdomain must be right first.
+### 2. Subdomain (the one account write that needs its own go from Sai)
+
+Origins are baked into the build, so settle this before any deploy.
 
 ```sh
-curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+cf /accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain       # "result":{"subdomain":"..."}
 ```
 
-`result.subdomain` must be `neighbor`. If Sai got `neighbor-agents`, set
-`"use_fallback_subdomain": true` in `hosting/config.json`, commit, and redo step 0. Anything
-else: stop and ask. After the first deploy, the URL wrangler prints must be
-`https://neighbor-tally-b.<subdomain>.workers.dev`.
+- If it returns `neighbor`: nothing to do.
+- If it returns another name, or Sai wants a different one: stop and ask; every URL changes
+  (`workers_dev_subdomain` in `hosting/config.json`, rebuild, redo the dry runs).
+- If none exists, Sai chooses `neighbor` or `neighbor-agents` in the dashboard (**Workers & Pages**,
+  Your subdomain), or I register it with one call, after his go on the name:
+  `curl -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json"
+  -d '{"subdomain":"neighbor"}' https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain`.
+  If it says taken (code 10031), use the fallback: set `"use_fallback_subdomain": true` in
+  `hosting/config.json` (becomes `neighbor-agents`), commit, rebuild and redo step 1's dry runs.
+  Do **not** let `wrangler deploy` register it: with no subdomain on the account, wrangler 4.171
+  can register one itself; check this step first.
 
-**2. Deploy in `DEPLOY_ORDER`, secrets right after each Worker.** tally-b first (tally-a binds
-to it), then tally-a, vendor, r1–r7 (they bind to the tallies), asker last. A service binding to
-a Worker that does not exist yet fails the deploy, so do not reorder.
+**6 Dec preflight:** the token cannot read the subdomain (403). Public DNS (DoH) says `neighbor` is
+already registered by someone: `neighbor.workers.dev` answers NOERROR with no address, and any
+`x.neighbor.workers.dev` resolves (Cloudflare's wildcard for a registered subdomain). Unregistered
+names such as `neighbor-agents`, and `x.neighbor-agents.workers.dev`, answer NXDOMAIN, so
+`neighbor-agents` looks free. This signal is reliable that the name is taken but cannot say whether
+it is Sai's own (he may have set it in the dashboard). Step 0 with a working token settles it: if
+`GET .../workers/subdomain` returns `neighbor`, it is his; if it returns an error (none) or another
+name, `neighbor` belongs to someone else and the fallback applies. This box's own DNS resolves
+everything to a fake address, so use DoH (`https://cloudflare-dns.com/dns-query?name=<n>&type=A`).
+
+### 3. Deploy in order, secrets right after each Worker
+
+First deploy only: give both tallies a short query window so the live e2e takes minutes, not
+half an hour (the deployed default is 180 s; the tallies close at the deadline, not early). A plain
+redeploy later drops the override.
 
 ```sh
+export NEIGHBOR_HOSTING_KEY_DIR=/workspace/neighbor-keys
 for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7 asker; do
-  npx --prefix hosting wrangler deploy -c hosting/dist/$id/wrangler.json || break
-  [ $id = asker ] || { node hosting/scripts/put-secrets.mjs $id && node hosting/scripts/put-secrets.mjs $id --yes; } || break
+  extra=""; case $id in tally-*) extra="--var NEIGHBOR_QUERY_WINDOW_SECONDS:8 --var NEIGHBOR_LOG_TIMINGS:1";; esac
+  npx --prefix hosting wrangler deploy -c hosting/dist/$id/wrangler.json $extra || break
+  if [ $id != asker ]; then
+    node hosting/scripts/put-secrets.mjs $id && node hosting/scripts/put-secrets.mjs $id --yes || break
+  fi
 done
 ```
 
-`put-secrets.mjs <id>` alone only names the secrets it would set; `--yes` sends them on stdin
-(never on the command line, never printed): `NEIGHBOR_SIGNING_KEY` for all but the asker, plus
-`NEIGHBOR_VDAF_VERIFY_KEY` and `NEIGHBOR_TALLY_LINK_TOKEN` (identical) for both tallies. Until a Worker's
-secrets are in, it fails its signed calls; send no traffic before all 11 are done. Then check
-each origin answers `/.well-known/neighbor.json` (the asker: `/`).
+`put-secrets.mjs <id>` alone is a dry run (names only); `--yes` sends each value on stdin. It
+creates any key file missing in the key directory on first use (vendor, tallies); keep the
+directory. Then `curl -s https://neighbor-<id>.<sub>.workers.dev/.well-known/neighbor.json` for each
+non-asker origin and `/` for the asker. A Worker without its secrets fails signed calls, so send no
+other traffic until all 14 secrets are in.
 
-**3. Error-1010 check.** `workers.dev` runs Browser Integrity Check, which cannot be turned off:
+### 4. Error-1010 check
 
 ```sh
-U=https://neighbor-vendor.neighbor.workers.dev/.well-known/neighbor.json
+U=https://neighbor-vendor.<sub>.workers.dev/.well-known/neighbor.json
 curl -s -o /dev/null -w "curl %{http_code}\n" $U
 node -e "fetch(process.argv[1]).then(r=>console.log('node fetch', r.status))" $U
-python3 -c "import sys,urllib.request as u;print('urllib',u.urlopen(sys.argv[1]).status)" $U
+python3 -c "import sys,urllib.request as u;print('urllib',u.urlopen(sys.argv[1]).status)" $U   # may be 403, body 'error code: 1010'
 ```
 
-Expected: curl and Node 200; Python `urllib` with its default User-Agent may get 403 with
-error code 1010 in the body. Record the result in the evidence. If the organisers' validator
-gets 1010, that is the custom-domain fallback in Risks item 1 (Sai's decision).
+curl and Node must be 200. A 403 with 1010 for a default-UA client is Browser Integrity Check
+(cannot be switched off on workers.dev). Record it; if the organisers' validator gets 1010, the
+custom-domain fallback in Risks item 1 is Sai's decision.
 
-**4. Live e2e, conformance and Chrome.** Run the W5 phases against the live origins (the flow,
-the conformance loop and the headless-Chrome asker run; `scripts/e2e/workers.mjs` needs a live
-target added for this, which is W6 work). Save under `evidence/workers/live-<UTC stamp>/`.
+### 5. Live e2e against the real origins (`npm run e2e:workers -- --live`)
 
-**5. Alarm CPU check.** The free plan caps CPU at 10 ms per invocation, and the leader's close
-preps every accepted report in one Durable Object alarm run. With the tallies redeployed with
-timing logs on, tail both while one 7-responder query closes:
+`scripts/e2e/workers.mjs --live --confirm-live` runs the same flow and conformance phases (and, if
+asked, the Chrome phase) over HTTPS against the deployed origins: no wrangler, no namespace, no
+build. **It writes test data into the live Durable Objects** (queries, receipts, incidents
+QMD-INC-0001 and 0002, query budgets), which is why step 3 used a short window and step 8 resets
+state. Tested only against the local cluster through the local router (`--origins`), never against
+the real origins yet.
 
 ```sh
-npx --prefix hosting wrangler deploy -c hosting/dist/tally-a/wrangler.json --var NEIGHBOR_LOG_TIMINGS:1
-npx --prefix hosting wrangler deploy -c hosting/dist/tally-b/wrangler.json --var NEIGHBOR_LOG_TIMINGS:1
-npx --prefix hosting wrangler tail neighbor-tally-a --format json > tail-a.jsonl &
-npx --prefix hosting wrangler tail neighbor-tally-b --format json > tail-b.jsonl &
+NEIGHBOR_SPEC_DIR=/workspace/agentic-web-spec \
+  node scripts/e2e/workers.mjs --live --confirm-live --only flow,conformance --window 8 --record
 ```
 
-Pass: every alarm and `TallyLink` event has `"outcome":"ok"` (not `exceededCpu`), and the
-`neighbor-timing` steps (`leader_prep_init`, `leader_prep_combine`, `leader_prep_finish`,
-`helper_prep_*`) sum well under 10 ms per invocation (local workerd: 0–2 ms per step, coarse
-clock). The dashboard's Workers Logs (observability is on) also shows CPU time per invocation.
-Fail: split the close across alarm runs (prep a batch per run, re-arm) before going further.
-Afterwards redeploy both tallies without `--var` and stop the tails (only those PIDs).
+`--window` must equal the tallies' deployed window (8 here; 180 by default). Evidence goes to
+`evidence/workers/live-<UTC stamp>/` (check it for secrets, commit it forward only after review).
+The Chrome phase (`--only browser`, window 60 needed, so only on a default-window deploy) files an
+incident on the live vendor too; skip it unless Sai wants it, and reset afterwards.
+
+### 6. Alarm CPU check (free plan: 10 ms CPU per invocation)
+
+Run the tails before step 5 and keep them open through it:
+
+```sh
+npx --prefix hosting wrangler tail neighbor-tally-a --format json > /tmp/tail-a.jsonl &  TA=$!
+npx --prefix hosting wrangler tail neighbor-tally-b --format json > /tmp/tail-b.jsonl &  TB=$!
+# ... step 5 ...
+kill $TA $TB
+grep -c '"outcome":"ok"' /tmp/tail-a.jsonl /tmp/tail-b.jsonl
+grep -v '"outcome":"ok"' /tmp/tail-a.jsonl /tmp/tail-b.jsonl | head      # expect none (no exceededCpu)
+grep -ho 'neighbor-timing {[^}]*}' /tmp/tail-*.jsonl | sort | uniq -c | sort -rn | head
+```
+
+Pass: every alarm and `TallyLink` invocation has `"outcome":"ok"`, and the `neighbor-timing` steps
+(`leader_prep_*`, `helper_prep_*`) sum well under 10 ms per invocation (local workerd: 0 to 2 ms per
+step on a coarse clock). Workers Logs in the dashboard (observability is on) also shows CPU per
+invocation. Fail: split the close across alarm runs before going further. Tail output holds test
+traffic only; delete the files afterwards.
+
+### 7. Header and CORS spot checks (read-only)
+
+`curl -sI https://neighbor-r1.<sub>.workers.dev/.well-known/neighbor.json` must show
+`access-control-allow-origin: *` and `content-type: application/json`; an MCP `initialize` POST with
+`Origin: https://neighbor-asker.<sub>.workers.dev` must expose `Mcp-Session-Id`; the asker's
+`/` must carry its own CSP. The live e2e (step 5) covers the same through the contract checks.
+
+### 8. Reset to a clean demo state (after step 5, and only if it was run)
+
+Deleting a Worker deletes its Durable Object data and secrets; deleting in reverse order keeps
+dependents from pointing at a missing Worker (`--force` skips wrangler's dependency refusal). Then redeploy the 10 stateful Workers with the default
+window and no timing logs (a plain deploy drops the `--var` overrides) and put their secrets again
+(same keys from the key directory, so nothing pinned changes).
+
+```sh
+for id in r7 r6 r5 r4 r3 r2 r1 vendor tally-a tally-b; do npx --prefix hosting wrangler delete --name neighbor-$id --force || break; done
+for id in tally-b tally-a vendor r1 r2 r3 r4 r5 r6 r7; do
+  npx --prefix hosting wrangler deploy -c hosting/dist/$id/wrangler.json || break
+  node hosting/scripts/put-secrets.mjs $id --yes || break
+done
+```
+
+Check afterwards that `https://neighbor-vendor.<sub>.workers.dev/incidents.json` lists no incident.
+
+### 9. Rollback
+
+Reverse order, one Worker each; this removes the Worker, its Durable Objects and secrets (the
+workers.dev subdomain and the account stay):
+
+```sh
+for id in asker r7 r6 r5 r4 r3 r2 r1 vendor tally-a tally-b; do npx --prefix hosting wrangler delete --name neighbor-$id --force; done
+```
+
+Revoke the API token afterwards (**My Profile, API Tokens**).
+
+### What the deploy writes to the account (complete list)
+
+1. The workers.dev subdomain registration (only if none exists; separate go).
+2. 11 Worker scripts (`neighbor-tally-b, -tally-a, -vendor, -r1..-r7, -asker`), each with its
+   static assets (an assets upload session per Worker) and `observability` on.
+3. workers.dev routing switched on for each of the 11 (`workers_dev: true`; preview URLs off).
+4. 10 SQLite-backed Durable Object namespaces (`TallyState` x2, `VendorState`, `ResponderState` x7),
+   created by migration tag `v1`. The asker has none.
+5. Service bindings (tally-a to tally-b's `TallyLink` entrypoint, vendor and r1..r7 to both tallies).
+6. 14 secrets: `NEIGHBOR_SIGNING_KEY` on vendor, tally-a, tally-b, r1..r7 (10), plus
+   `NEIGHBOR_VDAF_VERIFY_KEY` and `NEIGHBOR_TALLY_LINK_TOKEN` on both tallies (4).
+7. Plain-text vars on the Workers (scenario clock, pinned responder keys, the first-deploy window and
+   timing flags). Nothing else in the account is read or changed; no zones, DNS, KV, R2 or D1.
+8. Later: step 8 deletes and recreates the 10 stateful Workers; step 9 deletes all 11.
+
+### Estimated time (not measured on the live service)
+
+Step 1 about 5 min; step 3 about 10 min (11 deploys of 15 to 30 s with asset upload, 14 secret
+puts of a few seconds each); step 4 and 7 about 5 min; step 5 about 5 min (window 8) plus the tail
+set-up; step 8 about 10 min. About 40 min with checks, 60 with the Chrome run and surprises.
+
+### Pending: push to GitHub
+
+Not part of this runbook. `main` on https://github.com/saitejacloud/neighbor holds the rename
+commit 67c730c; later commits (this runbook, the live mode) are local only until Sai says go.
 
 ## Not covered here
 

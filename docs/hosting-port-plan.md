@@ -159,6 +159,11 @@ against the Node origins; hosted mode has the LLM off). Evidence: `evidence/work
 ### W6. Deploy (only after Sai says go and gives a scoped token): 3–5 h
 
 Step-by-step commands: "W6 deploy runbook" in `docs/hosting-cloudflare.md`.
+**Preflight 6 Dec 2026 (read-only):** the supplied token is valid but carries no account-level
+permission (every account call 403s); `neighbor.workers.dev` is already registered by someone (own
+account unknown); builds, dry runs (11/11) and tests pass from a fresh clone of the pushed main.
+Details in the runbook. Live e2e mode (`npm run e2e:workers -- --live --confirm-live`) exists, tested
+only through the local router.
 
 - Sai sets the `workers.dev` subdomain (`neighbor`, else flip `use_fallback_subdomain`).
 - `npm run build:hosting` for each id; `put-secrets.mjs <id> --yes`; `wrangler deploy` in
