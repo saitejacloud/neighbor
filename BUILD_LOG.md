@@ -250,3 +250,19 @@ different person, it is the AI-assisted build described above.
   checkout (175 + 36 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111, `npm run e2e:browser`
   green, `test:hosting` 39/39, `npm run e2e:workers` GREEN, `sites:check` OK. Sai directing, AI-assisted (Grok
   Bot executor agent).
+- 2026-12-06 22:00-22:20 CT — W6 preflight, read-only (no deploy, no secret put, no subdomain write, nothing
+  written to Sai's Cloudflare account; the token and account ID were never printed or stored). The supplied
+  token is active (`/user/tokens/verify`) and the account ID is Sai's (`/memberships`), but `GET /accounts` is
+  empty and every account-scoped read (`/accounts/<id>`, workers scripts, workers subdomain, account settings,
+  DO namespaces) returns 403: none of Workers Scripts Edit, Account Settings Read or Workers Tail Read is
+  present on this account, so the token must be re-created with the permissions on the specific account.
+  `wrangler whoami` accepts the token (user token) but lists no account. Public DNS says the workers.dev
+  subdomain `neighbor` is already registered (own account unknown: the token cannot read it) and
+  `neighbor-agents` looks free. Fresh clone of main (67c730c) in /workspace/neighbor-deploy: `npm ci`, all 11
+  Workers built with one key dir (/workspace/neighbor-keys, outside the repo, mode 700/600), `wrangler deploy
+  --dry-run` 11/11 in the runbook order under `unshare -rn` with the Cloudflare variables unset; `npm test`
+  211/211 and `test:hosting` 39/39 there. Added `--live --confirm-live` to `scripts/e2e/workers.mjs` (same flow
+  and conformance over HTTPS against the real origins; tested only through the local router: flow 35/35,
+  conformance 111/111) and rewrote the W6 runbook in `docs/hosting-cloudflare.md` with exact commands, the
+  complete list of account writes, rollback and a time estimate. Nothing pushed to GitHub (pending Sai's go).
+  Sai directing, AI-assisted (Grok Bot executor agent).
