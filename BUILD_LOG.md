@@ -266,7 +266,7 @@ different person, it is the AI-assisted build described above.
   conformance 111/111) and rewrote the W6 runbook in `docs/hosting-cloudflare.md` with exact commands, the
   complete list of account writes, rollback and a time estimate. Nothing pushed to GitHub (pending Sai's go).
   Sai directing, AI-assisted (Grok Bot executor agent).
-- 2026-12-06 22:15-22:50 CT — UI audit (phase 1 of Sai's Dec 6 requirement that every neighbor UI meet
+- 2026-12-06 22:12-22:17 CT — UI audit (phase 1 of Sai's Dec 6 requirement that every neighbor UI meet
   Google Material 3 / Apple HIG and WCAG 2.2 AA). New `scripts/ui/audit.mjs`: runs the 11 Node origins under
   `unshare -rn`, headless Chrome (`--no-sandbox --disable-extensions`), screenshots every screen at 390 and
   1280 px, axe-core 4.11.0 (new devDependency, MPL-2.0, dev only, listed in THIRD_PARTY.md) light and dark,
@@ -275,7 +275,7 @@ different person, it is the AI-assisted build described above.
   `docs/ui-audit.md`: 50 axe rule violations over 21 screens/states, no shared tokens, no dark mode, no
   reduced-motion handling, consent card without focus trap/Escape. Screenshots and raw JSON in
   `evidence/ui/before/`. No product code changed. Sai directing, AI-assisted (Grok Bot executor agent).
-- 2026-12-06 22:50 – 2026-12-07 00:05 CT — UI polish (phase 2): one shared design-token stylesheet
+- 2026-12-06 22:18-22:35 CT — UI polish (phase 2): one shared design-token stylesheet
   (`kit/site/web/tokens.css`, AA pairs checked by `kit/site/test/tokens.test.mjs` in light and dark) and
   `kit/site/web/site.css`, used by the asker app, the vendor site, the responder landing and the 11
   generated origin sites. Asker: h1/landmarks/skip link, token type and spacing, 2-up selects on phones,
@@ -287,3 +287,6 @@ different person, it is the AI-assisted build described above.
   runtime's chat UI) in `docs/ui-audit.md`. `npm test` 214/214, `npm run e2e` 35/35, `conformance:all`
   111/111, `e2e:browser` green, `test:hosting` 39/39, `e2e:workers` GREEN (local workerd only, no account),
   `sites:check` OK. Nothing pushed or deployed. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-06 22:37 CT — Corrected the clock times in the two UI entries above and in `docs/ui-audit.md`
+  (they had been written as estimates; the commit times are 22:17 and 22:35 CT). No code change. Sai
+  directing, AI-assisted (Grok Bot executor agent).
