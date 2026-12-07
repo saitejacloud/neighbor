@@ -31,6 +31,9 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
     "/data/own-monitors.json": () => readFile(join(here, "data/own-monitors.json")),
     // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), served as-is.
     "/shared/verify-result.mjs": () => readFile(join(here, "../tally/lib/verify-result.mjs")),
+    // Shared design tokens (kit/site/web/). Behind the site front the front serves /neighbor-site/
+    // itself; this route keeps the page styled when the asker server runs alone (tests, stubs).
+    "/neighbor-site/tokens.css": () => readFile(join(here, "../kit/site/web/tokens.css")),
     // Public, non-secret page settings. Never includes a key.
     "/config.json": async () => JSON.stringify({ scenario_now: env.NEIGHBOR_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
   };

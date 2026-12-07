@@ -1,0 +1,1536 @@
+{
+  "started": "2026-12-07T04:32:26.098Z",
+  "commit": null,
+  "chrome": "/usr/bin/google-chrome",
+  "axe_version": "4.11.0",
+  "screens": [
+    {
+      "id": "asker-app",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "asker-assistant",
+      "url": "http://asker.neighbor.localhost:8700/assistant.html",
+      "file": "sites/asker/index.html (+ kit/site/web/assistant.*)",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-status",
+      "url": "http://vendor.neighbor.localhost:8720/",
+      "file": "vendor/site/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Status · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Status · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-changelog",
+      "url": "http://vendor.neighbor.localhost:8720/changelog.html",
+      "file": "vendor/site/changelog.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Changelog · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Changelog · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-incidents",
+      "url": "http://vendor.neighbor.localhost:8720/incidents.html",
+      "file": "vendor/site/incidents.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "vendor-assistant",
+      "url": "http://vendor.neighbor.localhost:8720/assistant.html",
+      "file": "sites/vendor/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Quillon Market Data | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Quillon Market Data | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-a-home",
+      "url": "http://tally-a.neighbor.localhost:8731/",
+      "file": "sites/tally-a/index.html (fallback)",
+      "axe": [],
+      "probe1280": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-a-assistant",
+      "url": "http://tally-a.neighbor.localhost:8731/assistant.html",
+      "file": "sites/tally-a/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally A | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "tally-b-assistant",
+      "url": "http://tally-b.neighbor.localhost:8732/assistant.html",
+      "file": "sites/tally-b/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Tally B | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Tally B | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r1-landing",
+      "url": "http://r1.neighbor.localhost:8711/",
+      "file": "responder/src/landing.mjs",
+      "axe": [],
+      "probe1280": {
+        "title": "Brackenridge Grocers — neighbor responder",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Brackenridge Grocers — neighbor responder",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r1-assistant",
+      "url": "http://r1.neighbor.localhost:8711/assistant.html",
+      "file": "sites/r1/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Brackenridge Grocers | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r2-assistant",
+      "url": "http://r2.neighbor.localhost:8712/assistant.html",
+      "file": "sites/r2/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Cindervale Foods | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Cindervale Foods | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r3-assistant",
+      "url": "http://r3.neighbor.localhost:8713/assistant.html",
+      "file": "sites/r3/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Duskmere Freight | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Duskmere Freight | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r4-assistant",
+      "url": "http://r4.neighbor.localhost:8714/assistant.html",
+      "file": "sites/r4/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Emberlow Home | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Emberlow Home | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r5-assistant",
+      "url": "http://r5.neighbor.localhost:8715/assistant.html",
+      "file": "sites/r5/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Fallowfield Travel | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Fallowfield Travel | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r6-assistant",
+      "url": "http://r6.neighbor.localhost:8716/assistant.html",
+      "file": "sites/r6/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Gorsebrook Energy | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Gorsebrook Energy | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "r7-assistant",
+      "url": "http://r7.neighbor.localhost:8717/assistant.html",
+      "file": "sites/r7/index.html",
+      "axe": [],
+      "probe1280": {
+        "title": "Hollinshaw Pay | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Hollinshaw Pay | neighbor",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 1,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 114,
+        "distinctFontSizes": [
+          "10px",
+          "11px",
+          "12px",
+          "13px",
+          "13.3333px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 2,
+        "styleAttrs": 5,
+        "overflowX": 0,
+        "smallTargets": 2
+      },
+      "axe390": [],
+      "overflow360": 0
+    },
+    {
+      "id": "asker-consent",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: consent)",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "overflow360": 0,
+      "axeDark": []
+    },
+    {
+      "id": "asker-ready-to-file",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: ready-to-file)",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "28px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "overflow360": 0,
+      "axeDark": []
+    },
+    {
+      "id": "asker-irreversible-consent",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: irreversible-consent)",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "28px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "overflow360": 0,
+      "axeDark": []
+    },
+    {
+      "id": "asker-filed",
+      "url": "http://asker.neighbor.localhost:8700/",
+      "file": "asker/public/index.html + js/app.js (state: filed)",
+      "axe": [],
+      "probe1280": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "28px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "probe390": {
+        "title": "Ashgrove Outfitters · Is it just us?",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 0,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 5,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px",
+          "36px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 2,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "overflow360": 0,
+      "axeDark": []
+    },
+    {
+      "id": "vendor-incidents-filed",
+      "url": "http://vendor.neighbor.localhost:8720/incidents",
+      "file": "vendor/site/incidents.html (with QMD-INC-0001)",
+      "axe": [],
+      "probe1280": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "28px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axeDark": [],
+      "probe390": {
+        "title": "Incidents · Quillon Market Data",
+        "landmarks": {
+          "main": 1,
+          "header": 1,
+          "nav": 1,
+          "footer": 0
+        },
+        "h1": 1,
+        "liveRegions": 0,
+        "reducedMotion": true,
+        "darkMode": true,
+        "focusVisible": true,
+        "outlineNone": true,
+        "customProps": 104,
+        "distinctFontSizes": [
+          "12px",
+          "14px",
+          "16px",
+          "18px",
+          "22px"
+        ],
+        "inlineStyleBlocks": 0,
+        "styleAttrs": 0,
+        "overflowX": 0,
+        "smallTargets": 0
+      },
+      "axe390": [],
+      "overflow360": 0
+    }
+  ],
+  "keyboard": {
+    "asker_tab_walk": [
+      "a.skip-link",
+      "#symptom",
+      "#suggest",
+      "button",
+      "button",
+      "button",
+      "button",
+      "button",
+      "#f-field",
+      "#f-deviation",
+      "#f-baseline",
+      "#f-since",
+      "summary",
+      "#ask",
+      "#agent-mode",
+      "#export",
+      "a.skip-link",
+      "#symptom",
+      "#suggest",
+      "button",
+      "button",
+      "button",
+      "button",
+      "button",
+      "#f-field",
+      "#f-deviation",
+      "#f-baseline",
+      "#f-since",
+      "summary"
+    ],
+    "focus_not_visible": [],
+    "skip_link_first": true,
+    "consent_focus_trapped": true,
+    "consent_focus_not_visible": [],
+    "escape_declines_irreversible": true,
+    "focus_after_escape": "summary"
+  },
+  "console": [],
+  "finished": "2026-12-07T04:33:23.475Z"
+}

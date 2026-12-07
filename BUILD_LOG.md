@@ -275,3 +275,15 @@ different person, it is the AI-assisted build described above.
   `docs/ui-audit.md`: 50 axe rule violations over 21 screens/states, no shared tokens, no dark mode, no
   reduced-motion handling, consent card without focus trap/Escape. Screenshots and raw JSON in
   `evidence/ui/before/`. No product code changed. Sai directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-06 22:50 – 2026-12-07 00:05 CT — UI polish (phase 2): one shared design-token stylesheet
+  (`kit/site/web/tokens.css`, AA pairs checked by `kit/site/test/tokens.test.mjs` in light and dark) and
+  `kit/site/web/site.css`, used by the asker app, the vendor site, the responder landing and the 11
+  generated origin sites. Asker: h1/landmarks/skip link, token type and spacing, 2-up selects on phones,
+  live regions, loading/empty/error states, modal consent card (inert page, Tab trap, Escape = Decline,
+  focus return), red irreversible button, reduced motion, dark mode. Vendor: AA greens, state-styled status
+  banner, loading/empty/error states with retry, scrollable incident table on phones. Responder landing CSP
+  tightened to `style-src 'self'`. axe-core: 50 violations before → 0 after on 22 screens/states (light),
+  0 dark-mode contrast issues. Evidence `evidence/ui/after/`, details and what still needs polish (the spec
+  runtime's chat UI) in `docs/ui-audit.md`. `npm test` 214/214, `npm run e2e` 35/35, `conformance:all`
+  111/111, `e2e:browser` green, `test:hosting` 39/39, `e2e:workers` GREEN (local workerd only, no account),
+  `sites:check` OK. Nothing pushed or deployed. Sai directing, AI-assisted (Grok Bot executor agent).

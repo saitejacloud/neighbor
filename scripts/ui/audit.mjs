@@ -4,7 +4,8 @@
 // (reduced motion, dark mode, focus styles, live regions, horizontal overflow).
 // Starts the 11 real Node origins itself, so run it in a private network namespace:
 //   unshare -rn sh -c 'ip link set lo up && node scripts/ui/audit.mjs --out evidence/ui/before'
-// Writes <out>/<screen>-390.png, <screen>-1280.png, and <out>/audit.json. Exit 0 always unless
+// Writes <out>/<screen>-390.png, <screen>-1280.png, <screen>-1280-dark.png (flow states: -390-dark),
+// and <out>/audit.json. Exit 0 always unless
 // the harness itself fails (findings are data, not a test failure); --strict exits 1 on any axe
 // violation.
 import { spawn } from "node:child_process";
@@ -100,6 +101,16 @@ const PROBE = `(() => {
   };
 })()`;
 
+// Keyboard: press Tab like a visitor and record where focus lands and whether it is visible.
+async function key(k, shift = false) {
+  const code = { Tab: 9, Escape: 27, Enter: 13 }[k];
+  for (const type of ["rawKeyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, modifiers: shift ? 8 : 0 });
+  await sleep(40);
+}
+const FOCUSED = `(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a);
+  return { sel: a.id ? "#" + a.id : a.tagName.toLowerCase() + (a.className ? "." + String(a.className).split(" ")[0] : ""), visible: (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== "none", inConsent: !!a.closest("#consent") }; })()`;
+async function tabWalk(n) { const seen = []; for (let i = 0; i < n; i++) { await key("Tab"); seen.push(await evaluate(FOCUSED)); } return seen.filter(Boolean); }
+
 const results = { started: new Date().toISOString(), commit: null, chrome, axe_version: null, screens: [] };
 try {
   let target, port;
@@ -126,6 +137,7 @@ try {
     await shot(`${s.id}-1280.png`);
     await viewport(1280, "dark"); await sleep(200);
     entry.axeDark = (await axe()).filter((v) => v.id === "color-contrast");
+    await shot(`${s.id}-1280-dark.png`);
     await viewport(390); await sleep(400);
     entry.probe390 = await evaluate(PROBE); entry.axe390 = (await axe()).filter((v) => !entry.axe.some((w) => w.id === v.id));
     await shot(`${s.id}-390.png`);
@@ -140,22 +152,35 @@ try {
   const askerUrl = o("asker") + "/";
   const flowState = async (name, prep) => {
     const entry = { id: `asker-${name}`, url: askerUrl, file: "asker/public/index.html + js/app.js (state: " + name + ")" };
+    await sleep(450); // let the consent card's 200 ms entrance finish before measuring contrast
     entry.axe = await axe(); entry.probe1280 = await evaluate(PROBE);
     await shot(`asker-${name}-1280.png`);
     await viewport(390); await sleep(300);
     entry.axe390 = (await axe()).filter((v) => !entry.axe.some((w) => w.id === v.id)); entry.probe390 = await evaluate(PROBE);
     entry.overflow360 = entry.probe390.overflowX;
     await shot(`asker-${name}-390.png`);
+    await viewport(390, "dark"); await sleep(200);
+    entry.axeDark = (await axe()).filter((v) => v.id === "color-contrast");
+    await shot(`asker-${name}-390-dark.png`);
     await viewport(1280); await sleep(200);
     results.screens.push(entry);
     console.log(`${entry.id}: axe ${entry.axe.length} rule(s) [${entry.axe.map((v) => v.id + "×" + v.nodes).join(", ")}]`);
   };
   await viewport(1280); await nav(askerUrl, "window.__cc && window.__cc.phase === 'ready'");
+  const walk = await tabWalk(30);
+  results.keyboard = { asker_tab_walk: walk.map((f) => f.sel), focus_not_visible: walk.filter((f) => !f.visible).map((f) => f.sel), skip_link_first: walk[0]?.sel === "a.skip-link" };
+  console.log(`keyboard: ${walk.length} stops, first ${walk[0]?.sel}, ${results.keyboard.focus_not_visible.length} without a visible ring`);
   await evaluate(`document.getElementById('symptom').value = 'CFO says trade notionals look 1000x too big this morning'; document.getElementById('suggest').click(); true`);
   await sleep(300);
   await evaluate(`document.getElementById('ask').click(); true`);
   await waitFor("!document.getElementById('consent').hidden", 10000);
   await flowState("consent");
+  {
+    const trap = await tabWalk(12);
+    results.keyboard.consent_focus_trapped = trap.length > 0 && trap.every((f) => f.inConsent);
+    results.keyboard.consent_focus_not_visible = trap.filter((f) => !f.visible).map((f) => f.sel);
+    console.log(`keyboard: consent card keeps focus over 12 Tabs: ${results.keyboard.consent_focus_trapped}`);
+  }
   for (let n = 0; n < 400; n++) {
     const phase = await evaluate("window.__cc.phase");
     if (["ready-to-file", "done", "error"].includes(phase)) break;
@@ -166,9 +191,20 @@ try {
   await evaluate(`document.getElementById('file').click(); true`);
   await waitFor("!document.getElementById('consent').hidden", 10000);
   await flowState("irreversible-consent");
+  // Escape on the irreversible card declines: nothing is sent, focus returns to step 5.
+  await key("Escape");
+  await waitFor("document.getElementById('consent').hidden && document.getElementById('filing').textContent.includes('Not filed')", 5000);
+  results.keyboard.escape_declines_irreversible = await evaluate("document.getElementById('consent').hidden && document.getElementById('filing').textContent.includes('Not filed')");
+  results.keyboard.focus_after_escape = (await evaluate(FOCUSED))?.sel || null;
+  console.log(`keyboard: Escape declined the filing: ${results.keyboard.escape_declines_irreversible}; focus then on ${results.keyboard.focus_after_escape}`);
+  await waitFor("!document.getElementById('file').disabled", 5000);
+  await evaluate(`document.getElementById('file').click(); true`);
+  await waitFor("!document.getElementById('consent').hidden", 10000);
   await evaluate(`document.getElementById('c-once').click(); true`);
   await waitFor("String(window.__cc.phase).startsWith('filed:')", 20000);
   await flowState("filed");
+  // The vendor's incident list with the filing in it (the populated "ledger" view; 6-column table).
+  await record({ id: "vendor-incidents-filed", url: o("vendor") + "/incidents", file: "vendor/site/incidents.html (with QMD-INC-0001)" });
 } catch (e) {
   results.error = e.stack || String(e); console.error(e);
 } finally {

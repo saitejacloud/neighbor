@@ -3,27 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Ashgrove Outfitters | neighbor</title>
+<link rel="stylesheet" href="./neighbor-site/tokens.css">
+<link rel="stylesheet" href="./neighbor-site/site.css">
 <link rel="stylesheet" href="./neighbor-site/assistant.css">
 <script type="module" src="./neighbor-site/assistant-mount.js"></script>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f2f2f2;padding:0 .25em}h1{color:#22543d}</style>
+<style>:root{--brand:#22543d}</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap"><span class="site-name">Ashgrove Outfitters</span><span class="site-tag">Fictional company · neighbor demo</span></div></header>
+<main id="main" class="wrap" tabindex="-1">
 <h1>Ashgrove Outfitters</h1>
-<p>Check whether a vendor feed problem is just us: ask peer companies one yes/no question, see only the count, and file one joint incident.</p>
-<p><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
-<h2>Open agentic website</h2>
+<p class="lede">Check whether a vendor feed problem is just us: ask peer companies one yes/no question, see only the count, and file one joint incident.</p>
+<p class="note"><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
+<section class="card" aria-labelledby="open-heading">
+<h2 id="open-heading">Open agentic website</h2>
 <ul>
 <li>Agent manifest: <a href="./agent-manifest.json">agent-manifest.json</a></li>
 <li>Network: <a href="./ashgrove_data_desk.network.json">ashgrove_data_desk</a> (source <a href="./ashgrove_data_desk.hocon">HOCON</a>)</li>
 <li>Peer links: <a href="./links.json">links.json</a></li>
 
 </ul>
+</section>
 
-<h2>Partner sites</h2>
+<section class="card"><h2>Partner sites</h2>
 <ul>
 <li><a href="http://vendor.neighbor.localhost:8720/">Quillon Market Data</a>: the vendor of the feed this data desk checks (its published network is the one linked partner).</li>
-</ul>
+</ul></section>
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <h2 id="assistant-heading">Ask Ashgrove Outfitters</h2>
 <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Before this assistant contacts another site, it shows you that site and the request.</p>
@@ -34,5 +42,6 @@
 <div data-ns-slot="settings"></div>
 </div>
 </section>
+</main>
 </body>
 </html>
