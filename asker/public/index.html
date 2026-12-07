@@ -5,33 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ashgrove Outfitters · Is it just us?</title>
   <link rel="icon" href="data:,">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="/neighbor-site/tokens.css">
   <link rel="stylesheet" href="app.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="top">
+  <a class="skip-link" href="#main">Skip to the investigation</a>
+  <header class="top" id="top">
     <div class="brand"><span class="logo" aria-hidden="true">▲</span> Ashgrove Outfitters <span class="sub">data operations</span></div>
-    <div class="clock" id="clock" title="The demo runs on a scenario clock so the synthetic incident on 15 Dec 2026 lines up.">scenario clock</div>
+    <div class="clock" id="clock" aria-label="Scenario clock" title="The demo runs on a scenario clock so the synthetic incident on 15 Dec 2026 lines up.">scenario clock</div>
   </header>
 
-  <main class="layout">
+  <main class="layout" id="main" tabindex="-1">
     <section class="flow" aria-label="Investigation">
-      <div class="banner" id="banner">
-        <strong>Our FX notional report looks wrong.</strong> Quillon Market Data's status page says
-        <span class="pill ok">operational</span>. Our own monitor fired at <b id="own-alert">—</b>.
-        Is it just us?
+      <div class="intro">
+        <h1>Is it just us?</h1>
+        <p class="banner" id="banner">
+          <strong>Our FX notional report looks wrong.</strong> Quillon Market Data's status page says
+          <span class="pill ok">operational</span>. Our own monitor fired at <b id="own-alert">loading…</b>.
+        </p>
       </div>
+      <p class="page-state" id="page-state" role="status">Loading the page's data (cohort, our monitors, settings)…</p>
 
-      <article class="step" id="step-1">
-        <h2><span class="n">1</span> Describe the symptom</h2>
+      <article class="step" id="step-1" aria-labelledby="h-step-1">
+        <h2 id="h-step-1" tabindex="-1"><span class="n">1</span> Describe the symptom</h2>
         <p class="hint" id="mode-note">No-key mode: what you type stays in this browser. Code turns your choice into one fixed yes/no question built from the published schema.</p>
         <label class="lbl" for="symptom">In your words</label>
         <div class="row">
           <input id="symptom" type="text" autocomplete="off" placeholder="e.g. trade notionals look 1000x too big since this morning">
-          <button id="suggest" class="ghost">Suggest fields</button>
+          <button id="suggest" class="ghost" type="button">Suggest fields</button>
         </div>
         <label class="llm-toggle small" id="llm-toggle" hidden><input type="checkbox" id="use-llm"> Use the site's model to pick values (<span id="llm-host"></span>)</label>
-        <div class="presets" id="presets" aria-label="Common symptoms"></div>
+        <div class="presets" id="presets" role="group" aria-label="Common symptoms"></div>
         <div class="grid4">
           <label>Field<select id="f-field"></select></label>
           <label>Deviation<select id="f-deviation"></select></label>
@@ -39,72 +45,73 @@
           <label>Since (UTC)<select id="f-since"></select></label>
         </div>
         <div class="question" id="question"></div>
-        <details class="bytes"><summary>Exact query bytes (canonical JSON)</summary><pre id="query-bytes"></pre><div class="mono small" id="query-hash"></div></details>
+        <details class="bytes"><summary>Exact query bytes (canonical JSON)</summary><pre id="query-bytes" tabindex="0" aria-label="Exact query bytes"></pre><div class="mono small" id="query-hash"></div></details>
         <div class="row">
-          <button id="ask" class="primary">Ask the other customers</button>
+          <button id="ask" class="primary" type="button">Ask the other customers</button>
           <button id="agent-mode" class="ghost" type="button">Run with the site's agent instead…</button>
         </div>
         <div class="agent-box" id="agent-box" hidden>
           <p><b>Run with agent (spec runtime).</b> The same question, built by this page's code, is handed to Ashgrove's published agent network in <a href="/assistant.html" target="_blank" rel="noopener">the assistant</a> (<code>/assistant.html</code>). It needs your own LLM key, entered in the assistant's settings; the model only passes the query on and never writes it. The assistant shows its own consent card before each site, and its requests are listed in its own trace (Export), not in this page's ledger.</p>
-          <div class="lbl">Message for the assistant (also copied to your clipboard)</div>
-          <pre id="agent-message"></pre>
-          <div class="row"><button id="agent-open" class="primary" type="button">Open the assistant with this message filled in</button><span class="small" id="agent-copied"></span></div>
+          <div class="lbl" id="agent-message-label">Message for the assistant (also copied to your clipboard)</div>
+          <pre id="agent-message" tabindex="0" aria-labelledby="agent-message-label"></pre>
+          <div class="row"><button id="agent-open" class="primary" type="button">Open the assistant with this message filled in</button><span class="small" id="agent-copied" role="status"></span></div>
         </div>
       </article>
 
-      <article class="step" id="step-2" hidden>
-        <h2><span class="n">2</span> Other customers of the feed</h2>
+      <article class="step" id="step-2" hidden aria-labelledby="h-step-2">
+        <h2 id="h-step-2" tabindex="-1"><span class="n">2</span> Other customers of the feed</h2>
         <p class="hint">Each company's site answers with its own monitors and no AI. It splits its yes/no into two shares, one for each tally. This browser gets back a receipt only.</p>
         <div class="peers" id="peers"></div>
-        <div class="status" id="tally-status"></div>
+        <div class="status" id="tally-status" role="status"></div>
       </article>
 
-      <article class="step" id="step-3" hidden>
-        <h2><span class="n">3</span> The count</h2>
-        <div class="count" id="count"></div>
-        <details class="bytes"><summary>How the count was combined</summary><pre id="combine-math"></pre></details>
+      <article class="step" id="step-3" hidden aria-labelledby="h-step-3">
+        <h2 id="h-step-3" tabindex="-1"><span class="n">3</span> The count</h2>
+        <div class="count" id="count" role="status"></div>
+        <details class="bytes"><summary>How the count was combined</summary><pre id="combine-math" tabindex="0" aria-label="How the count was combined"></pre></details>
       </article>
 
-      <article class="step" id="step-4" hidden>
-        <h2><span class="n">4</span> What changed upstream</h2>
+      <article class="step" id="step-4" hidden aria-labelledby="h-step-4">
+        <h2 id="h-step-4" tabindex="-1"><span class="n">4</span> What changed upstream</h2>
         <div class="timeline" id="timeline"></div>
         <div id="changelog"></div>
       </article>
 
-      <article class="step" id="step-5" hidden>
-        <h2><span class="n">5</span> File one joint incident</h2>
+      <article class="step" id="step-5" hidden aria-labelledby="h-step-5">
+        <h2 id="h-step-5" tabindex="-1"><span class="n">5</span> File one joint incident</h2>
         <p class="hint">This write cannot be undone. It carries the count only, never which companies said yes. It is sent once; if no answer comes back, the outcome is shown as unknown and nothing is re-sent unless you choose to.</p>
         <dl class="kv" id="draft"></dl>
-        <details class="bytes" open><summary>Arguments</summary><pre id="draft-args"></pre></details>
-        <div class="row"><button id="file" class="primary danger">Review and file…</button></div>
-        <div id="filing"></div>
+        <details class="bytes" open><summary>Arguments</summary><pre id="draft-args" tabindex="0" aria-label="Filing arguments"></pre></details>
+        <div class="row"><button id="file" class="primary danger" type="button">Review and file…</button></div>
+        <div id="filing" aria-live="polite"></div>
       </article>
     </section>
 
-    <aside class="ledger" aria-label="Disclosure ledger">
+    <aside class="ledger" aria-labelledby="ledger-title">
       <div class="ledger-head">
-        <h2>Disclosure ledger</h2>
-        <button id="export" class="ghost small">Export JSON</button>
+        <h2 id="ledger-title">Disclosure ledger</h2>
+        <button id="export" class="ghost small" type="button" aria-label="Export the ledger as JSON">Export JSON</button>
       </div>
       <p class="hint">Every request this page sent to another site, with its exact bytes. Nothing else left the browser.</p>
+      <p class="ledger-empty" id="ledger-empty">Nothing has left this browser yet. Each request appears here before it is sent, with its exact bytes.</p>
       <div class="ledger-sum" id="ledger-sum"></div>
       <ol id="ledger" class="ledger-list"></ol>
     </aside>
   </main>
 
-  <div class="modal" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title">
+  <div class="modal" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-purpose">
     <div class="card">
       <div class="consent-kind" id="consent-kind"></div>
       <h3 id="consent-title"></h3>
       <div class="mono small" id="consent-origin"></div>
       <p id="consent-purpose"></p>
-      <div class="lbl">Requests it will send</div>
-      <ul id="consent-steps" class="mono small"></ul>
-      <details id="consent-bytes-wrap"><summary>Exact arguments</summary><pre id="consent-bytes"></pre></details>
+      <div class="lbl" id="consent-steps-label">Requests it will send</div>
+      <ul id="consent-steps" class="mono small" aria-labelledby="consent-steps-label"></ul>
+      <details id="consent-bytes-wrap"><summary>Exact arguments</summary><pre id="consent-bytes" tabindex="0" aria-label="Exact arguments"></pre></details>
       <div class="actions">
-        <button id="c-once" class="primary">Allow once</button>
-        <button id="c-always" class="ghost">Always allow this site (this visit)</button>
-        <button id="c-decline" class="ghost">Decline</button>
+        <button id="c-once" class="primary" type="button">Allow once</button>
+        <button id="c-always" class="ghost" type="button">Always allow this site (this visit)</button>
+        <button id="c-decline" class="ghost" type="button">Decline</button>
       </div>
     </div>
   </div>

@@ -144,7 +144,9 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-/** A plain landing page (no script) that names the site and its public agent files. */
+/** A plain landing page (no script of its own) that names the site and its public agent files.
+ *  Styles: shared tokens + site.css (kit/site/web/); the one inline rule is the site's brand
+ *  colour from its manifest theme (the page CSP allows inline styles, not inline scripts). */
 function renderPage(def, manifest) {
   const tools = (def.mcpTools || []).map((t) => `<li><code>${esc(t)}</code></li>`).join("");
   return `<!doctype html>
@@ -152,23 +154,31 @@ function renderPage(def, manifest) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${esc(def.siteName)} | neighbor</title>
+<link rel="stylesheet" href="./neighbor-site/tokens.css">
+<link rel="stylesheet" href="./neighbor-site/site.css">
 <link rel="stylesheet" href="./neighbor-site/assistant.css">
 <script type="module" src="./neighbor-site/assistant-mount.js"></script>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f2f2f2;padding:0 .25em}h1{color:${esc(manifest.theme.primary)}}</style>
+<style>:root{--brand:${esc(manifest.theme.primary)}}</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap"><span class="site-name">${esc(def.siteName)}</span><span class="site-tag">Fictional company · neighbor demo</span></div></header>
+<main id="main" class="wrap" tabindex="-1">
 <h1>${esc(def.siteName)}</h1>
-<p>${esc(def.pageText || def.description)}</p>
-<p><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
-<h2>Open agentic website</h2>
+<p class="lede">${esc(def.pageText || def.description)}</p>
+<p class="note"><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
+<section class="card" aria-labelledby="open-heading">
+<h2 id="open-heading">Open agentic website</h2>
 <ul>
 <li>Agent manifest: <a href="./agent-manifest.json">agent-manifest.json</a></li>
 <li>Network: <a href="./${esc(def.network)}.network.json">${esc(def.network)}</a> (source <a href="./${esc(def.network)}.hocon">HOCON</a>)</li>
 <li>Peer links: <a href="./links.json">links.json</a></li>
 ${def.mcp ? `<li>MCP server: <code>${esc(def.mcp)}</code> (Streamable HTTP, protocol 2025-06-18)</li>` : ""}
 </ul>
-${tools ? `<h2>Tools offered to browsers</h2><ul>${tools}</ul>` : ""}${def.pageExtra ? `\n${def.pageExtra}` : ""}
+</section>
+${tools ? `<section class="card" aria-labelledby="tools-heading"><h2 id="tools-heading">Tools offered to browsers</h2><ul>${tools}</ul></section>` : ""}${def.pageExtra ? `\n<section class="card">${def.pageExtra}</section>` : ""}
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <h2 id="assistant-heading">Ask ${esc(def.siteName)}</h2>
 <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Before this assistant contacts another site, it shows you that site and the request.</p>
@@ -179,6 +189,7 @@ ${tools ? `<h2>Tools offered to browsers</h2><ul>${tools}</ul>` : ""}${def.pageE
 <div data-ns-slot="settings"></div>
 </div>
 </section>
+</main>
 </body>
 </html>
 `;

@@ -89,3 +89,75 @@ P = pass, F = fail, ~ = partial.
 4. Vendor site: green roles on AA pairs, tokens, an error state when the status check fails, dark mode.
 5. Responder landing: `header`/`main` landmarks, shared stylesheet (CSP moves from inline styles to
    `style-src 'self'`).
+
+## Phase 2 result (after)
+
+Polished 2026-12-06 22:50 – 2026-12-07 00:00 CT on branch `ui-polish`. Same audit command, output in
+`evidence/ui/after/` (screenshots quantised to 256 colours to keep the repo small; `-1280-dark.png` and
+`-390-dark.png` are the dark scheme).
+
+What changed:
+
+- `kit/site/web/tokens.css`: the shared design tokens (type scale 12/14/16/18/22/28/36 px on system fonts,
+  4-px spacing scale, colour roles for light and dark, radius, elevation, motion, 40 px controls / 44 px on
+  touch screens), one `:focus-visible` ring, the `prefers-reduced-motion` reset, `.visually-hidden`,
+  `.skip-link`. Served at `/neighbor-site/tokens.css` by every origin (and by `asker/server.mjs` alone).
+  `kit/site/test/tokens.test.mjs` checks every declared text pair at >= 4.5:1 and boundary/focus pairs at
+  >= 3:1 in both schemes (it reproduces axe's 4.37:1 for the old `.pill.ok`, so the maths matches).
+- `kit/site/web/site.css`: page styles for the 11 generated origin sites and the responder landing.
+- Asker app: `h1`, skip link, header/main/aside landmarks with names, every colour and size on tokens,
+  2-up selects under 720 px (1-up under 380 px), compact header on phones, pill buttons with clear
+  primary / secondary / destructive styles (the irreversible "File it" is now red), focusable named `<pre>`
+  regions, live regions (tally status, count, filing result, copy notice; errors are `role=alert`), a
+  start-up loading line and an error state with "Try again" if the page's own data cannot load, an empty
+  state in the ledger, a "waiting for your decision" line while filing, consent card that makes the page
+  behind `inert`, keeps Tab inside, closes on Escape (= Decline, nothing sent) and returns focus, smooth
+  scrolling only without reduced motion, a 200 ms card entrance that reduced motion turns off, dark mode.
+- Generated origin sites (`kit/site/generate.mjs` → `sites/*/index.html`, `kit/site/examples/hello`):
+  skip link, brand header, `main`, card sections, shared stylesheets; the only inline style left is the
+  site's brand colour variable (the page CSP allows inline styles, never inline scripts). The runtime's
+  chat now uses the site's brand colour instead of the default blue, and its agent list (`<aside>` inside
+  `main`) is exposed as a named region by `assistant-mount.js`.
+- Vendor site: tokens, AA green, status banner styled by state (up / unknown / could not check), loading
+  (`aria-busy`), empty and error states with "Try again", the incident table scrolls sideways in a named,
+  focusable region on phones with a caption and column headers, 40 px nav targets, dark mode.
+- Responder landing: header/main landmarks and the shared stylesheets; its CSP changes from
+  `style-src 'unsafe-inline'` to `style-src 'self'` (stricter: no inline style at all; still no script).
+
+### axe-core results (after)
+
+0 violations on all 22 audited screens/states (the 21 above plus the vendor incident list with the filed
+incident), at 1280 and 390 px; 0 contrast violations in dark mode. No CSP violations or page exceptions.
+No horizontal overflow at 360 px. Keyboard checks in the audit: 29 Tab stops on the asker page, the
+first is the skip link, every one shows the focus ring; 12 Tabs inside the consent card never leave it;
+Escape on the irreversible card declines the filing ("Not filed. Nothing was sent.").
+
+### Pass/fail per criterion (after)
+
+| Criterion | 1 Asker app | 2/7 Assistant pages | 3–5 Vendor site | 6 Responder landing |
+|-----------|-------------|---------------------|-----------------|---------------------|
+| Type scale | P: exactly the 7 token sizes | ~: page on tokens; runtime chat still uses its own 10–13 px sizes | P | P |
+| Spacing scale | P | ~: page P, runtime its own | P | P |
+| Hierarchy | P | P | P | P |
+| Contrast AA (light + dark) | P | P | P | P |
+| Keyboard + visible focus | P | P (page), runtime controls keep the shared ring | P | P |
+| Screen reader | P | P | P | P |
+| Responsive 360+ | P | P | P | P |
+| Loading / empty / error | P | ~: runtime's own states (status line kept) | P | P (static) |
+| Motion / reduced motion | P | ~: runtime animations covered by the global reduced-motion reset | P | P |
+| Dark mode | P | ~: page dark; the runtime chat stays a light card (it draws ~180 colours of its own) | P | P |
+| Touch targets | P (0 under 24 px at 390) | ~: 2 runtime targets under 24 px | P | P |
+| Shared design tokens | P | P (page), runtime via `--ns-*` | P | P |
+
+### Still needs polish (before the Jan 4 freeze)
+
+1. The assistant chat inside every origin site (the spec runtime in `runtime/`, unmodified upstream UI):
+   its own type sizes (10–13 px), two small targets, light-only colours. Fixing that well means either
+   theming far more of the runtime's classes from `assistant.css` or patching the runtime, which is a
+   disclosed-patch decision for Sai.
+2. Asker step 4 timeline: the tick labels can crowd when two releases are minutes apart; it is hidden from
+   screen readers (the changelog text says the same), but a list layout on phones would read better.
+3. Asker on phones: the ledger sits below the flow; a "Ledger (n)" jump link or bottom sheet would match
+   HIG/M3 patterns better.
+4. Real-device check (VoiceOver on iOS/macOS, TalkBack on Android): the audit is headless Chrome + axe
+   only, so screen-reader wording is untested by a human.

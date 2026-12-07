@@ -23,7 +23,21 @@ const LABEL = {
 const state = { phase: "idle", events: [] };
 window.__cc = state; // read-only view for headless checks
 
-const [cohort, own, config] = await Promise.all(["/contract/cohort.json", "/data/own-monitors.json", "/config.json"].map((u) => fetch(u).then((r) => r.json())));
+// Start-up: the page's own data. If it cannot load, say so and offer a retry instead of a dead page.
+let cohort, own, config;
+try {
+  [cohort, own, config] = await Promise.all(["/contract/cohort.json", "/data/own-monitors.json", "/config.json"].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); })));
+} catch (err) {
+  const ps = $("page-state");
+  ps.className = "page-state bad"; ps.setAttribute("role", "alert");
+  const retry = el("button", { type: "button", class: "ghost small", text: "Try again" });
+  retry.addEventListener("click", () => location.reload());
+  ps.replaceChildren(el("strong", { text: "The page could not load its data. " }), document.createTextNode(`Nothing was sent to any other site. (${err.message}) `), retry);
+  $("ask").disabled = true; $("agent-mode").disabled = true; $("suggest").disabled = true;
+  state.phase = "error"; state.error = String(err.message || err);
+  throw err;
+}
+$("page-state").hidden = true;
 const ownMonitor = own.monitors[0];
 const firstAnomalyAt = ownMonitor.alerts[0].fired_at;
 const clockStart = Date.parse(config.scenario_now || own.demo_clock_start);
@@ -98,9 +112,33 @@ const consentQueue = [];
 function consentPrompt(req) {
   return new Promise((resolve) => { consentQueue.push({ req, resolve }); if (consentQueue.length === 1) showConsent(); });
 }
+// The card is modal: the page behind is inert, Tab stays inside, Escape declines (nothing is
+// sent), and focus goes back to where it was when the card closes.
+let consentReturnFocus = null;
+function closeConsent() {
+  $("consent").hidden = true;
+  for (const id of ["main", "top"]) { const n = document.getElementById(id); if (n) n.inert = false; }
+  const back = consentReturnFocus; consentReturnFocus = null;
+  if (back && back.isConnected) {
+    // The button that opened the card is often disabled while its step runs (Ask, File):
+    // then focus the heading of that step instead, so keyboard users stay in place.
+    const target = back.disabled ? (back.closest("article")?.querySelector("h2[tabindex]") || $("main")) : back;
+    target.focus({ preventScroll: true });
+  }
+}
+$("consent").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); decide("declined"); return; }
+  if (e.key !== "Tab") return;
+  const f = [...$("consent").querySelectorAll("button, summary, [tabindex='0']")].filter((n) => !n.hidden && n.offsetParent !== null && !n.disabled);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 function showConsent() {
   const item = consentQueue[0];
-  if (!item) { $("consent").hidden = true; return; }
+  if (!item) { closeConsent(); return; }
+  if ($("consent").hidden && !consentReturnFocus) consentReturnFocus = document.activeElement;
   const { req } = item;
   $("consent-kind").textContent = req.irreversible ? "Irreversible write — check before sending" : "Contact another site on your behalf";
   $("consent-kind").className = "consent-kind" + (req.irreversible ? " irrev" : "");
@@ -112,7 +150,9 @@ function showConsent() {
   $("consent-bytes-wrap").open = !!req.irreversible;
   $("c-always").hidden = !!req.irreversible;
   $("c-once").textContent = req.irreversible ? "File it (send once)" : "Allow once";
+  $("c-once").className = req.irreversible ? "primary danger" : "primary"; // destructive action reads as such
   $("consent").hidden = false;
+  for (const id of ["main", "top"]) { const n = document.getElementById(id); if (n) n.inert = true; }
   $("c-once").focus();
 }
 function decide(d) {
@@ -132,7 +172,8 @@ const ledgerItems = new Map();
 ledger.onChange((entry) => {
   let li = ledgerItems.get(entry);
   if (!li) { li = el("li"); ledgerItems.set(entry, li); $("ledger").prepend(li); }
-  const pre = el("pre", { text: entry.body });
+  $("ledger-empty").hidden = true;
+  const pre = el("pre", { text: entry.body, tabindex: "0", "aria-label": `Exact bytes of request ${entry.seq}` });
   li.replaceChildren(
     el("div", { class: "meta" }, el("span", { class: "pur", text: `#${entry.seq} ${entry.purpose}` }), el("span", { class: "mono", text: `${entry.bytes} B` })),
     el("div", { class: "og", text: `${nameOf.get(entry.origin) || entry.origin} · ${entry.method} ${entry.url}` }),
@@ -186,10 +227,11 @@ const flow = new AskerFlow({
 });
 state.flow = flow;
 
-function show(id) { $(id).hidden = false; $(id).scrollIntoView({ behavior: "smooth", block: "start" }); }
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+function show(id) { $(id).hidden = false; $(id).scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" }); }
 function fail(where, err) {
   state.phase = "error"; state.error = String(err.message || err);
-  $(where).append(el("div", { class: "result bad", text: "Stopped: " + state.error }));
+  $(where).append(el("div", { class: "result bad", role: "alert", text: "Stopped: " + state.error }));
 }
 
 // ---- "Run with agent": hand the code-built query to the spec runtime page -----------
@@ -269,11 +311,11 @@ function renderChangelog(cl) {
   const times = [Date.parse(flow.query.since), Date.parse(firstAnomalyAt), ...cl.rows.map((r) => Date.parse(r.entry.released_at))].filter((t) => t >= Date.parse(flow.query.since) - 3600000);
   const lo = Math.min(...times) - 10 * 60000, hi = Math.max(...times) + 20 * 60000;
   const x = (t) => `${((t - lo) / (hi - lo)) * 100}%`;
-  const ticks = [el("div", { class: "tick own", left: x(Date.parse(firstAnomalyAt)) }, el("div", { class: "t", text: hhmm(firstAnomalyAt) }), el("div", { text: "our first alert" }), el("div", { class: "bar" }))];
+  const ticks = [el("div", { class: "tick own", "aria-hidden": "true", left: x(Date.parse(firstAnomalyAt)) }, el("div", { class: "t", text: hhmm(firstAnomalyAt) }), el("div", { text: "our first alert" }), el("div", { class: "bar" }))];
   for (const r of cl.rows) {
     const t = Date.parse(r.entry.released_at);
     if (t < lo || t > hi) continue;
-    ticks.push(el("div", { class: "tick" + (r.likely_cause ? " cause" : ""), left: x(t) }, el("div", { class: "t", text: hhmm(r.entry.released_at) }), el("div", { text: `v${r.entry.version} released` }), el("div", { class: "bar" })));
+    ticks.push(el("div", { class: "tick" + (r.likely_cause ? " cause" : ""), "aria-hidden": "true", left: x(t) }, el("div", { class: "t", text: hhmm(r.entry.released_at) }), el("div", { text: `v${r.entry.version} released` }), el("div", { class: "bar" })));
   }
   $("timeline").replaceChildren(...ticks);
   const list = cl.rows.map((r) => el("div", { class: "entry" + (r.likely_cause ? " cause" : "") },
@@ -297,13 +339,14 @@ function renderDraft(d) {
 $("file").addEventListener("click", async () => {
   $("file").disabled = true;
   state.phase = "filing";
+  $("filing").replaceChildren(el("div", { class: "status", text: "Waiting for your decision on the card, then sending the filing once…" }));
   const res = await flow.fileIncident();
   state.filing = res; state.phase = "filed:" + res.status;
   let box;
   if (res.status === "filed") box = el("div", { class: "result ok" }, el("b", { text: `Filed ${res.result.incident_id}` }), document.createTextNode(` · status ${res.result.status} · affected ${res.result.affected_count} of ${res.result.cohort_size}${res.result.replayed ? " · the vendor already had this filing (same key), nothing new was created" : ""}${res.result.sig ? " · signed by the vendor" : ""}`));
   else if (res.status === "unknown") box = el("div", { class: "result unknown" }, el("b", { text: "Outcome unknown. " }), document.createTextNode("No answer came back, so we do not know whether the incident was created. Check the vendor's incident page. Nothing was re-sent. If you re-send, it uses the same idempotency key, so the vendor cannot file it twice."));
   else if (res.status === "cancelled") box = el("div", { class: "result bad", text: "Not filed. Nothing was sent." });
-  else box = el("div", { class: "result bad", text: `Refused${res.code ? " (" + res.code + ")" : ""}: ${res.reason}` });
+  else box = el("div", { class: "result bad", role: "alert", text: `Refused${res.code ? " (" + res.code + ")" : ""}: ${res.reason}` });
   $("filing").replaceChildren(box);
   if (res.status === "unknown") {
     const chk = el("button", { class: "ghost", type: "button", text: "Check the vendor's incident page" });

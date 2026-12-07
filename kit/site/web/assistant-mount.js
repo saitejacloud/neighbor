@@ -44,6 +44,12 @@ const SCRIPTED = /scripted-model/;
 const appRoot = document.querySelector("#agent-app");
 if (appRoot) {
   const relabel = () => {
+    // The runtime's agent list is an <aside> inside the page's <main>; a complementary landmark
+    // must be top level, so expose it as a named region instead (same content, valid landmark).
+    for (const aside of appRoot.querySelectorAll("aside.ns-agents:not([role])")) {
+      aside.setAttribute("role", "region");
+      aside.setAttribute("aria-label", (aside.querySelector("h3")?.textContent || "Agents working for you").trim());
+    }
     for (const badge of appRoot.querySelectorAll(".ns-llmbadge")) {
       if (SCRIPTED.test(badge.textContent)) {
         badge.className = "ns-llmbadge mock";

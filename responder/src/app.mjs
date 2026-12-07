@@ -7,7 +7,8 @@ import { landingPage } from "./landing.mjs";
 
 const PROTOCOL = "2025-06-18";
 const MAX_BODY = 64 * 1024;
-const LANDING_CSP = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+// Styles come from this origin's /neighbor-site/ stylesheets; no inline style, no script.
+const LANDING_CSP = "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 /** Paths this handler answers itself (a Worker routes these to its script; the rest are assets). */
 export const DYNAMIC_PATHS = ["/", "/index.html", "/mcp", "/.well-known/neighbor.json"];

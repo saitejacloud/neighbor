@@ -1,0 +1,43 @@
+/* Page styles for the generated origin sites (sites/<id>/index.html) and the responder landing
+   page. Needs /neighbor-site/tokens.css first. A page may set --brand (its manifest theme colour,
+   dark enough for white text); everything else comes from the tokens. */
+* { box-sizing: border-box; }
+body { margin: 0; font: var(--fs-md)/var(--lh-body) var(--font-sans); color: var(--c-on-surface); background: var(--c-bg); }
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--sp-4); }
+
+.site-header { background: var(--brand, var(--c-header-bg)); color: #ffffff; }
+.site-header .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); flex-wrap: wrap; padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.site-name { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+.site-tag { font-size: var(--fs-xs); opacity: 0.92; }
+
+main { display: block; padding-top: var(--sp-6); padding-bottom: var(--sp-7); }
+main:focus { outline: none; }
+h1 { font-size: var(--fs-2xl); font-weight: var(--fw-bold); margin: 0 0 var(--sp-3); letter-spacing: -0.01em; }
+h2 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); margin: var(--sp-6) 0 var(--sp-3); }
+p { margin: 0 0 var(--sp-3); }
+.lede { font-size: var(--fs-lg); color: var(--c-on-surface); line-height: var(--lh-snug); max-width: 65ch; }
+.note { font-size: var(--fs-sm); color: var(--c-on-surface-variant); }
+.note strong { color: var(--c-on-surface); }
+small { font-size: var(--fs-sm); color: var(--c-on-surface-variant); }
+.note code, small code, .site-tag code { font-size: var(--fs-xs); }
+code { font-family: var(--font-mono); font-size: var(--fs-sm); background: var(--c-surface-3); color: var(--c-on-surface); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+ul, ol { padding-left: var(--sp-5); margin: 0 0 var(--sp-3); }
+li { margin: var(--sp-1) 0; }
+a { color: var(--c-link); }
+a:hover { text-decoration-thickness: 2px; }
+
+.card { background: var(--c-surface); border: 1px solid var(--c-outline-variant); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0; box-shadow: var(--el-1); }
+.card > h2:first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+
+/* the assistant section (kit/site/web/assistant.css styles the runtime inside it) */
+.assistant > h2 { margin-top: var(--sp-7); }
+.assistant-note { font-size: var(--fs-sm); color: var(--c-on-surface-variant); max-width: 65ch; }
+#assistant-status { font-size: var(--fs-sm); background: var(--c-surface-2); color: var(--c-on-surface); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+
+@media (max-width: 600px) {
+  main { padding-top: var(--sp-5); }
+  h1 { font-size: var(--fs-xl); }
+  .lede { font-size: var(--fs-md); }
+  .card { padding: var(--sp-3) var(--sp-4); }
+}

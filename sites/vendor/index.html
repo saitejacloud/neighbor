@@ -3,23 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Quillon Market Data | neighbor</title>
+<link rel="stylesheet" href="./neighbor-site/tokens.css">
+<link rel="stylesheet" href="./neighbor-site/site.css">
 <link rel="stylesheet" href="./neighbor-site/assistant.css">
 <script type="module" src="./neighbor-site/assistant-mount.js"></script>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b}code{background:#f2f2f2;padding:0 .25em}h1{color:#7a4b12}</style>
+<style>:root{--brand:#7a4b12}</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap"><span class="site-name">Quillon Market Data</span><span class="site-tag">Fictional company · neighbor demo</span></div></header>
+<main id="main" class="wrap" tabindex="-1">
 <h1>Quillon Market Data</h1>
-<p>Quillon Market Data is a fictional market-data vendor. Its status page is green. Its changelog is published raw over MCP. Customers can file one joint incident, carrying only a count.</p>
-<p><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
-<h2>Open agentic website</h2>
+<p class="lede">Quillon Market Data is a fictional market-data vendor. Its status page is green. Its changelog is published raw over MCP. Customers can file one joint incident, carrying only a count.</p>
+<p class="note"><strong>Fictional company, synthetic data.</strong> Part of the neighbor demo of the Worldwide Agentic Web MVP profile.</p>
+<section class="card" aria-labelledby="open-heading">
+<h2 id="open-heading">Open agentic website</h2>
 <ul>
 <li>Agent manifest: <a href="./agent-manifest.json">agent-manifest.json</a></li>
 <li>Network: <a href="./quillon_feed_desk.network.json">quillon_feed_desk</a> (source <a href="./quillon_feed_desk.hocon">HOCON</a>)</li>
 <li>Peer links: <a href="./links.json">links.json</a></li>
 <li>MCP server: <code>http://vendor.neighbor.localhost:8720/mcp</code> (Streamable HTTP, protocol 2025-06-18)</li>
 </ul>
-<h2>Tools offered to browsers</h2><ul><li><code>vendor_status</code></li><li><code>vendor_read_changelog</code></li><li><code>file_joint_incident</code></li></ul>
+</section>
+<section class="card" aria-labelledby="tools-heading"><h2 id="tools-heading">Tools offered to browsers</h2><ul><li><code>vendor_status</code></li><li><code>vendor_read_changelog</code></li><li><code>file_joint_incident</code></li></ul></section>
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
 <h2 id="assistant-heading">Ask Quillon Market Data</h2>
 <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. Before this assistant contacts another site, it shows you that site and the request.</p>
@@ -30,5 +38,6 @@
 <div data-ns-slot="settings"></div>
 </div>
 </section>
+</main>
 </body>
 </html>

@@ -1,0 +1,162 @@
+/* neighbor design tokens: one stylesheet for every page (asker app, vendor site, responder
+   landing, the generated origin sites and their assistant). Served at /neighbor-site/tokens.css
+   on every origin (Node front and Workers assets both ship kit/site/web/).
+
+   Modelled on Material 3 roles and Apple HIG text styles, built from scratch:
+   - type:    12 / 14 / 16 / 18 / 22 / 28 / 36 px, system fonts only (SF Pro on Apple, Roboto
+              on Android/ChromeOS, Segoe UI on Windows); no web fonts, no CDN.
+   - spacing: 4-px grid (--sp-1 … --sp-8).
+   - colour:  roles in pairs; every "on-X" text colour is checked >= 4.5:1 on its "X" in both
+              schemes by kit/site/test/tokens.test.mjs. --c-outline is >= 3:1 on surfaces (UI
+              component boundary, WCAG 1.4.11).
+   - motion:  short durations, standard easing, all zeroed under prefers-reduced-motion.
+   Keep the two :root blocks below in this exact shape: the test parses them. */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Liberation Mono", monospace;
+
+  /* type scale (label-s, body-s, body, title-s, title-l, headline, display) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+  --lh-tight: 1.25;
+  --lh-snug: 1.4;
+  --lh-body: 1.5;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* spacing (4-px grid) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  /* shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-full: 999px;
+
+  /* sizes */
+  --control-h: 2.5rem;      /* 40 px; 44 px on touch screens (below) */
+  --chip-h: 2rem;
+  --measure: 46rem;         /* readable line length for text pages */
+
+  /* motion */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* colour roles: light */
+  --c-bg: #f7f6f2;
+  --c-surface: #ffffff;
+  --c-surface-2: #f2f0ea;
+  --c-surface-3: #e8e5dc;
+  --c-on-surface: #1c2320;
+  --c-on-surface-variant: #4c5752;
+  --c-outline: #757e79;
+  --c-outline-variant: #d9d5cb;
+  --c-primary: #2f5d50;
+  --c-on-primary: #ffffff;
+  --c-primary-container: #dcebe4;
+  --c-on-primary-container: #0f2e25;
+  --c-success: #1d6a40;
+  --c-success-container: #e2f2e8;
+  --c-on-success-container: #124d2c;
+  --c-warning: #8a5300;
+  --c-warning-container: #fff3d6;
+  --c-on-warning-container: #573600;
+  --c-danger: #a3361c;
+  --c-on-danger: #ffffff;
+  --c-danger-container: #fbe7e1;
+  --c-on-danger-container: #6e2412;
+  --c-code-bg: #1f2623;
+  --c-code-fg: #e7efe9;
+  --c-header-bg: #1f2b27;
+  --c-on-header: #f3efe4;
+  --c-on-header-variant: #c9cfc9;
+  --c-link: #1d5a8f;
+  --c-focus: #0b57d0;
+  --c-scrim: rgb(16 20 18 / 0.5);
+
+  /* elevation */
+  --el-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --el-2: 0 2px 6px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.08);
+  --el-3: 0 8px 24px rgb(0 0 0 / 0.16), 0 16px 48px rgb(0 0 0 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #111513;
+    --c-surface: #1a1f1d;
+    --c-surface-2: #222826;
+    --c-surface-3: #2c3330;
+    --c-on-surface: #e3e8e5;
+    --c-on-surface-variant: #b3bcb7;
+    --c-outline: #87918c;
+    --c-outline-variant: #3a433f;
+    --c-primary: #8fd3bb;
+    --c-on-primary: #00382a;
+    --c-primary-container: #1f4a3e;
+    --c-on-primary-container: #c8eedf;
+    --c-success: #8ed8a7;
+    --c-success-container: #173d27;
+    --c-on-success-container: #b9f0cb;
+    --c-warning: #f0c060;
+    --c-warning-container: #3d2e05;
+    --c-on-warning-container: #f7dc9e;
+    --c-danger: #ffb4a2;
+    --c-on-danger: #5f1404;
+    --c-danger-container: #5a1d0e;
+    --c-on-danger-container: #ffdad1;
+    --c-code-bg: #0b0e0d;
+    --c-code-fg: #dfe8e3;
+    --c-header-bg: #0b0e0d;
+    --c-on-header: #f3efe4;
+    --c-on-header-variant: #c9cfc9;
+    --c-link: #9ccaff;
+    --c-focus: #a8c7fa;
+    --c-scrim: rgb(0 0 0 / 0.6);
+
+    --el-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --el-2: 0 2px 8px rgb(0 0 0 / 0.5);
+    --el-3: 0 8px 32px rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (pointer: coarse) {
+  :root { --control-h: 2.75rem; --chip-h: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Base (zero specificity, so page styles win). */
+:where(html) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(body) { margin: 0; font-family: var(--font-sans); font-size: var(--fs-md); line-height: var(--lh-body); color: var(--c-on-surface); background: var(--c-bg); }
+:where(code, kbd, samp, pre) { font-family: var(--font-mono); }
+:where(a) { color: var(--c-link); text-underline-offset: 0.15em; }
+:where(h1, h2, h3) { line-height: var(--lh-tight); text-wrap: balance; }
+
+/* One focus ring everywhere (keyboard only). 3:1 against light and dark surfaces. */
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: var(--sp-2); top: -100px; z-index: 100; padding: var(--sp-2) var(--sp-4); background: var(--c-surface); color: var(--c-on-surface); border-radius: var(--r-sm); box-shadow: var(--el-2); }
+.skip-link:focus { top: var(--sp-2); }
