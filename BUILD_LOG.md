@@ -250,3 +250,12 @@ different person, it is the AI-assisted build described above.
   checkout (175 + 36 skipped without), `npm run e2e` 35/35, `conformance:all` 111/111, `npm run e2e:browser`
   green, `test:hosting` 39/39, `npm run e2e:workers` GREEN, `sites:check` OK. Sai directing, AI-assisted (Grok
   Bot executor agent).
+- 2026-12-06 22:15-22:50 CT — UI audit (phase 1 of Sai's Dec 6 requirement that every neighbor UI meet
+  Google Material 3 / Apple HIG and WCAG 2.2 AA). New `scripts/ui/audit.mjs`: runs the 11 Node origins under
+  `unshare -rn`, headless Chrome (`--no-sandbox --disable-extensions`), screenshots every screen at 390 and
+  1280 px, axe-core 4.11.0 (new devDependency, MPL-2.0, dev only, listed in THIRD_PARTY.md) light and dark,
+  plus probes for landmarks, live regions, focus styles, reduced motion, dark mode, font sizes, touch targets
+  and 360 px overflow; it also drives the asker flow through its consent cards to the filed state. Result in
+  `docs/ui-audit.md`: 50 axe rule violations over 21 screens/states, no shared tokens, no dark mode, no
+  reduced-motion handling, consent card without focus trap/Escape. Screenshots and raw JSON in
+  `evidence/ui/before/`. No product code changed. Sai directing, AI-assisted (Grok Bot executor agent).
