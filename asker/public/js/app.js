@@ -117,7 +117,7 @@ function consentPrompt(req) {
 let consentReturnFocus = null;
 function closeConsent() {
   $("consent").hidden = true;
-  for (const id of ["main", "top"]) { const n = document.getElementById(id); if (n) n.inert = false; }
+  for (const id of ["main", "top", "ledger-bar"]) { const n = document.getElementById(id); if (n) n.inert = false; }
   const back = consentReturnFocus; consentReturnFocus = null;
   if (back && back.isConnected) {
     // The button that opened the card is often disabled while its step runs (Ask, File):
@@ -152,7 +152,7 @@ function showConsent() {
   $("c-once").textContent = req.irreversible ? "File it (send once)" : "Allow once";
   $("c-once").className = req.irreversible ? "primary danger" : "primary"; // destructive action reads as such
   $("consent").hidden = false;
-  for (const id of ["main", "top"]) { const n = document.getElementById(id); if (n) n.inert = true; }
+  for (const id of ["main", "top", "ledger-bar"]) { const n = document.getElementById(id); if (n) n.inert = true; }
   $("c-once").focus();
 }
 function decide(d) {
@@ -182,7 +182,12 @@ ledger.onChange((entry) => {
   );
   renderLedgerSummary();
 });
+function renderLedgerBar() {
+  const n = ledger.entries.length, bytes = ledger.entries.reduce((s, e) => s + e.bytes, 0);
+  $("lb-sum").textContent = n ? `${n} request${n === 1 ? "" : "s"} · ${bytes} B sent` : "no requests yet";
+}
 function renderLedgerSummary() {
+  renderLedgerBar();
   const rows = [...ledger.byOrigin()].map(([o, es]) => el("tr", {}, el("td", { text: nameOf.get(o) || o }), el("td", { class: "num", text: `${es.length} req` }), el("td", { class: "num", text: `${es.reduce((s, e) => s + e.bytes, 0)} B` })));
   $("ledger-sum").replaceChildren(el("table", {}, ...rows));
 }
@@ -318,6 +323,7 @@ function renderChangelog(cl) {
     ticks.push(el("div", { class: "tick" + (r.likely_cause ? " cause" : ""), "aria-hidden": "true", left: x(t) }, el("div", { class: "t", text: hhmm(r.entry.released_at) }), el("div", { text: `v${r.entry.version} released` }), el("div", { class: "bar" })));
   }
   $("timeline").replaceChildren(...ticks);
+  $("timeline-list").replaceChildren(...[...ticks].sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left)).map((t) => el("li", { text: [...t.querySelectorAll(".t, div:not(.t):not(.bar)")].map((d) => d.textContent).join(" · ").replace(/^(\d\d:\d\d)/, "$1 UTC") + (t.classList.contains("cause") ? " (likely cause)" : "") })));
   const list = cl.rows.map((r) => el("div", { class: "entry" + (r.likely_cause ? " cause" : "") },
     el("div", {}, el("b", { text: `v${r.entry.version}` }), document.createTextNode(` · ${r.entry.released_at} · fields: ${(r.entry.fields || []).join(", ")} `),
       r.likely_cause ? el("span", { class: "pill warn", text: `likely cause: ${r.lead_minutes} min before our first alert` }) : el("span", { class: "pill mute", text: "not matched" })),
@@ -363,3 +369,49 @@ $("file").addEventListener("click", async () => {
   if (res.status !== "filed") { $("file").disabled = false; $("file").textContent = res.status === "unknown" ? "Re-send with the same key…" : "Review and file…"; }
 });
 state.phase = "ready";
+
+// ---- step 4 timeline: labels never overlap --------------------------------------
+// Each tick keeps its true position; a label that would collide with an earlier one in the same
+// row moves up a row (its bar gets taller). On phones the axis is replaced by the list below it.
+function layoutTimeline() {
+  const tl = $("timeline"), ticks = [...tl.querySelectorAll(":scope > .tick")];
+  if (!ticks.length || !tl.offsetWidth) return;
+  const W = tl.offsetWidth, rows = [];
+  for (const t of ticks.sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left))) {
+    const half = t.offsetWidth / 2, c = (parseFloat(t.style.left) / 100) * W;
+    let r = rows.findIndex((end) => c - half >= end + 8);
+    if (r < 0) { r = rows.length; rows.push(0); }
+    rows[r] = c + half;
+    t.style.setProperty("--row", String(r));
+  }
+  tl.style.setProperty("--rows", String(rows.length));
+}
+{
+  const tl = $("timeline");
+  let busy = false;
+  const run = () => { if (busy) return; busy = true; layoutTimeline(); requestAnimationFrame(() => { busy = false; }); };
+  new ResizeObserver(run).observe(tl);
+  new MutationObserver(run).observe(tl, { childList: true });
+}
+
+// ---- the ledger on phones: a sticky bar that jumps to the ledger and back --------------
+// Below 1040 px the ledger sits under the flow. The bar names it, shows the running total, moves
+// focus to the ledger heading on activation, and turns into "Back to the investigation" while the
+// ledger is on screen. Not announced on every request (no live region): the count is read when focused.
+{
+  const bar = $("ledger-jump"), panel = $("ledger-panel");
+  let atLedger = false;
+  const setMode = (v) => {
+    atLedger = v;
+    $("lb-label").textContent = v ? "Back to the investigation" : "Disclosure ledger";
+    $("lb-sum").hidden = v;
+    bar.setAttribute("aria-controls", v ? "main" : "ledger-panel");
+  };
+  bar.addEventListener("click", () => {
+    const target = atLedger ? $("page-title") : $("ledger-title");
+    target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  });
+  new IntersectionObserver(([e]) => setMode(e.isIntersecting), { rootMargin: "0px 0px -50% 0px" }).observe(panel) // the ledger is tall: "at the ledger" = any of it in the upper half;
+  renderLedgerBar();
+}

@@ -1,5 +1,8 @@
 // ui.js — the themeable chat + execution-trace inspector.
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Changed again by neighbor (2026-12-07): type sizes snapped to a 12/14/16/18 px scale, hit targets,
+// focus ring, reduced motion and dark scheme in BASE_CSS; agents/dev panels are labelled sections (not
+// <aside>), the message list is role="log". No behaviour change. See "neighbor changes" in README.md.
 //
 // Renders three surfaces from the trace bus: a chat pane, a live network/origin
 // graph, and a chronological execution log. Businesses restyle via CSS variables
@@ -150,7 +153,7 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-agents{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;border:1px solid var(--ns-border,#e2e2e2);border-radius:12px;padding:12px;background:var(--ns-panelbg,#fbfcfe);min-height:0;min-width:0;overflow:auto}
 :is(.ns-app,.ns-composed-app)[data-dev="true"] .ns-agents{display:none}
 .ns-agents h3{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
-.ns-status{font-size:13px;color:var(--ns-fg,#333);display:flex;align-items:center;gap:8px;min-height:20px}
+.ns-status{font-size:14px;color:var(--ns-fg,#333);display:flex;align-items:center;gap:8px;min-height:20px}
 .ns-status[hidden]{display:none!important}
 .ns-status .ns-spin{width:12px;height:12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite;display:none}
 .ns-status.busy .ns-spin{display:inline-block}
@@ -159,9 +162,9 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-anode:hover{border-color:var(--ns-primary,#2563eb)}
 .ns-anode .ns-aicon{font-size:18px;line-height:1}
 .ns-anode .ns-ameta{flex:1;min-width:0}
-.ns-anode .ns-aname{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ns-anode .ns-arole{font-size:11px;color:var(--ns-muted,#999)}
-.ns-anode .ns-aaddr{font-size:11px;color:var(--ns-muted,#999);overflow-wrap:anywhere}
+.ns-anode .ns-aname{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-anode .ns-arole{font-size:12px;color:var(--ns-muted,#999)}
+.ns-anode .ns-aaddr{font-size:12px;color:var(--ns-muted,#999);overflow-wrap:anywhere}
 .ns-anode .ns-adot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
 .ns-anode.active{border-color:var(--ns-primary,#2563eb);box-shadow:0 0 0 3px color-mix(in srgb,var(--ns-primary,#2563eb) 18%,transparent)}
 .ns-anode.active .ns-adot{background:var(--ns-primary,#2563eb);animation:ns-pulse 1s ease-in-out infinite}
@@ -172,38 +175,38 @@ const BASE_CSS = PRESENTATION_CSS + `
 .ns-modal-card{background:#fff;border-radius:12px;max-width:560px;width:92%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .ns-modal-card h4{margin:0 0 4px;font-size:16px}
 .ns-modal-card .ns-mrole{font-size:12px;color:var(--ns-muted,#888);margin-bottom:12px}
-.ns-modal-card h5{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
+.ns-modal-card h5{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
 .ns-modal-card pre{white-space:pre-wrap;background:#f6f7f9;border-radius:8px;padding:10px;font-size:12px;line-height:1.4;margin:0}
 .ns-mact{font-size:12px;border-left:3px solid var(--ns-border,#ddd);padding:4px 8px;margin:4px 0;background:#fafafa;border-radius:4px}
-.ns-modal-close{float:right;border:0;background:transparent;font-size:20px;cursor:pointer;color:#888;line-height:1}
+.ns-modal-close{float:right;border:0;background:transparent;font-size:18px;cursor:pointer;color:#888;line-height:1}
 .ns-consent{background:#fffbeb;border:1px solid #f59e0b;max-width:95%}
 .ns-consent-title{font-size:14px;margin-bottom:2px}
 .ns-consent-sub{font-size:12px;color:var(--ns-muted,#92704a);font-family:ui-monospace,monospace;margin-bottom:6px}
 .ns-consent-req{font-size:12px;font-style:italic;color:#555;margin-bottom:8px}
 .ns-consent-actions{display:flex;gap:8px}
-.ns-consent-actions button{padding:6px 14px;border:0;border-radius:8px;background:var(--ns-primary,#2563eb);color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+.ns-consent-actions button{padding:6px 14px;border:0;border-radius:8px;background:var(--ns-primary,#2563eb);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
 .ns-consent-actions button.ghost{background:transparent;color:#b45309;border:1px solid #f59e0b}
 .ns-consent-done{font-weight:700;color:#166534}
 .ns-linker{background:#f0f9ff;border:1px solid #38bdf8;max-width:95%}
 .ns-linker-title{font-size:14px;font-weight:700;margin-bottom:4px}
 .ns-linker-sub{font-size:12px;color:var(--ns-muted,#555);margin-bottom:8px}
 .ns-linker-form{display:flex;gap:8px;flex-wrap:wrap}
-.ns-linker-form input{flex:1 1 280px;min-width:0;padding:7px 9px;border:1px solid var(--ns-border,#bbb);border-radius:8px;font-size:13px}
+.ns-linker-form input{flex:1 1 280px;min-width:0;padding:7px 9px;border:1px solid var(--ns-border,#bbb);border-radius:8px;font-size:14px}
 .ns-linker-form button{padding:7px 13px;border:0;border-radius:8px;background:var(--ns-primary,#2563eb);color:#fff;font-weight:600;cursor:pointer}
 .ns-linker-form button.ghost{background:transparent;color:var(--ns-muted,#555);border:1px solid var(--ns-border,#bbb)}
 .ns-widget{box-sizing:border-box;align-self:flex-start;max-width:95%;min-width:0;overflow-wrap:anywhere;border:1px solid var(--ns-border,#e2e2e2);border-top:3px solid var(--w,var(--ns-primary,#2563eb));border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
 .ns-widget *{box-sizing:border-box}
 .ns-widget.done{opacity:.7}
-.ns-w-head{display:flex;align-items:center;gap:8px;font-size:15px}
+.ns-w-head{display:flex;align-items:center;gap:8px;font-size:16px}
 .ns-w-icon{font-size:18px}
-.ns-w-desc{font-size:13px;color:var(--ns-muted,#666)}
+.ns-w-desc{font-size:14px;color:var(--ns-muted,#666)}
 .ns-w-form{display:flex;flex-direction:column;gap:10px}
 .ns-w-row{display:flex;flex-direction:column;gap:3px}
 fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
-.ns-w-label{font-size:13px;font-weight:600}
-.ns-w-fdesc{font-size:11px;color:var(--ns-muted,#999)}
+.ns-w-label{font-size:14px;font-weight:600}
+.ns-w-fdesc{font-size:12px;color:var(--ns-muted,#999)}
 .ns-w-row input[type=text],.ns-w-row input[type=number],.ns-w-row input[type=date],.ns-w-row input[type=time],.ns-w-row select,.ns-w-row textarea{width:100%;max-width:100%;padding:7px 9px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px;font-family:inherit}
-.ns-w-radio,.ns-w-multi{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+.ns-w-radio,.ns-w-multi{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
 .ns-w-radio label,.ns-w-multi label,.ns-w-toggle{display:flex;align-items:center;gap:4px}
 .ns-w-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .ns-w-btn{padding:8px 16px;border:0;border-radius:8px;background:var(--w,var(--ns-primary,#2563eb));color:#fff;font-weight:600;cursor:pointer;font-size:14px}
@@ -216,7 +219,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-w-csub{font-size:12px;color:var(--ns-muted,#666)}
 .ns-w-cmeta{font-size:12px;font-weight:600;color:var(--w,var(--ns-primary,#2563eb))}
 .ns-w-fields{display:flex;flex-direction:column;gap:4px}
-.ns-w-field{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1px dashed var(--ns-border,#eee);padding:3px 0}
+.ns-w-field{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-bottom:1px dashed var(--ns-border,#eee);padding:3px 0}
 .ns-w-fk{color:var(--ns-muted,#888)}
 .ns-w-fv{font-weight:600}
 .ns-devtoggle{font-size:12px;padding:4px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;background:transparent;color:var(--ns-muted,#666);cursor:pointer}
@@ -237,7 +240,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}
 .ns-turn-status{display:flex;align-items:center;gap:8px;max-width:min(85%,680px);min-width:0;white-space:normal;color:var(--ns-muted,#666)}
 .ns-turn-status-spinner{width:12px;height:12px;flex:0 0 12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite}
-.ns-turn-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.ns-turn-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .ns-inputbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--ns-border,#e2e2e2)}
 .ns-inputbar input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px}
 .ns-inputbar button{padding:8px 16px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600}
@@ -247,7 +250,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-send.ns-send-steering{background:var(--ns-accent,var(--ns-primary,#2563eb))}
 .ns-msg.user.ns-steering-message{outline:1px solid color-mix(in srgb,currentColor 35%,transparent);outline-offset:-3px}
 .ns-right{display:flex;flex-direction:column;gap:12px;min-height:0}
-.ns-graph{border:1px solid var(--ns-border,#e2e2e2);border-radius:10px;padding:10px;font-size:13px}
+.ns-graph{border:1px solid var(--ns-border,#e2e2e2);border-radius:10px;padding:10px;font-size:14px}
 .ns-graph h3,.ns-log h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ns-muted,#888)}
 .ns-node{display:inline-block;margin:3px;padding:4px 8px;border-radius:8px;border:1px solid var(--ns-border,#ddd);font-family:ui-monospace,monospace;font-size:12px}
 .ns-node.active{background:var(--ns-primary,#2563eb);color:#fff;border-color:var(--ns-primary,#2563eb)}
@@ -259,7 +262,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-tchildren>li::before{content:"";position:absolute;left:-16px;top:17px;width:13px;height:1.5px;background:var(--ns-border,#dde3ea)}
 .ns-tchildren>li:last-child::after{content:"";position:absolute;left:-17.5px;top:18px;bottom:0;width:1.5px;background:var(--ns-panelbg,#fbfcfe)}
 .ns-tbox{display:inline-flex;align-items:center;gap:6px;margin:3px 0;padding:5px 10px;border:1px solid var(--ns-border,#dde3ea);border-radius:10px;background:#fff;font-family:ui-monospace,monospace;font-size:12px;position:relative;transition:box-shadow .15s,border-color .15s,background .15s}
-.ns-tbox .ns-ticon{font-size:13px;line-height:1}
+.ns-tbox .ns-ticon{font-size:14px;line-height:1}
 .ns-tbox .ns-tdot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;margin-left:2px}
 .ns-tbox.root{font-weight:700;border-color:var(--ns-primary,#2563eb)}
 .ns-tbox.leaf{color:var(--ns-muted,#7a869a);border-style:dashed;background:var(--ns-panelbg,#fafbfe)}
@@ -282,7 +285,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-row pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #eee;border-radius:4px;padding:6px;max-height:240px;overflow:auto}
 .ns-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .ns-toolbar input{font-size:12px;padding:4px 6px;border:1px solid #ccc;border-radius:6px}
-.ns-pill{font-size:11px;padding:1px 6px;border-radius:10px;background:#eef;color:#446;margin-left:6px}
+.ns-pill{font-size:12px;padding:1px 6px;border-radius:10px;background:#eef;color:#446;margin-left:6px}
 .ns-settings{border-top:1px solid var(--ns-border,#e2e2e2);font-size:12px}
 .ns-settings summary{padding:6px 10px;cursor:pointer;color:var(--ns-muted,#666)}
 .ns-settings-body{padding:6px 10px;display:flex;flex-direction:column;gap:6px}
@@ -298,7 +301,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-key-help>a{color:var(--ns-primary,#2563eb);font-weight:600}
 .ns-key-providers{display:flex;flex-wrap:wrap;gap:6px}
 .ns-key-providers a{padding:6px 9px;border:1px solid var(--ns-primary,#2563eb);border-radius:6px;color:var(--ns-primary,#2563eb);font-weight:600;text-decoration:none;background:var(--ns-panelbg,#fff)}
-.ns-key-providers small{display:block;color:var(--ns-muted,#777);font-size:10px;font-weight:400;margin-top:2px}
+.ns-key-providers small{display:block;color:var(--ns-muted,#777);font-size:12px;font-weight:400;margin-top:2px}
 .ns-in-use{font-size:12px;font-weight:600;color:var(--ns-fg,#333);overflow-wrap:anywhere}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
@@ -312,8 +315,36 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-settings-advanced{border-top:1px solid var(--ns-border,#e2e2e2);margin-top:2px}
 .ns-settings-advanced>summary{padding:7px 0;color:var(--ns-muted,#666)}
 .ns-settings-advanced-body{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}
-.ns-hint{font-size:11px;color:var(--ns-muted,#777);margin-top:-2px}
+.ns-hint{font-size:12px;color:var(--ns-muted,#777);margin-top:-2px}
 .ns-hint.warn{color:#b45309;font-weight:600}
+
+/* neighbor theme (changed by neighbor, 2026-12-07; see README.md "neighbor changes"). Type sizes above
+   are snapped to a 12/14/16/18 px scale; this block adds hit targets, one focus ring, reduced motion
+   and a dark scheme. The host sets --ns-* (and optionally --ns-link, --ns-focus); every value here
+   has a fallback, so the runtime still works on a page that sets none. */
+:is(.ns-app,.ns-composed-app) :is(button,select,summary,.ns-key-help>a,input:not([type=checkbox],[type=radio])){min-height:2rem}
+@media (pointer:coarse){:is(.ns-app,.ns-composed-app) :is(button,select,summary,.ns-key-help>a,input:not([type=checkbox],[type=radio])){min-height:2.75rem}}
+:where(.ns-app,.ns-composed-app) :where(button,input,select,textarea){font-size:14px} /* controls without their own size: not the browser's 13.33px */
+:is(.ns-app,.ns-composed-app) :focus-visible{outline:2px solid var(--ns-focus,#0b57d0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){:is(.ns-app,.ns-composed-app) *{animation:none!important;transition:none!important}}
+@media (prefers-color-scheme:dark){
+:is(.ns-app,.ns-composed-app){color-scheme:dark}
+/* surfaces that were hard-coded white or near-white */
+:is(.ns-anode,.ns-modal-card,.ns-widget,.ns-tbox,.ns-row pre,.ns-w-choice:hover:not(:disabled)){background:var(--ns-panelbg,#1f2328)}
+:is(.ns-modal-card pre,.ns-mact,.ns-w-choice,.ns-row,.ns-pill){background:var(--ns-msgbg,#2a2f34);color:var(--ns-fg,#e6e6e6)}
+.ns-row pre{border-color:var(--ns-border,#444)}
+:is(.ns-modal-close,.ns-consent-req,.ns-row[class*=" k-"],.ns-row[class^="k-"]){color:var(--ns-fg,#e6e6e6)}
+/* status colours: a tint of the hue over the page surface, readable text */
+:is(.ns-app,.ns-composed-app) :is(.ns-consent,.ns-linker,.ns-llmbadge.mock,.ns-llmbadge.real,.ns-llmbadge.pending,.ns-llmbadge.error,.ns-node.origin,.ns-row.k-remote_call,.ns-row.k-mcp_call,.ns-row.k-error,.ns-row.status-error){background:color-mix(in srgb,var(--h) 22%,var(--ns-bg,#14181b));color:var(--ns-fg,#e6e6e6)}
+:is(.ns-consent,.ns-llmbadge.mock,.ns-node.origin){--h:#f59e0b}
+:is(.ns-linker,.ns-llmbadge.pending,.ns-row.k-mcp_call){--h:#38bdf8}
+:is(.ns-llmbadge.real){--h:#16a34a}
+:is(.ns-llmbadge.error,.ns-row.k-error,.ns-row.status-error){--h:#ef4444}
+.ns-row.k-remote_call{--h:#ec4899}
+:is(.ns-hint.warn,.ns-consent-actions button.ghost){color:#f0c060}
+.ns-consent-done{color:#8ed8a7}
+:is(.ns-key-help>a,.ns-key-providers a,.ns-openrouter-key a,.ns-otari-key a,.ns-w-cmeta){color:var(--ns-link,#9ccaff)}
+}
 `;
 
 const KIND_TAG = {
@@ -430,7 +461,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     </div>`;
   const chatHtml = `
     <div class="ns-chat">
-      <div class="ns-msgs" id="ns-msgs">
+      <div class="ns-msgs" id="ns-msgs" role="log" aria-label="Conversation">
         <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
       </div>
       ${settingsSlot ? "" : settingsHtml}
@@ -441,23 +472,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       </div>
     </div>`;
   const agentsHtml = `
-    <aside class="ns-agents">
-      <h3>Agents working for you</h3>
+    <section class="ns-agents" aria-labelledby="ns-agents-title">
+      <h3 id="ns-agents-title">Agents working for you</h3>
       <div class="ns-status" id="ns-status" hidden><span class="ns-spin"></span><span id="ns-status-text">Ready when you are.</span></div>
       <div id="ns-anodes"></div>
-    </aside>`;
+    </section>`;
   const devHtml = `
-    <aside class="ns-dev">
+    <section class="ns-dev" aria-label="Developer trace">
       <div class="ns-graph" id="ns-graph"><h3>Agent graph &amp; origins</h3><div id="ns-nodes"></div></div>
       <div class="ns-log" id="ns-log">
         <div class="ns-toolbar">
           <h3 style="margin:0">Execution log</h3>
           <span class="ns-pill" id="ns-count">0 events</span>
-          <button id="ns-export" style="margin-left:auto;font-size:11px">Export JSON</button>
+          <button id="ns-export" style="margin-left:auto;font-size:12px">Export JSON</button>
         </div>
         <div id="ns-rows"></div>
       </div>
-    </aside>`;
+    </section>`;
   const modalHtml = `<div class="ns-modal" id="ns-modal" hidden><div class="ns-modal-card" id="ns-modal-card"></div></div>`;
 
   let app;

@@ -20,7 +20,7 @@
   <main class="layout" id="main" tabindex="-1">
     <section class="flow" aria-label="Investigation">
       <div class="intro">
-        <h1>Is it just us?</h1>
+        <h1 id="page-title" tabindex="-1">Is it just us?</h1>
         <p class="banner" id="banner">
           <strong>Our FX notional report looks wrong.</strong> Quillon Market Data's status page says
           <span class="pill ok">operational</span>. Our own monitor fired at <b id="own-alert">loading…</b>.
@@ -73,7 +73,8 @@
 
       <article class="step" id="step-4" hidden aria-labelledby="h-step-4">
         <h2 id="h-step-4" tabindex="-1"><span class="n">4</span> What changed upstream</h2>
-        <div class="timeline" id="timeline"></div>
+        <div class="timeline" id="timeline" aria-hidden="true"></div>
+        <ol class="timeline-list" id="timeline-list" aria-label="Timeline, earliest first"></ol>
         <div id="changelog"></div>
       </article>
 
@@ -87,9 +88,9 @@
       </article>
     </section>
 
-    <aside class="ledger" aria-labelledby="ledger-title">
+    <aside class="ledger" id="ledger-panel" aria-labelledby="ledger-title">
       <div class="ledger-head">
-        <h2 id="ledger-title">Disclosure ledger</h2>
+        <h2 id="ledger-title" tabindex="-1">Disclosure ledger</h2>
         <button id="export" class="ghost small" type="button" aria-label="Export the ledger as JSON">Export JSON</button>
       </div>
       <p class="hint">Every request this page sent to another site, with its exact bytes. Nothing else left the browser.</p>
@@ -98,6 +99,10 @@
       <ol id="ledger" class="ledger-list"></ol>
     </aside>
   </main>
+
+  <div class="ledger-bar" id="ledger-bar">
+    <button type="button" id="ledger-jump" aria-controls="ledger-panel"><span class="lb-label" id="lb-label">Disclosure ledger</span> <span class="lb-sum" id="lb-sum">no requests yet</span></button>
+  </div>
 
   <div class="modal" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-purpose">
     <div class="card">

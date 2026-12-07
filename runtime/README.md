@@ -154,6 +154,18 @@ This copy is the agentic-web skill's runtime at spec commit
   down the asker's cohort agent (spec §4.6: unavailable MCP servers MUST fail closed and
   report unavailable capabilities clearly). Nothing from the failed server is offered.
   Test: same file; evidence: `evidence/conformance/07_stops-with-visible-errors.txt` (4b).
+- `ui.js` (2026-12-07), accessibility and theming only, no behaviour change: (1) the 51 pixel
+  `font-size` values in `BASE_CSS` are snapped onto a 12 / 14 / 16 / 18 px scale (10 and 11 became 12,
+  13 became 14, 15 became 16, 20 became 18); (2) a block at the end of `BASE_CSS` adds a 32 px minimum
+  height for buttons, selects, summaries and text inputs (44 px on touch screens), one `:focus-visible`
+  ring (`--ns-focus`, default `#0b57d0`), no animation under `prefers-reduced-motion`, and a
+  `prefers-color-scheme: dark` section that turns the hard-coded white and tinted surfaces and status
+  colours into variable-based ones (`--ns-panelbg`, `--ns-msgbg`, `--ns-bg`, `--ns-fg`, `--ns-link`);
+  (3) the agent list and the developer trace are `<section>`s with names instead of `<aside>`s (an aside
+  inside a page's `<main>` is an invalid landmark), and the message list has `role="log"` and a name.
+  Class names, ids and event handling are unchanged. A modification notice sits at the top of `ui.js`.
+  Not changed: `cruse-render.js` (its table and chart text keeps its own 11-13 px sizes) and the
+  minified `generated/agent-runner.bundle.js`.
 
 Protocol name: `nsdeploy`. Use it for `<protocol_name>` in `agent-manifest.json`. It
 names the discovery files, such as `.well-known/nsdeploy.json`, that nsdeploy's tools read.

@@ -42,8 +42,11 @@ There are no other npm dependencies. Regenerate this table from the lock file wi
 - Every site's `runtime/` is a symlink to this one folder.
 - The folder is that commit's runtime **byte for byte except two changes in
   `runtime/runner.js`** (MCP tool allow-list and `name_prefix`; unavailable MCP servers are
-  skipped and reported) and a "neighbor changes" section in `runtime/README.md`.
-  `runner.js` carries a modification notice at the top, as Apache-2.0 section 4(b) asks.
+  skipped and reported), **one accessibility and theming change in `runtime/ui.js`** (type
+  sizes snapped to a 12/14/16/18 px scale, hit targets, focus ring, reduced motion, dark scheme,
+  labelled sections instead of `<aside>`, `role="log"` on the message list; no behaviour
+  change) and a "neighbor changes" section in `runtime/README.md`.
+  `runner.js` and `ui.js` carry a modification notice at the top, as Apache-2.0 section 4(b) asks.
   All other files, including the existing "Changed by agentic-web" headers, are untouched.
   To see the exact difference, diff it against that folder of the pinned spec checkout.
 - Upstream says this runtime is itself a copy of the nsdeploy browser runtime

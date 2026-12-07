@@ -149,15 +149,36 @@ Escape on the irreversible card declines the filing ("Not filed. Nothing was sen
 | Touch targets | P (0 under 24 px at 390) | ~: 2 runtime targets under 24 px | P | P |
 | Shared design tokens | P | P (page), runtime via `--ns-*` | P | P |
 
-### Still needs polish (before the Jan 4 freeze)
+### Round 2 (2026-12-06 22:40 – 23:30 CT): the three open items
 
-1. The assistant chat inside every origin site (the spec runtime in `runtime/`, unmodified upstream UI):
-   its own type sizes (10–13 px), two small targets, light-only colours. Fixing that well means either
-   theming far more of the runtime's classes from `assistant.css` or patching the runtime, which is a
-   disclosed-patch decision for Sai.
-2. Asker step 4 timeline: the tick labels can crowd when two releases are minutes apart; it is hidden from
-   screen readers (the changelog text says the same), but a list layout on phones would read better.
-3. Asker on phones: the ledger sits below the flow; a "Ledger (n)" jump link or bottom sheet would match
-   HIG/M3 patterns better.
-4. Real-device check (VoiceOver on iOS/macOS, TalkBack on Android): the audit is headless Chrome + axe
+- Step-4 timeline: each label keeps its true time; a label that would collide moves up a row (taller
+  bar), measured in the browser and re-laid-out on resize and when ticks change. Below 600 px the axis
+  gives way to a list of the same events (earliest first); the list is also in the page, visually hidden,
+  for screen readers on wide screens (the axis itself is `aria-hidden`). The audit injects three extra
+  releases 1–3 minutes apart: 0 overlapping labels at 1280 and 700 px (4–5 rows), list shown at 390 px.
+- Ledger on phones: a sticky bar at the bottom (below 1040 px, where the ledger sits under the flow)
+  named "Disclosure ledger" with the running total ("46 requests · 7261 B sent"); activating it scrolls to
+  the ledger and moves focus to its heading; while the ledger is on screen the same button reads "Back
+  to the investigation" and returns focus to the page title. 44 px high, honours reduced motion, inert
+  while the consent card is open, not a live region (the total is read when the bar is focused).
+  The audit checks this with the keyboard (Enter) at 390 px.
+- The spec runtime's chat panel (`runtime/ui.js`, disclosed patch, Sai's decision 2026-12-07): type
+  sizes snapped to the 12/14/16/18 scale, 32 px minimum targets (44 px on touch), one focus ring,
+  no animation under reduced motion, a real dark scheme (the panel follows the page's `--ns-*` variables
+  instead of staying a light card), agent list and developer trace as labelled sections, message list
+  `role="log"`. Disclosed in `NOTICE`, `THIRD_PARTY.md`, `runtime/README.md` and the notice at the top of
+  `ui.js`. The audit now also renders the runtime's consent card, widget, status badges and developer
+  trace (sample markup with the runtime's own classes) in light and dark.
+
+axe-core after round 2: 0 violations on 23 screens/states at 390 and 1280 px, light; 0 contrast
+violations in dark; 0 targets under 24 px on any screen; the only font sizes on any screen are 12, 14,
+16, 18, 22, 28 and 36 px.
+
+### Still needs polish
+
+1. `runtime/cruse-render.js` (rich replies: tables and charts) keeps its own 11–13 px sizes and light
+   colours; only reachable once a visitor has an LLM key and a reply contains a table or chart.
+2. Real-device check (VoiceOver on iOS/macOS, TalkBack on Android): the audit is headless Chrome + axe
    only, so screen-reader wording is untested by a human.
+3. Dark-mode states of the runtime that need a live model (consent card after a real tool call,
+   widgets) were checked with sample markup using the runtime's classes, not with a live conversation.

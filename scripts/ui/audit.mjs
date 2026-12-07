@@ -43,6 +43,23 @@ const screens = [
   { id: "tally-a-home", url: o("tally-a") + "/", file: "sites/tally-a/index.html (fallback)" },
   { id: "tally-a-assistant", url: o("tally-a") + "/assistant.html", file: "sites/tally-a/index.html" },
   { id: "tally-b-assistant", url: o("tally-b") + "/assistant.html", file: "sites/tally-b/index.html" },
+  { id: "runtime-components", url: o("r1") + "/assistant.html", file: "runtime/ui.js (chat, consent card, widget, status badges, developer trace; sample markup with the runtime's own classes)",
+    drive: async () => {
+      await evaluate(`(() => {
+        const h = (tag, cls, text, kids = []) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; n.append(...kids); return n; };
+        const msgs = document.querySelector("#ns-msgs");
+        msgs.append(h("div", "ns-msg bot ns-consent", "", [h("div", "ns-consent-title", "Contact Tally A?"), h("div", "ns-consent-sub", "http://tally-a.example"), h("div", "ns-consent-req", "Requests it will send: one call"),
+          h("div", "ns-consent-actions", "", [h("button", "", "Allow once"), h("button", "ghost", "Decline")]), h("div", "ns-consent-done", "Allowed once")]));
+        msgs.append(h("div", "ns-msg bot ns-linker", "", [h("div", "ns-linker-title", "Link a site"), h("div", "ns-linker-sub", "Paste the site's address.")]));
+        msgs.append(h("div", "ns-widget", "", [h("div", "ns-w-head", "Choose a flight"), h("div", "ns-w-desc", "Pick one"), h("div", "ns-w-label", "Seat"), h("div", "ns-w-fdesc", "Window or aisle"),
+          h("button", "ns-w-choice", "Window"), h("div", "ns-w-cmeta", "from $120"), h("div", "ns-w-csub", "Nonstop"), h("button", "ns-w-btn", "Book"), h("button", "ns-w-btn ghost", "Cancel")]));
+        const hd = document.querySelector(".ns-header") || msgs; for (const k of ["mock", "real", "pending", "error"]) hd.append(h("span", "ns-llmbadge " + k, k + " badge"));
+        document.querySelector(".ns-settings-body")?.append(h("div", "ns-hint warn", "Warning hint"));
+        const dev = [...document.querySelectorAll("button")].find((b) => /developer/i.test(b.textContent)); dev && dev.click();
+        const rows = document.querySelector("#ns-rows"); if (rows) for (const k of ["run", "agent", "model_call", "tool_call", "rest_call", "remote_fetch", "remote_call", "mcp_call", "error"]) rows.append(h("div", "ns-row k-" + k, "", [h("span", "ns-meta", "00:00 "), document.createTextNode(k + " event")]));
+        const nodes = document.querySelector("#ns-nodes"); if (nodes) { nodes.append(h("span", "ns-node origin", "origin.example"), h("span", "ns-node active", "active node")); }
+        return true; })()`);
+    } },
   { id: "r1-landing", url: o("r1") + "/", file: "responder/src/landing.mjs" },
   ...cohort.responders.map((r) => ({ id: `${r.id}-assistant`, url: r.origin + "/assistant.html", file: `sites/${r.id}/index.html` })),
 ];
@@ -97,14 +114,15 @@ const PROBE = `(() => {
     inlineStyleBlocks: document.querySelectorAll("style").length,
     styleAttrs: document.querySelectorAll("[style]").length,
     overflowX: document.documentElement.scrollWidth - innerWidth,
-    smallTargets: [...document.querySelectorAll("button,a,input,select,summary,[role=button]")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) && !(e.tagName === "A" && getComputedStyle(e).display === "inline"); }).length,
+    smallTargetList: [...document.querySelectorAll("button,a,input,select,summary,[role=button]")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) && !(e.tagName === "A" && getComputedStyle(e).display === "inline"); }).map(e => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + String(e.className).split(" ")[0] + " " + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height)),
+    get smallTargets() { return this.smallTargetList.length; },
   };
 })()`;
 
 // Keyboard: press Tab like a visitor and record where focus lands and whether it is visible.
 async function key(k, shift = false) {
   const code = { Tab: 9, Escape: 27, Enter: 13 }[k];
-  for (const type of ["rawKeyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, modifiers: shift ? 8 : 0 });
+  for (const type of [k === "Enter" ? "keyDown" : "rawKeyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, modifiers: shift ? 8 : 0, ...(k === "Enter" && type === "keyDown" ? { text: "\r" } : {}) });
   await sleep(40);
 }
 const FOCUSED = `(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a);
@@ -188,7 +206,39 @@ try {
     await sleep(60);
   }
   await flowState("ready-to-file");
-  await evaluate(`document.getElementById('file').click(); true`);
+  // Step-4 timeline with releases a few minutes apart: no two labels may overlap at any width where the axis shows.
+  {
+    const probe = `(() => { const tl = document.getElementById("timeline"); const r = [...tl.querySelectorAll(".tick")].map(t => { const l = [...t.children].filter(c => !c.classList.contains("bar")).map(c => c.getBoundingClientRect()); return { left: Math.min(...l.map(x => x.left)), right: Math.max(...l.map(x => x.right)), top: Math.min(...l.map(x => x.top)), bottom: Math.max(...l.map(x => x.bottom)) }; }); // label text only; a bar may pass beside a label
+      let overlaps = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i], b = r[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlaps++; }
+      return { ticks: r.length, overlaps, rows: getComputedStyle(tl).getPropertyValue("--rows").trim(), outside: r.filter(x => x.left < 0 || x.right > innerWidth).length }; })()`;
+    await evaluate(`(() => { const tl = document.getElementById("timeline"); tl.dataset.orig = String(tl.children.length);
+      for (const [pct, t, label] of [[44, "02:03", "v2.2.9 released"], [47, "02:04", "v2.2.10 released"], [50, "02:06", "hotfix released"]]) {
+        const d = document.createElement("div"); d.className = "tick"; d.style.left = pct + "%";
+        for (const [c, x] of [["t", t], ["", label]]) { const n = document.createElement("div"); if (c) n.className = c; n.textContent = x; d.append(n); }
+        const bar = document.createElement("div"); bar.className = "bar"; d.append(bar); tl.append(d); } return true; })()`);
+    results.timeline = {};
+    for (const w of [1280, 700]) { await viewport(w); await sleep(500); results.timeline[w] = await evaluate(probe); }
+    await viewport(390); await sleep(300);
+    results.timeline[390] = { axis_hidden_list_shown: await evaluate(`getComputedStyle(document.getElementById("timeline")).display === "none" && getComputedStyle(document.getElementById("timeline-list")).position === "static" && document.getElementById("timeline-list").children.length`) };
+    console.log("timeline (crowded):", JSON.stringify(results.timeline));
+    await evaluate(`(() => { const tl = document.getElementById("timeline"); while (tl.children.length > Number(tl.dataset.orig)) tl.lastChild.remove(); return true; })()`);
+    await viewport(1280); await sleep(300);
+  }
+  // The ledger bar on a phone: named, visible, moves focus to the ledger heading, then goes back.
+  {
+    await viewport(390); await sleep(300);
+    const info = await evaluate(`(() => { const b = document.getElementById("ledger-jump"); const r = b.getBoundingClientRect(); return { visible: r.height >= 44 && r.bottom <= innerHeight + 1, text: b.textContent.replace(/\\s+/g, " ").trim(), controls: b.getAttribute("aria-controls") }; })()`);
+    await evaluate(`document.getElementById("ledger-jump").focus(); true`);
+    await key("Enter"); await sleep(900);
+    const after = await evaluate(`({ focus: document.activeElement.id, label: document.getElementById("lb-label").textContent, inView: (() => { const r = document.getElementById("ledger-panel").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })() })`);
+    await evaluate(`document.getElementById("ledger-jump").focus(); true`);
+    await key("Enter"); await sleep(900);
+    const back = await evaluate(`({ focus: document.activeElement.id })`);
+    results.ledgerBar = { ...info, after, back };
+    console.log("ledger bar @390:", JSON.stringify(results.ledgerBar));
+    await viewport(1280); await sleep(300);
+  }
+  await evaluate(`document.getElementById('file').focus(); document.getElementById('file').click(); true`);
   await waitFor("!document.getElementById('consent').hidden", 10000);
   await flowState("irreversible-consent");
   // Escape on the irreversible card declines: nothing is sent, focus returns to step 5.

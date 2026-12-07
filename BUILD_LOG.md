@@ -290,3 +290,14 @@ different person, it is the AI-assisted build described above.
 - 2026-12-06 22:37 CT — Corrected the clock times in the two UI entries above and in `docs/ui-audit.md`
   (they had been written as estimates; the commit times are 22:17 and 22:35 CT). No code change. Sai
   directing, AI-assisted (Grok Bot executor agent).
+- 2026-12-06 22:40-23:30 CT — UI polish round 2, on Sai's decisions. (1) Asker step-4 timeline: labels
+  stack in rows instead of overlapping, list of events instead of the axis below 600 px. (2) Asker ledger on
+  phones: sticky "Disclosure ledger" bar that jumps to the ledger and back, with focus handling. (3) Disclosed
+  patch to the vendored spec runtime `runtime/ui.js` (Sai decided to patch it): type sizes snapped to
+  12/14/16/18 px, minimum target sizes, focus ring, reduced motion, dark scheme, labelled sections instead
+  of `<aside>`, `role="log"` on the message list; no behaviour change. Listed in `NOTICE`, `THIRD_PARTY.md`,
+  `runtime/README.md` and a notice at the top of `ui.js`. `scripts/ui/audit.mjs` checks the timeline, the
+  ledger bar, and the runtime's components (sample markup) in light and dark. axe-core 0 violations on 23
+  screens/states, 0 dark contrast issues, 0 small targets. Sai directing, AI-assisted (Grok Bot executor
+  agent).
+
