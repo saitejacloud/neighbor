@@ -2,7 +2,7 @@
   "slug": "neighbor",
   "workers_dev_subdomain": "neighbor",
   "workers_dev_subdomain_fallback": "neighbor-agents",
-  "use_fallback_subdomain": false,
+  "use_fallback_subdomain": true,
   "compatibility_date": "2026-11-01",
   "scenario_now": "2026-12-15T09:15:00Z"
 }

@@ -13,9 +13,12 @@ const raw = JSON.parse(readFileSync(path.join(REPO_ROOT, "kit/contract/cohort.js
 
 test("slug and subdomain come from hosting/config.json; fallback is one flag", () => {
   assert.equal(workerName(cfg, "tally-a"), "neighbor-tally-a");
-  assert.equal(hostedOrigin(cfg, "vendor"), "https://neighbor-vendor.neighbor.workers.dev");
+  const primary = { ...cfg, use_fallback_subdomain: false };
+  assert.equal(hostedOrigin(primary, "vendor"), "https://neighbor-vendor.neighbor.workers.dev");
   const fb = { ...cfg, use_fallback_subdomain: true };
   assert.equal(hostedOrigin(fb, "r3"), "https://neighbor-r3.neighbor-agents.workers.dev");
+  // Deployed 8 Dec 2026: "neighbor" was taken, the account has "neighbor-agents".
+  assert.equal(cfg.use_fallback_subdomain, true);
   const bad = path.join(mkdtempSync(path.join(tmpdir(), "neighbor-cfg-")), "c.json");
   writeFileSync(bad, JSON.stringify({ ...cfg, slug: "Neighbor!" }));
   assert.throws(() => loadHostingConfig(bad), /DNS label/);
