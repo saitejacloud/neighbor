@@ -35,7 +35,8 @@
     "build:hosting": "node hosting/build.mjs",
     "test:hosting": "node --test \"hosting/test/*.test.mjs\"",
     "e2e:workers": "node scripts/e2e/workers.mjs",
-    "e2e:workers:record": "node scripts/e2e/workers.mjs --record"
+    "e2e:workers:record": "node scripts/e2e/workers.mjs --record",
+    "e2e:live-spot": "node scripts/e2e/live-spot-checks.mjs"
   },
   "devDependencies": {
     "@divviup/prio3": "0.8.0",

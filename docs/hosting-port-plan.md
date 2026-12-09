@@ -1,7 +1,7 @@
 # Cloudflare Workers port: remaining work items
 
-Status 3 Dec 2026. The foundation and the vendor are done and tested on local workerd
-(`wrangler dev`, no Cloudflare account). Nothing is deployed. This file lists what is left, one
+Status 8 Dec 2026: W1 to W6 done; all 11 Workers are live on `neighbor-agents.workers.dev`
+(`evidence/workers-live/`). The text below is the original plan, kept as written. This file lists what is left, one
 item per service, so the items can run in parallel. Design and free-plan limits are in
 `docs/hosting-cloudflare.md`.
 

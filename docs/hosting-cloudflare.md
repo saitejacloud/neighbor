@@ -1,4 +1,4 @@
-# Hosting on Cloudflare (assessment; port started, nothing deployed)
+# Hosting on Cloudflare (deployed 8 Dec 2026 on `neighbor-agents.workers.dev`)
 
 Written 3 Dec 2026 for Sai's brand-new personal Cloudflare account (free plan, no custom
 domain, nothing configured). Facts about Cloudflare come from its docs read on 3 Dec 2026;
@@ -201,7 +201,23 @@ projects, secrets set one by one in the dashboard, and deploy order matters.
    secret request.
 7. Service bindings are in the generated `wrangler.json`; no dashboard step.
 
-## W6 deploy runbook (preflight done 6 Dec 2026; the deploy itself has NOT been run)
+## W6 deploy runbook (run 8 Dec 2026, 21:03-21:17 CT; see `evidence/workers-live/`)
+
+**Deployed 8 Dec 2026** on Sai's go: `neighbor` was unavailable (code 10031), so the account has
+`neighbor-agents` and `hosting/config.json` has `use_fallback_subdomain: true`. All steps below ran
+as written, with these notes from the run:
+
+- `wrangler delete --name <w> --force` deletes the Worker and its Durable Objects, then exits
+  non-zero because it also lists KV namespaces (no KV permission on the token: Authentication
+  error 10000). Check the result with `GET /accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/<w>/settings`
+  (404 = deleted) instead of the exit code.
+- `wrangler tail --format json` events carry `cpuTime` and `wallTime` per invocation, so the CPU
+  check reads them directly. Do not keep raw tail files (client IPs, headers).
+- The live Chrome phase cannot run on the state the live flow leaves (the asker's query budget for
+  that field is used), so reset in between; the tallies release as soon as all 7 are in, so the
+  window only matters for the below-threshold cases.
+- `npm run e2e:live-spot` repeats the read-only header/CORS/well-known checks at any time.
+
 
 Everything here is for one account: the credentials are in the environment as
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (never printed, logged or committed; show at
@@ -427,7 +443,6 @@ commit 67c730c; later commits (this runbook, the live mode) are local only until
 
 ## Not covered here
 
-Nothing was deployed, no account was touched, and no token was requested. All 11 Workers are
-ported and pass the scenario e2e, the conformance kit and the headless-Chrome run together on
-local workerd (`npm run e2e:workers`, `evidence/workers/`); the rest is in
-`docs/hosting-port-plan.md`.
+Deployed 8 Dec 2026 (runbook above, `evidence/workers-live/`). Only the 11 `neighbor-*` Workers,
+their Durable Objects and secrets, and the `neighbor-agents` workers.dev subdomain exist on the
+account; no zones, DNS, KV, R2 or D1. Custom domains, Devpost and any CI deploy are not covered.

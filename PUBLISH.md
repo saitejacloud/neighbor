@@ -1,8 +1,9 @@
 # Publishing neighbor (steps for Sai)
 
-Status 4 Dec 2026: on Sai's go, the build assistant pushed `main` to
-https://github.com/saitejacloud/neighbor with Option B below (main only, no tags, no force).
-Nothing is deployed to Cloudflare and nothing is posted on Devpost; those need their own go.
+Status 8 Dec 2026: on Sai's go, the build assistant pushed `main` to
+https://github.com/saitejacloud/neighbor (main only, no tags, no force) and deployed the 11 Workers
+to his Cloudflare account on `neighbor-agents.workers.dev` (`neighbor` was taken). Try it at
+https://neighbor-asker.neighbor-agents.workers.dev/. Nothing is posted on Devpost; that needs its own go.
 Everything below happens on your personal GitHub (`saitejacloud`), Cloudflare and Devpost
 accounts, not on any employer account.
 

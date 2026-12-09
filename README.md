@@ -72,6 +72,14 @@ central service. An agent can ask each owner's site, with the visitor's consent 
 tools the owners publish, and combine the answers; a plain dashboard cannot, because there is
 nothing central to point it at. Each peer's side is deterministic code with no model at answer time.
 
+## Try it live
+
+Hosted on Cloudflare Workers (free plan) since 8 Dec 2026: open
+https://neighbor-asker.neighbor-agents.workers.dev/ in Chrome. The other ten origins are
+`https://neighbor-<id>.neighbor-agents.workers.dev` for `vendor`, `tally-a`, `tally-b` and `r1`..`r7`.
+The hosted asker runs in the no-key mode (no LLM); the scenario clock is fixed at
+2026-12-15 09:15 UTC.
+
 ## Quick start
 
 Needs Node.js 22+ and `git`. No API key or model is needed. `npm run e2e` uses `unshare` (Linux) to isolate ports; on macOS or Windows pass `--no-isolate` (`npm run e2e -- --no-isolate`) or run it in WSL.

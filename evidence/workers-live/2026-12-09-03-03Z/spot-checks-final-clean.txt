@@ -1,0 +1,66 @@
+PASS  asker GET / -> 200 text/html csp:yes
+PASS  asker CSP allows the hosted tally origins in connect-src
+PASS  asker referrer-policy no-referrer
+PASS  asker config.json llm off: {"scenario_now":"2026-12-15T09:15:00Z","llm":null}
+PASS  tally-b GET / -> 200 text/html csp:yes
+PASS  tally-b well-known: 200 id=tally-b origin ok=true key=true acao=*
+PASS  tally-b agent-manifest.json 200 acao=*
+PASS  tally-b MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  tally-b MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  tally-b any Origin may connect (contract §2: tallies bind the budget to the Origin, the vendor is public): 200
+PASS  tally-a GET / -> 200 text/html csp:yes
+PASS  tally-a well-known: 200 id=tally-a origin ok=true key=true acao=*
+PASS  tally-a agent-manifest.json 200 acao=*
+PASS  tally-a MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  tally-a MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  tally-a any Origin may connect (contract §2: tallies bind the budget to the Origin, the vendor is public): 200
+PASS  vendor GET / -> 200 text/html csp:yes
+PASS  vendor well-known: 200 id=vendor origin ok=true key=true acao=*
+PASS  vendor agent-manifest.json 200 acao=*
+PASS  vendor MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  vendor MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  vendor any Origin may connect (contract §2: tallies bind the budget to the Origin, the vendor is public): 200
+PASS  r1 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r1 well-known: 200 id=r1 origin ok=true key=true acao=*
+PASS  r1 agent-manifest.json 200 acao=*
+PASS  r1 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r1 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r1 foreign Origin refused: 403 acao=null
+PASS  r2 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r2 well-known: 200 id=r2 origin ok=true key=true acao=*
+PASS  r2 agent-manifest.json 200 acao=*
+PASS  r2 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r2 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r2 foreign Origin refused: 403 acao=null
+PASS  r3 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r3 well-known: 200 id=r3 origin ok=true key=true acao=*
+PASS  r3 agent-manifest.json 200 acao=*
+PASS  r3 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r3 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r3 foreign Origin refused: 403 acao=null
+PASS  r4 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r4 well-known: 200 id=r4 origin ok=true key=true acao=*
+PASS  r4 agent-manifest.json 200 acao=*
+PASS  r4 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r4 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r4 foreign Origin refused: 403 acao=null
+PASS  r5 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r5 well-known: 200 id=r5 origin ok=true key=true acao=*
+PASS  r5 agent-manifest.json 200 acao=*
+PASS  r5 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r5 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r5 foreign Origin refused: 403 acao=null
+PASS  r6 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r6 well-known: 200 id=r6 origin ok=true key=true acao=*
+PASS  r6 agent-manifest.json 200 acao=*
+PASS  r6 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r6 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r6 foreign Origin refused: 403 acao=null
+PASS  r7 GET / -> 200 text/html; charset=utf-8 csp:yes
+PASS  r7 well-known: 200 id=r7 origin ok=true key=true acao=*
+PASS  r7 agent-manifest.json 200 acao=*
+PASS  r7 MCP preflight 204 allow-origin=true expose=Mcp-Session-Id
+PASS  r7 MCP initialize 200 expose=Mcp-Session-Id acao=asker:true
+PASS  r7 foreign Origin refused: 403 acao=null
+
+LIVE SPOT CHECKS: GREEN (64/64)

@@ -1,0 +1,6 @@
+URL https://neighbor-vendor.neighbor-agents.workers.dev/.well-known/neighbor.json
+curl (UA curl/8.14.1): 200
+node fetch (undici default UA): 200
+python urllib (default UA Python-urllib/3.13): 403 b'error code: 1010\n'
+python urllib with UA set: 200
+python requests (default UA): 200 

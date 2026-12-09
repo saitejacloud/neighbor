@@ -1,0 +1,278 @@
+{
+  "started": "2026-12-09T03:09:04.613Z",
+  "runtime": "LIVE Cloudflare Workers (workers.dev)",
+  "phases": {
+    "flow": {
+      "ok": true,
+      "count": 4,
+      "incident": "QMD-INC-0001",
+      "steps": {
+        "title": "neighbor end-to-end [11 LIVE Workers]",
+        "startedAt": "2026-12-09T03:09:04.679Z",
+        "finishedAt": "2026-12-09T03:09:21.531Z",
+        "green": true,
+        "counts": {
+          "pass": 35
+        },
+        "steps": [
+          {
+            "id": "origin.asker",
+            "title": "asker origin serves its page (GET /)",
+            "status": "pass",
+            "detail": "",
+            "ms": 216
+          },
+          {
+            "id": "origin.tally-a",
+            "title": "tally-a: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_open_query, neighbor_get_result",
+            "ms": 302
+          },
+          {
+            "id": "origin.tally-b",
+            "title": "tally-b: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_open_query, neighbor_get_result",
+            "ms": 360
+          },
+          {
+            "id": "origin.r1",
+            "title": "r1: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 235
+          },
+          {
+            "id": "origin.r2",
+            "title": "r2: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 356
+          },
+          {
+            "id": "origin.r3",
+            "title": "r3: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 321
+          },
+          {
+            "id": "origin.r4",
+            "title": "r4: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 343
+          },
+          {
+            "id": "origin.r5",
+            "title": "r5: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 292
+          },
+          {
+            "id": "origin.r6",
+            "title": "r6: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 301
+          },
+          {
+            "id": "origin.r7",
+            "title": "r7: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "neighbor_describe, neighbor_answer_query",
+            "ms": 337
+          },
+          {
+            "id": "origin.vendor",
+            "title": "vendor: MCP up, CORS ok for the asker origin, tools present",
+            "status": "pass",
+            "detail": "vendor_status, vendor_read_changelog, file_joint_incident",
+            "ms": 257
+          },
+          {
+            "id": "keys.discover",
+            "title": "public keys found (responders: neighbor_describe; tallies and vendor: /.well-known/neighbor.json)",
+            "status": "pass",
+            "detail": "all 10 keys",
+            "ms": 477
+          },
+          {
+            "id": "q.build",
+            "title": "query built in code and valid against query.schema.json",
+            "status": "pass",
+            "detail": "notional/unit_shift/72h since 2026-12-15T02:00:00Z",
+            "ms": 1
+          },
+          {
+            "id": "q.open",
+            "title": "neighbor_open_query accepted by both tallies (n_min 5, k 3, cohort 7)",
+            "status": "pass",
+            "detail": "",
+            "ms": 181
+          },
+          {
+            "id": "responders.answer",
+            "title": "all 7 responders answer: 7 signed receipts, status submitted, no bit in any response",
+            "status": "pass",
+            "detail": "7/7 receipts",
+            "ms": 340
+          },
+          {
+            "id": "responders.no-leak",
+            "title": "no receipt carries a bit, salt, share or monitor detail",
+            "status": "pass",
+            "detail": "",
+            "ms": 1
+          },
+          {
+            "id": "tally.results",
+            "title": "both tallies release a signed aggregate share (submitted 7, rejected 0)",
+            "status": "pass",
+            "detail": "",
+            "ms": 416
+          },
+          {
+            "id": "tally.unshard",
+            "title": "asker unshards in code: count = (aggA + aggB) mod p = 4, and neither share alone reveals it",
+            "status": "pass",
+            "detail": "count 4 of 7; 4 >= K 3, joint filing allowed",
+            "ms": 0
+          },
+          {
+            "id": "vendor.changelog",
+            "title": "vendor changelog read; asker code flags v2.3.0 (02:05) as likely cause of anomalies from 02:10",
+            "status": "pass",
+            "detail": "v2.3.0 released 02:05, anomalies from 02:10",
+            "ms": 65
+          },
+          {
+            "id": "incident.timeout-unknown",
+            "title": "file_joint_incident: the request is lost and times out -> outcome UNKNOWN, the asker does NOT auto-retry (1 attempt on the wire)",
+            "status": "pass",
+            "detail": "",
+            "ms": 891
+          },
+          {
+            "id": "incident.file",
+            "title": "manual resend with the SAME key: incident created, affected_count 4, replayed false, responders not named",
+            "status": "pass",
+            "detail": "QMD-INC-0001",
+            "ms": 92
+          },
+          {
+            "id": "incident.replay",
+            "title": "same key + same args again: same incident, replayed true (no duplicate)",
+            "status": "pass",
+            "detail": "",
+            "ms": 50
+          },
+          {
+            "id": "incident.conflict",
+            "title": "same key + different args: IDEMPOTENCY_CONFLICT",
+            "status": "pass",
+            "detail": "",
+            "ms": 27
+          },
+          {
+            "id": "incident.already-filed",
+            "title": "a NEW key for the same query_id is refused ALREADY_FILED and points at the existing incident",
+            "status": "pass",
+            "detail": "",
+            "ms": 89
+          },
+          {
+            "id": "roundB.run",
+            "title": "second full round (asker identity B): 7 receipts, both tallies release count 4",
+            "status": "pass",
+            "detail": "",
+            "ms": 1714
+          },
+          {
+            "id": "incident.drop-unknown",
+            "title": "response lost AFTER the vendor processed the write: outcome UNKNOWN, no auto-retry; resend with the SAME key replays the one incident",
+            "status": "pass",
+            "detail": "QMD-INC-0002 replayed",
+            "ms": 176
+          },
+          {
+            "id": "incident.public-list",
+            "title": "vendor /incidents.json shows exactly one incident per query_id (no duplicates after either unknown outcome)",
+            "status": "pass",
+            "detail": "",
+            "ms": 26
+          },
+          {
+            "id": "neg.responder-replay",
+            "title": "responder replay of the same query_id: ALREADY_ANSWERED with the original receipt; tally count stays 7",
+            "status": "pass",
+            "detail": "",
+            "ms": 78
+          },
+          {
+            "id": "neg.tally-garbage",
+            "title": "a browser cannot see neighbor_submit_share; a server-side forged report is refused and changes nothing",
+            "status": "pass",
+            "detail": "",
+            "ms": 173
+          },
+          {
+            "id": "neg.query-budget",
+            "title": "a second neighbor_open_query for the same (asker, feed, field, deviation) is refused QUERY_BUDGET (differencing)",
+            "status": "pass",
+            "detail": "",
+            "ms": 31
+          },
+          {
+            "id": "neg.below-open",
+            "title": "below cohort: query opened, only r1-r4 are asked (window 8s)",
+            "status": "pass",
+            "detail": "",
+            "ms": 697
+          },
+          {
+            "id": "neg.below-withheld",
+            "title": "timeout with 4 < n_min 5 submitted: both tallies WITHHOLD, no share released",
+            "status": "pass",
+            "detail": "",
+            "ms": 7663
+          },
+          {
+            "id": "neg.late-submit",
+            "title": "a responder answering after close: not counted (receipt partial or refused); result stays withheld at 4",
+            "status": "pass",
+            "detail": "",
+            "ms": 240
+          },
+          {
+            "id": "neg.below-filing",
+            "title": "filing with withheld/below-threshold evidence is refused by the vendor and no incident is created",
+            "status": "pass",
+            "detail": "BAD_EVIDENCE",
+            "ms": 100
+          },
+          {
+            "id": "privacy.asker-view",
+            "title": "across everything the asker received: no bit, salt, input share or monitor detail; only receipts, two aggregate shares and the count",
+            "status": "pass",
+            "detail": "",
+            "ms": 0
+          }
+        ]
+      },
+      "timings": {
+        "steps": 0,
+        "max_ms": 0
+      }
+    },
+    "conformance": {
+      "ok": true,
+      "checks": 111,
+      "services": 10
+    }
+  },
+  "finished": "2026-12-09T03:09:31.407Z",
+  "ok": true
+}

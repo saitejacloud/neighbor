@@ -301,3 +301,18 @@ different person, it is the AI-assisted build described above.
   screens/states, 0 dark contrast issues, 0 small targets. Sai directing, AI-assisted (Grok Bot executor
   agent).
 
+- 2026-12-08 21:00-21:20 CT — W6: deployed to Sai's Cloudflare account on his go ("push local main to GitHub
+  and deploy from it"), from a fast-forwarded clone of pushed main 03941d3 in /workspace/neighbor-deploy plus one
+  commit. Subdomain: `neighbor` refused as unavailable (code 10031) on an explicit PUT; registered
+  `neighbor-agents` (21:03 CT) and set `use_fallback_subdomain: true`; rebuilt all 11 with the existing key
+  directory (responder keys unchanged). Deployed tally-b, tally-a, vendor, r1-r7, asker with 14 secrets via
+  `put-secrets.mjs`; workers.dev on and preview URLs off for all 11; 10 SQLite Durable Object namespaces; no
+  zones, DNS, KV, R2 or D1. Checks: read-only spot checks 64/64 (`npm run e2e:live-spot`, new); error 1010 only
+  for Python `urllib` with its default User-Agent (curl, Node fetch, `requests` and `urllib` with a UA: 200);
+  live flow 35/35 and conformance 111/111 with the tallies on an 8 s window; headless Chrome against the real
+  https origins all green after a reset (the first attempt on the flow's state was refused QUERY_BUDGET, as
+  expected); `wrangler tail`: every tally invocation ok, max cpuTime 5 ms, alarms max 3 ms. Reset twice (delete
+  and redeploy the 10 stateful Workers); final state: default 180 s window, no timing logs, no incidents. The
+  local tally CPU unit test failed twice on a loaded box (wall-clock 5-6 ms against a 5 ms bound; passes on
+  re-run): its bound is now the 10 ms cap itself, since the live tail check measures real CPU. Evidence in `evidence/workers-live/2026-12-09-03-03Z/` (no account ID, token or raw tail data).
+  Sai directing, AI-assisted (Grok Bot executor agent).

@@ -1,0 +1,16 @@
+recorded 12/8/2026, 21:10:14 CT (folder name is UTC), commit 00f0224
+
+LIVE run against https://neighbor-vendor.neighbor-agents.workers.dev and its 10 siblings (query window 8 s)
+PASS query preview built from enums
+PASS 'Run with agent' hands over a code-built query (canonical JSON, asker origin) — Run this neighbor query for Ashgrove. It was built and checked by our page's code; pass it unchanged to the cohort, then
+RETRIED 0 []
+PASS no read had to be re-sent (no request was aborted by the browser) — []
+FAIL flow reached the filing step — 1 consent cards clicked; error: This asker already asked about this feed, field and deviation in the last 24 hours.
+FAIL count is 4 of 7 and filing allowed
+FAIL all 7 receipts show both tallies acknowledged and no answer — waiting for consent | waiting for consent | waiting for consent | waiting for consent | waiting for consent | waiting for consent | waiting for consent
+FAIL count text shown
+FAIL changelog flags v2.3.0
+FAIL browser run — timed out waiting for: !document.getElementById('consent').hidden
+6 check(s) failed
+
+E2E WORKERS (LIVE): RED (browser FAILED)

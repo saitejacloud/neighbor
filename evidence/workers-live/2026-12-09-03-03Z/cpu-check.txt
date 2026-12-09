@@ -1,0 +1,16 @@
+tally-a: 140 invocations, outcomes {'ok': 140}
+  alarm                        n= 18  cpuTime max 3 ms, mean 0.8 ms
+  http GET                     n=  7  cpuTime max 2 ms, mean 0.4 ms
+  http OPTIONS                 n=  5  cpuTime max 1 ms, mean 0.2 ms
+  http POST                    n=110  cpuTime max 5 ms, mean 0.2 ms
+  step leader_prep_combine    n=  6  max 0 ms
+  step leader_prep_finish     n=  6  max 0 ms
+  step leader_prep_init       n=  6  max 0 ms
+tally-b: 153 invocations, outcomes {'ok': 153}
+  http GET                     n=  5  cpuTime max 0 ms, mean 0.0 ms
+  http OPTIONS                 n=  3  cpuTime max 0 ms, mean 0.0 ms
+  http POST                    n=145  cpuTime max 4 ms, mean 0.2 ms
+  step helper_prep_combine    n= 10  max 0 ms
+  step helper_prep_init       n= 10  max 0 ms
+tally-a (browser run): 29 invocations, outcomes {'ok': 29}, cpuTime max 3 ms; alarms n=0 max - ms; steps 
+tally-b (browser run): 36 invocations, outcomes {'ok': 36}, cpuTime max 4 ms; alarms n=0 max - ms; steps 
