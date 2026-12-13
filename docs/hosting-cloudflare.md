@@ -441,6 +441,37 @@ set-up; step 8 about 10 min. About 40 min with checks, 60 with the Chrome run an
 Not part of this runbook. `main` on https://github.com/saitejacloud/neighbor holds the rename
 commit 67c730c; later commits (this runbook, the live mode) are local only until Sai says go.
 
+## Per-visitor demo sessions and the preview set (13 Dec 2026, branch per-visitor-ux)
+
+Why: every visitor's page uses the same asker origin, so in the shared world the responders' per-asker
+query budget lets the demo run once per field for everyone (the scenario clock is fixed, so it never
+resets on its own).
+
+How (hosting layer only, `hosting/lib/demo-session.mjs`, `hosting/workers/asker.mjs`):
+- The asker page, when the visitor presses Ask, calls `POST /api/demo-session` on its own origin. The asker
+  Worker checks the caps in one Durable Object (`DemoGate`: `per_day` for the deployment,
+  `per_ip_per_day` per connection; the IP is stored only as a truncated HMAC, for the current UTC day)
+  and returns `v1.<sid>.<exp>.<hmac>` (HMAC-SHA256 under the secret `NEIGHBOR_DEMO_SESSION_KEY`, the same on
+  all 11 Workers; lifetime `ttl_seconds`).
+- The page adds `?demo_session=<token>` to every request to the other sites (it shows in the page's list
+  of requests). Each Worker verifies the token and routes to Durable Object `demo:<sid>`; no parameter
+  means `main`, as before. Server-to-server calls (responder to tallies, leader to helper, vendor to
+  tallies) carry the token on, so a run stays inside one sandbox.
+- A sandbox Durable Object stores its token and arms an alarm; 10 minutes after the token expires it
+  deletes all its storage. The tally's close alarm and the wipe share the one alarm (earliest first).
+- Off unless `demo_sessions.enabled` (only the `preview` profile has it now). Without the secret the
+  asker answers 404 and the page uses the shared world.
+- Limits: the "Run it with your own AI assistant" path (spec runtime) does not carry the session, so it
+  uses the shared world. A reload gives a new session (within the caps). Differencing across sandboxes:
+  see the README threat model.
+- Free plan: about 100 dynamic requests and up to 11 new Durable Objects per run, plus one wipe alarm
+  each; 200 runs/day is about 22,000 requests (limit 100,000/day) and small, self-deleting storage.
+
+Preview set: `NEIGHBOR_HOSTING_PROFILE=preview` (in `hosting/config.json` "profiles") builds Workers
+`neighbor-pv-<id>` into `hosting/dist/preview/<id>/`, with keys in `NEIGHBOR_HOSTING_KEY_DIR=/workspace/neighbor-keys/preview`.
+The live scripts follow the profile (`e2e:workers --live`, `e2e:live-spot`); `e2e:workers --live --demo-session`
+runs the flow in a fresh sandbox.
+
 ## Not covered here
 
 Deployed 8 Dec 2026 (runbook above, `evidence/workers-live/`). Only the 11 `neighbor-*` Workers,

@@ -13,7 +13,7 @@ for (const id of ids) {
   const csp = r.headers.get('content-security-policy') || '';
   ok(r.status === 200, `${id} GET / -> ${r.status} ${r.headers.get('content-type')} csp:${csp ? 'yes' : 'no'}`);
   if (id === 'asker') {
-    ok(/connect-src[^;]*neighbor-tally-a\./.test(csp), `asker CSP allows the hosted tally origins in connect-src`);
+    ok(new RegExp('connect-src[^;]*' + o('tally-a').replace(/[.]/g, '[.]')).test(csp), `asker CSP allows the hosted tally origins in connect-src`);
     ok(r.headers.get('referrer-policy') === 'no-referrer', `asker referrer-policy ${r.headers.get('referrer-policy')}`);
     const cfg = await (await fetch(o(id) + '/config.json')).json().catch(() => null);
     ok(cfg && cfg.llm === null, `asker config.json llm off: ${JSON.stringify(cfg)?.slice(0, 80)}`);
