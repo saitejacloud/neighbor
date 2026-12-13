@@ -8,8 +8,17 @@ export const HOSTING_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.u
 export const REPO_ROOT = path.resolve(HOSTING_DIR, "..");
 const SLUG = /^[a-z][a-z0-9-]{0,40}[a-z0-9]$/;
 
-export function loadHostingConfig(file = path.join(HOSTING_DIR, "config.json")) {
-  const c = JSON.parse(readFileSync(file, "utf8"));
+/**
+ * :param profile: a key of "profiles" in the file (e.g. "preview": another Worker name prefix, so a
+ *   second, separate set of 11 Workers with its own Durable Objects). Default: NEIGHBOR_HOSTING_PROFILE.
+ */
+export function loadHostingConfig(file = path.join(HOSTING_DIR, "config.json"), profile = process.env.NEIGHBOR_HOSTING_PROFILE || "") {
+  const { profiles = {}, ...rest } = JSON.parse(readFileSync(file, "utf8"));
+  if (profile && !Object.hasOwn(profiles, profile)) throw new Error("hosting/config.json: no profile " + profile);
+  const c = profile ? { ...rest, ...profiles[profile], profile } : rest;
+  if (c.demo_sessions?.enabled) {
+    for (const k of ["ttl_seconds", "per_day", "per_ip_per_day"]) if (!(Number.isInteger(c.demo_sessions[k]) && c.demo_sessions[k] > 0)) throw new Error("hosting/config.json: demo_sessions." + k + " must be a positive integer");
+  }
   for (const k of ["slug", "workers_dev_subdomain", "workers_dev_subdomain_fallback"]) {
     if (typeof c[k] !== "string" || !SLUG.test(c[k])) throw new Error(`hosting/config.json: ${k} must be a lowercase DNS label`);
   }

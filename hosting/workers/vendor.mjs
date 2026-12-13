@@ -12,6 +12,7 @@ import { durableObjectBackend } from "../../kit/server/storage.mjs";
 import { stripOwnOrigin } from "../../kit/server/cors.mjs";
 import { DropConnection, send } from "../../kit/server/http.mjs";
 import { peerFetcher } from "../lib/bindings.mjs";
+import { routeDemo, adoptDemo, wipeIfExpired, demoPeerFetcher } from "../lib/demo-session.mjs";
 
 // Fault injection is a local test feature only; it is never routed in the hosted Worker.
 const ROUTED = new Set(DYNAMIC_PATHS.filter((p) => p !== "/_test/fault"));
@@ -32,12 +33,15 @@ export function makeVendorWorker({ cohortRaw, validateQuery }) {
         signer: signerFromPkcs8B64u(env.NEIGHBOR_SIGNING_KEY),
         now: fixed == null ? Date.now : () => fixed,
         storage: durableObjectBackend(ctx.storage),
-        getTallyKey: tallyKeyFetcher(cohort, { fetchFor: peerFetcher(env) }),
+        getTallyKey: tallyKeyFetcher(cohort, { fetchFor: demoPeerFetcher(peerFetcher(env), ctx) }),
       });
       this.app = createVendorApp({ vendor, origin, assets: async () => send(404, "Not found") });
     }
 
+    async alarm() { await wipeIfExpired(this.ctx); }
+
     async fetch(request) {
+      await adoptDemo(this.ctx, request);
       const out = await this.app(request);
       return out instanceof DropConnection ? send(502, { ok: false, reason: "dropped" }) : out;
     }
@@ -47,8 +51,8 @@ export function makeVendorWorker({ cohortRaw, validateQuery }) {
     async fetch(request, env) {
       const { pathname } = new URL(request.url);
       if (ROUTED.has(pathname)) {
-        const stub = env.VENDOR.get(env.VENDOR.idFromName("main"));
-        return stub.fetch(stripOwnOrigin(request, origin));
+        const r = await routeDemo(request, env, env.VENDOR);
+        return r.error ?? r.stub.fetch(stripOwnOrigin(r.request, origin));
       }
       return env.ASSETS.fetch(request);
     },

@@ -26,6 +26,7 @@ import { durableObjectBackend } from "../../kit/server/storage.mjs";
 import { stripOwnOrigin } from "../../kit/server/cors.mjs";
 import { send } from "../../kit/server/http.mjs";
 import { peerFetcher } from "../lib/bindings.mjs";
+import { routeDemo, adoptDemo, wipeIfExpired, armWipe, demoPeerFetcher } from "../lib/demo-session.mjs";
 
 /** How long to wait before retrying a close that failed (helper unreachable). */
 export const RETRY_CLOSE_MS = 5000;
@@ -46,7 +47,6 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
   const peer = cohortRaw.tallies.find((t) => t.id !== id);
   const ROUTED = new Set(PUBLIC_PATHS);
   const INTERNAL = new Set(INTERNAL_PATHS);
-  const stubOf = (env) => env.TALLY.get(env.TALLY.idFromName("main"));
 
   class TallyState extends DurableObject {
     constructor(ctx, env) {
@@ -61,7 +61,7 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
         keys: tallyKeysFromSecrets(env),
         resolveResponderKey: pinnedResponderKeys(env.NEIGHBOR_RESPONDER_KEYS, cohortRaw),
         peerUrl: peer.origin,
-        fetchFor: peerFetcher(env),
+        fetchFor: demoPeerFetcher(peerFetcher(env), ctx),
         windowMs: windowS * 1000,
         storage: durableObjectBackend(ctx.storage),
         closeWhenAllIn: false,
@@ -72,8 +72,10 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
     }
 
     async fetch(request) {
+      await adoptDemo(this.ctx, request);
       const response = await this.app(request);
       await this.#arm();
+      await armWipe(this.ctx);
       return response;
     }
 
@@ -85,6 +87,7 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
     }
 
     async alarm() {
+      if (await wipeIfExpired(this.ctx)) return; // a demo sandbox past its time: all state gone
       try {
         await this.tally.closeDue();
       } catch (err) {
@@ -93,6 +96,7 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
         return;
       }
       await this.#arm();
+      await armWipe(this.ctx);
     }
   }
 
@@ -100,14 +104,18 @@ export function makeTallyWorker({ cohortRaw, validateQuery, id }) {
   class TallyLink extends WorkerEntrypoint {
     async fetch(request) {
       if (me.role !== "helper" || !INTERNAL.has(new URL(request.url).pathname)) return send(404, { ok: false, code: "NOT_FOUND" });
-      return stubOf(this.env).fetch(request);
+      const r = await routeDemo(request, this.env, this.env.TALLY);
+      return r.error ?? r.stub.fetch(r.request);
     }
   }
 
   const worker = {
     async fetch(request, env) {
       const { pathname } = new URL(request.url);
-      if (ROUTED.has(pathname)) return stubOf(env).fetch(stripOwnOrigin(request, me.origin));
+      if (ROUTED.has(pathname)) {
+        const r = await routeDemo(request, env, env.TALLY);
+        return r.error ?? r.stub.fetch(stripOwnOrigin(r.request, me.origin));
+      }
       if (INTERNAL.has(pathname)) return send(404, { ok: false, code: "NOT_FOUND" }); // never public
       return env.ASSETS.fetch(request);
     },

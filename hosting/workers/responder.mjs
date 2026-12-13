@@ -13,6 +13,7 @@ import { createResponderApp, DYNAMIC_PATHS } from "../../responder/src/app.mjs";
 import { durableObjectBackend } from "../../kit/server/storage.mjs";
 import { stripOwnOrigin } from "../../kit/server/cors.mjs";
 import { peerFetcher } from "../lib/bindings.mjs";
+import { routeDemo, adoptDemo, wipeIfExpired, demoPeerFetcher } from "../lib/demo-session.mjs";
 
 const ROUTED = new Set(DYNAMIC_PATHS);
 
@@ -34,20 +35,22 @@ export function makeResponderWorker({ id, cohortRaw, validateQuery, data }) {
         validateQuery,
         now,
         store: new AnswerStore(durableObjectBackend(ctx.storage), { now: () => now().getTime() }),
-        fetchFor: peerFetcher(env),
+        fetchFor: demoPeerFetcher(peerFetcher(env), ctx),
       });
       this.app = createResponderApp({ responder, querySchema: data.querySchema });
     }
 
-    fetch(request) { return this.app(request); }
+    async fetch(request) { await adoptDemo(this.ctx, request); return this.app(request); }
+
+    async alarm() { await wipeIfExpired(this.ctx); }
   }
 
   const worker = {
     async fetch(request, env) {
       const { pathname } = new URL(request.url);
       if (ROUTED.has(pathname)) {
-        const stub = env.RESPONDER.get(env.RESPONDER.idFromName("main"));
-        return stub.fetch(stripOwnOrigin(request, origin));
+        const r = await routeDemo(request, env, env.RESPONDER);
+        return r.error ?? r.stub.fetch(stripOwnOrigin(r.request, origin));
       }
       return env.ASSETS.fetch(request);
     },

@@ -9,7 +9,7 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { HOSTING_DIR } from "../lib/config.mjs";
+import { HOSTING_DIR, loadHostingConfig } from "../lib/config.mjs";
 
 export const KEY_DIR = process.env.NEIGHBOR_HOSTING_KEY_DIR || path.join(HOSTING_DIR, ".keys");
 
@@ -25,6 +25,8 @@ const ed25519 = () => generateKeyPairSync("ed25519").privateKey.export({ format:
 /** The secrets one Worker needs, as {NAME: value}. Values must never be logged. */
 export function secretsFor(id) {
   const out = {};
+  // Per-visitor demo sessions: one HMAC key shared by all 11 Workers (hosting/lib/demo-session.mjs).
+  if (loadHostingConfig().demo_sessions?.enabled) out.NEIGHBOR_DEMO_SESSION_KEY = loadOrMake("demo-session-key.b64u", () => randomBytes(32).toString("base64url"));
   if (id !== "asker") out.NEIGHBOR_SIGNING_KEY = loadOrMake(`${id}.ed25519.pkcs8.b64u`, ed25519);
   if (id === "tally-a" || id === "tally-b") {
     out.NEIGHBOR_VDAF_VERIFY_KEY = loadOrMake("vdaf-verify-key.b64u", () => randomBytes(16).toString("base64url"));

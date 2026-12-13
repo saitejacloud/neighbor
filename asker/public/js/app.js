@@ -90,7 +90,7 @@ if (config.llm) {
   $("use-llm").addEventListener("change", () => {
     $("mode-note").textContent = $("use-llm").checked
       ? `LLM mode: your text is sent to ${config.llm.provider_host} only to pick the dropdown values below. The question itself is still built by code from the schema.`
-      : "No-key mode: what you type stays in this browser. Code turns your choice into one fixed yes/no question built from the published schema.";
+      : "What you type stays in this browser. The page turns your choice into one fixed yes/no question. No AI is involved.";
   });
 }
 for (const id of ["f-field", "f-deviation", "f-baseline", "f-since"]) $(id).addEventListener("change", () => renderQuery());
@@ -274,6 +274,7 @@ $("ask").addEventListener("click", async () => {
   $("query-hash").textContent = "query_hash " + (await queryHash(query));
   renderPeers(); show("step-2");
   try {
+    await startDemoSession();
     state.phase = "open"; await flow.openQuery(query);
     state.phase = "asking"; await flow.askResponders();
     state.phase = "counting"; $("tally-status").textContent = "waiting for the tallies to close the query…";
@@ -288,6 +289,20 @@ $("ask").addEventListener("click", async () => {
   } catch (err) { fail(state.phase === "changelog" ? "step-4" : state.phase === "counting" ? "step-3" : "step-2", err); if (state.phase === "error" && $("step-3").hidden && state.error.includes("tall")) show("step-3"); }
 });
 
+// Hosted demo: a fresh sandbox for this visitor's run (hosting/lib/demo-session.mjs). The token
+// comes from this page's own site; every request to the other sites carries it in the URL, so it
+// shows in the list of what this page sent. Without it the run uses the shared demo world.
+async function startDemoSession() {
+  if (!config.demo_sessions || flow.demoSession) return;
+  try {
+    const r = await fetch("/api/demo-session", { method: "POST" });
+    const out = await r.json();
+    if (out.ok) { flow.setDemoSession(out.token); state.demoSession = { expires_at: out.expires_at }; return; }
+    state.demoSession = { refused: out.code };
+    $("tally-status").textContent = (out.reason || "No fresh demo run is available.") + " Using the shared demo, which runs once a day for everyone.";
+  } catch { state.demoSession = { refused: "unreachable" }; }
+}
+
 function renderCount(c) {
   if (c.status === "withheld") {
     $("count").replaceChildren(el("div", { class: "big", text: "Withheld" }), el("div", { class: "verdict", text: `Only ${c.submitted} of ${c.cohort_size} companies submitted; the tallies release a count only from ${c.n_min}.` }));
@@ -298,7 +313,7 @@ function renderCount(c) {
   $("count").replaceChildren(
     el("div", { class: "big", text: `${c.count} of ${c.submitted}` }),
     el("div", { class: "verdict" + (others ? "" : " warn"), text: others ? `It's not just us. ${others} other ${others === 1 ? "company sees" : "companies see"} it too.` : "No other company reports this. It may be on our side." }),
-    el("div", { class: "hint", text: `We learned the count and nothing else: not which companies said yes. ${c.submitted} of ${c.cohort_size} submitted (minimum ${cohort.n_min}); a joint filing needs at least ${c.k}.` }),
+    el("div", { class: "hint", text: `We learned the count and nothing else, not which companies said yes. ${c.submitted} of ${c.cohort_size} submitted (minimum ${cohort.n_min}); a joint filing needs at least ${c.k}.` }),
   );
   const [a, b] = flow.tallyResults;
   const av = parseField64LE(a.agg_share), bv = parseField64LE(b.agg_share);
@@ -370,6 +385,17 @@ $("file").addEventListener("click", async () => {
 });
 state.phase = "ready";
 
+// ---- "Show details" folds: a button with aria-expanded controlling its panel ------------
+for (const btn of document.querySelectorAll(".fold-toggle")) {
+  const label = btn.textContent.replace(/^Show details: /, "");
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+    btn.textContent = (open ? "Hide details: " : "Show details: ") + label;
+  });
+}
+
 // ---- step 4 timeline: labels never overlap --------------------------------------
 // Each tick keeps its true position; a label that would collide with an earlier one in the same
 // row moves up a row (its bar gets taller). On phones the axis is replaced by the list below it.
@@ -403,7 +429,7 @@ function layoutTimeline() {
   let atLedger = false;
   const setMode = (v) => {
     atLedger = v;
-    $("lb-label").textContent = v ? "Back to the investigation" : "Disclosure ledger";
+    $("lb-label").textContent = v ? "Back to the investigation" : "What this page sent";
     $("lb-sum").hidden = v;
     bar.setAttribute("aria-controls", v ? "main" : "ledger-panel");
   };
