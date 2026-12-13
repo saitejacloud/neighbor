@@ -329,4 +329,19 @@ different person, it is the AI-assisted build described above.
   a proposal for Sai. Preview live: flow 35/35, conformance 111/111, spot checks 64/64, two sandbox flow runs
   back to back 35/35 each, headless Chrome run green in a sandbox (incident QMD-INC-0001 in its own
   sandbox). axe 0 violations. Sai directing, AI-assisted (Grok Bot executor agent).
-\n\n- 2026-12-13 12:13 CT — Rolled out per-visitor demo sessions to production on Sai's "Approve all, roll it out". Merged\n   into main (merge commit 620fcdd, no rebase), npm test 216/216 (a first run failed on a local\n  wrangler port clash and a missing node_modules in this clone; rerun clean), test:hosting 41/41, sites:check OK.\n  Pushed main to saitejacloud/neighbor; then enabled  (1 h, 200/day, 10 per connection) in\n   for the default profile (446e03a), pushed. Generated \n  (, never printed). Put secrets on the 10 non-asker Workers,\n  redeployed them with the existing keys and the default 180 s window (no --var override), then put the key on the\n  asker and deployed it last. The shared demo state was not reset or deleted (incidents QMD-INC-0001/0002 remain).\n  Live: spot 64/64; shared-world flow 35/35 and conformance 111/111; four  flows 35/35 each;\n  headless Chrome through the page's own session green. Tally CPU (wrangler tail, outcome ok on every\n  invocation, none cut off): median 0 ms, p99 4 ms, but a few cold-start invocations measured above 10 ms\n  (tally-a /mcp 11-14 ms; tally-b /internal/prep 24 and 30 ms); see\n  . The preview Workers (neighbor-pv-*) were left up\n  because the CPU criterion was not met cleanly. Test fix: the asker config test now follows the config\n  (). Sai directing, AI-assisted (Grok Bot executor agent).\n
+
+- 2026-12-13 12:13 CT — Rolled out per-visitor demo sessions to production on Sai's "Approve all, roll it out". Merged
+  `per-visitor-ux` into main (merge commit 620fcdd, no rebase); npm test 216/216 (a first run failed on a local
+  wrangler port clash and a missing node_modules in this clone; the rerun was clean), test:hosting 41/41, sites:check OK.
+  Pushed main to saitejacloud/neighbor; then enabled `demo_sessions` (1 h, 200/day, 10 per connection) in
+  `hosting/config.json` for the default profile (446e03a) and pushed. Generated `NEIGHBOR_DEMO_SESSION_KEY`
+  (`/workspace/neighbor-keys/demo-session-key.b64u`, never printed). Put secrets on the 10 non-asker Workers,
+  redeployed them with the existing keys and the default 180 s window (no --var override), then put the key on the
+  asker and deployed it last. The shared demo state was not reset or deleted (incidents QMD-INC-0001/0002 remain).
+  Live: spot checks 64/64; shared-world flow 35/35 and conformance 111/111; four `--demo-session` flows 35/35 each;
+  headless Chrome through the page's own session green. Tally CPU (wrangler tail, outcome ok on every
+  invocation, none cut off): median 0 ms, p99 4 ms, but a few cold-start invocations measured above 10 ms
+  (tally-a /mcp 11-14 ms; tally-b /internal/prep 24 and 30 ms); see
+  `evidence/workers-live/2026-12-13-demo-sessions-rollout/`. The preview Workers (neighbor-pv-*) were left up
+  because the CPU criterion was not met cleanly. Test fix: the asker config test now follows the config
+  (`demo_sessions`). Sai directing, AI-assisted (Grok Bot executor agent).
