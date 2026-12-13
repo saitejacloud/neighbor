@@ -43,7 +43,7 @@ test("contract files and config: hosted cohort, LLM mode off, shared verifier as
   assert.equal(cohort.asker.origin, hostedOrigin(cfg, "asker"));
   assert.equal(cohort.responders.length, 7);
   assert.ok(cohort.responders.every((r) => r.port === undefined && r.origin.startsWith("https://")));
-  assert.deepEqual(await (await fetch(`${dev.base}/config.json`)).json(), { scenario_now: cfg.scenario_now, llm: null, demo_sessions: false });
+  assert.deepEqual(await (await fetch(`${dev.base}/config.json`)).json(), { scenario_now: cfg.scenario_now, llm: null, demo_sessions: Boolean(cfg.demo_sessions?.enabled) });
   assert.equal((await (await fetch(`${dev.base}/contract/query.schema.json`)).json()).properties.schema.const, "neighbor-query/0.1");
   assert.equal((await fetch(`${dev.base}/data/own-monitors.json`)).status, 200);
   const v = await fetch(`${dev.base}/shared/verify-result.mjs`);
