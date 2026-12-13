@@ -190,6 +190,16 @@ show a real separation of operators, and it gives no privacy against the author.
 - **Differencing.** A count released for a cohort of 7, then for the same cohort minus
   one, reveals the missing member's answer. The minimum cohort and a per-asker query
   budget raise the cost; they do not remove the attack.
+- **Per-visitor demo sandboxes undo the budget across sandboxes (hosted demo only).** So
+  that every visitor of the hosted demo can run it, the asker page asks its own site for a
+  signed demo session and every request carries it; each session gets fresh copies of the
+  responders, tallies and vendor state. Inside one sandbox the budget, minimum cohort,
+  threshold, signatures and idempotency work exactly as in the shared world. But anyone can
+  open a new session (up to the per-connection and per-day caps) and get a fresh budget,
+  so across sandboxes the budget does **not** stop differencing. That is acceptable only
+  because every sandbox holds the same published synthetic data. A real deployment must
+  keep demo sessions off (the default; `demo_sessions` in `hosting/config.json`).
+  Requests without a session go to the shared world, which keeps the budget for everyone.
 - **Lying peers.** Prio3 proves an answer is 0 or 1, not that it is *true*. A
   responder can say "no" when it saw the problem, or "yes" when it did not. Salted
   commitments let a responder be held to its answer later; canary queries (if built)

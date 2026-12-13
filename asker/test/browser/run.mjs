@@ -144,7 +144,10 @@ try {
     })()` });
   }
   if (process.env.TRACE_CHROME) await cdp("Tracing.start", { traceConfig: { recordMode: "recordUntilFull", includedCategories: process.env.TRACE_CHROME.split(",") } });
-  await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  // --width N (e.g. 390 for a phone) and --dark (prefers-color-scheme: dark) for screenshot sets.
+  const vw = Number(opt("--width", 1440));
+  await cdp("Emulation.setDeviceMetricsOverride", { width: vw, height: vw < 600 ? 844 : 1000, deviceScaleFactor: vw < 600 ? 2 : 1, mobile: vw < 600 });
+  if (args.includes("--dark")) await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
   await cdp("Page.navigate", { url: cohort.asker.origin + "/" });
   await waitFor("window.__cc && window.__cc.phase === 'ready'");
   await evaluate(`document.getElementById('symptom').value = 'CFO says trade notionals look 1000x too big this morning'; document.getElementById('suggest').click(); true`);
@@ -247,6 +250,9 @@ try {
   check("no CSP violations or page exceptions", csp.length === 0, csp.join(" | "));
   await evaluate(`window.scrollTo(0,0); true`);
   await shot("07-ledger.png");
+  // One "Show details" toggle opened (the count's math), for the screenshot set.
+  await evaluate("(() => { const b = document.querySelector('[aria-controls=fold-math]'); b.click(); b.scrollIntoView({ block: 'start' }); return b.getAttribute('aria-expanded'); })()");
+  await shot("07b-details-expanded.png");
   if (real && !slowWrite) {
     // One-click handoff: the button opens /assistant.html in a new tab with its chat box already
     // holding the code-built query. Nothing is sent from there; the visitor presses Send.

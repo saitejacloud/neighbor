@@ -65,6 +65,24 @@ const liveOverride = live && val('--origins', null) ? JSON.parse(readFileSync(va
 const openTarget = async (b) => live
   ? { base: null, baseOf: (id) => liveOverride[id] ?? hostedOrigin(hostCfg, id), log: () => '', stop: async () => {} }
   : startCluster(b);
+// --demo-session (live only): mint a per-visitor demo session from the asker Worker and add it to
+// every request to the hosted origins, so the run happens in its own sandbox (fresh state) instead
+// of the shared "main" world. Two such runs back to back must both pass.
+if (live && has('--demo-session')) {
+  const mint = await fetch(hostedOrigin(hostCfg, 'asker') + '/api/demo-session', { method: 'POST' });
+  const m = await mint.json();
+  if (!m.ok) { console.error('demo session refused: HTTP ' + mint.status + ' ' + (m.code || '')); process.exit(1); }
+  const hosts = new Set(IDS.filter((id) => id !== 'asker').map((id) => new URL(hostedOrigin(hostCfg, id)).host));
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    const u = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url);
+    if (!hosts.has(u.host)) return realFetch(input, init);
+    u.searchParams.set('demo_session', m.token);
+    return typeof input === 'string' || input instanceof URL ? realFetch(u.toString(), init) : realFetch(new Request(u.toString(), input), init);
+  };
+  summary.demo_session = { expires_at: m.expires_at }; // the token itself is not recorded
+  say('demo session: this run uses its own sandbox (expires ' + m.expires_at + ')');
+}
 let built = null;
 const cohortFile = join(root, 'hosted-cohort.json');
 if (live) writeFileSync(cohortFile, JSON.stringify(hostedCohortDoc()));

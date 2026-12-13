@@ -49,8 +49,19 @@ export class AskerFlow {
     this.always = new Set(); // origins the visitor chose "always allow" for (this page session)
   }
 
+  /**
+   * Hosted demo only: a per-visitor demo session token, added to every URL as ?demo_session=, so
+   * this visitor's run goes to its own sandbox on every site (hosting/lib/demo-session.mjs).
+   * Null: the shared world, exactly as before. Set it before the first request.
+   */
+  setDemoSession(token) { this.demoSession = token || null; }
+  withDemo(url) {
+    if (!this.demoSession) return url;
+    const u = new URL(url); u.searchParams.set("demo_session", this.demoSession); return u.toString();
+  }
+
   client(origin, label) {
-    if (!this.clients.has(origin)) this.clients.set(origin, new LedgerMcpClient({ url: origin + "/mcp", ledger: this.ledger, label }));
+    if (!this.clients.has(origin)) this.clients.set(origin, new LedgerMcpClient({ url: this.withDemo(origin + "/mcp"), ledger: this.ledger, label }));
     return this.clients.get(origin);
   }
 
@@ -182,7 +193,7 @@ export class AskerFlow {
     if (this.tallyKeys) return this.tallyKeys;
     const keys = {};
     for (const t of this.cohort.tallies) {
-      const url = `${t.origin}/.well-known/neighbor.json`;
+      const url = this.withDemo(`${t.origin}/.well-known/neighbor.json`);
       const decision = await this.consent({ origin: t.origin, label: `Tally ${t.id.slice(-1).toUpperCase()}`, purpose: "read its public signing key to check its result", tool: "GET /.well-known/neighbor.json", args: {}, steps: [`GET ${url}`] });
       if (decision === "declined") throw new Error(`You declined reading ${t.id}'s public key; its result cannot be checked.`);
       const { resp, entry } = await this.ledger.send({ url, method: "GET", body: "", purpose: "public key (GET well-known)", consent: decision })
@@ -231,7 +242,7 @@ export class AskerFlow {
   // After an unknown outcome: read the vendor's public incident list for this query (GET).
   async checkIncidentPage() {
     const v = this.cohort.vendor;
-    const url = `${v.origin}/incidents.json?query_id=${encodeURIComponent(this.query.query_id)}`;
+    const url = this.withDemo(`${v.origin}/incidents.json?query_id=${encodeURIComponent(this.query.query_id)}`);
     const decision = await this.consent({ origin: v.origin, label: "Quillon Market Data", purpose: "read the public incident list for this query", tool: "GET /incidents.json", args: { query_id: this.query.query_id }, steps: [`GET ${url}`] });
     if (decision === "declined") return { declined: true };
     const { resp, entry } = await this.ledger.send({ url, method: "GET", body: "", purpose: "incident page (GET)", consent: decision });

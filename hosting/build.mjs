@@ -40,7 +40,17 @@ export const PORTED = {
   }])),
   // The asker is static: its page, the contract files it reads, and a public config with the
   // LLM mode off. No script, no secrets (the optional /api/propose LLM proxy is not hosted).
-  asker: { assetsOnly: true, pagesDir: "asker/public", extraAssets: askerExtras },
+  // The asker: its page, the contract files it reads, a public config with the LLM mode off, and
+  // one dynamic path, POST /api/demo-session (per-visitor demo sessions, hosting/workers/asker.mjs).
+  asker: {
+    entry: "workers/asker.mjs",
+    factory: "makeAskerWorker",
+    durableObject: { binding: "GATE", className: "DemoGate" },
+    pagesDir: "asker/public",
+    extraAssets: askerExtras,
+    validator: { allErrors: false },
+    dynamicPaths: async () => ["/api/demo-session"],
+  },
   ...Object.fromEntries(["tally-a", "tally-b"].map((id) => [id, {
     entry: "workers/tally.mjs",
     factory: "makeTallyWorker",
@@ -62,7 +72,7 @@ export function askerExtras({ cfg, cohort, assetsDir }) {
   put("data/own-monitors.json", readFileSync(path.join(REPO_ROOT, "asker/data/own-monitors.json"), "utf8"));
   // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), copied as-is.
   put("shared/verify-result.mjs", readFileSync(path.join(REPO_ROOT, "tally/lib/verify-result.mjs"), "utf8"));
-  put("config.json", JSON.stringify({ scenario_now: cfg.scenario_now || null, llm: null }));
+  put("config.json", JSON.stringify({ scenario_now: cfg.scenario_now || null, llm: null, demo_sessions: Boolean(cfg.demo_sessions?.enabled) }));
   // Same policy as asker/server.mjs, with the hosted origins.
   const others = [...cohort.responders, ...cohort.tallies, cohort.vendor].map((x) => x.origin);
   const csp = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
@@ -89,6 +99,13 @@ function walk(dir, base = dir) {
   return out;
 }
 
+/** Demo-session limits (hosting/config.json "demo_sessions"), as vars for the asker Worker. */
+export function demoVars(cfg, id) {
+  const d = cfg.demo_sessions;
+  if (id !== "asker" || !d?.enabled) return {};
+  return { NEIGHBOR_DEMO_TTL_SECONDS: String(d.ttl_seconds), NEIGHBOR_DEMO_PER_DAY: String(d.per_day), NEIGHBOR_DEMO_PER_IP_PER_DAY: String(d.per_ip_per_day) };
+}
+
 /** The wrangler config for one origin. */
 export function wranglerConfig(cfg, id, { port, dynamicPaths, vars = {} }) {
   if (port?.assetsOnly) {
@@ -108,7 +125,7 @@ export function wranglerConfig(cfg, id, { port, dynamicPaths, vars = {} }) {
     workers_dev: true,
     preview_urls: false,
     assets: { directory: "./assets", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "none", run_worker_first: dynamicPaths },
-    vars: { NEIGHBOR_NOW: cfg.scenario_now || "", ...vars },
+    vars: { NEIGHBOR_NOW: cfg.scenario_now || "", ...demoVars(cfg, id), ...vars },
     observability: { enabled: true },
   };
   const peers = peersOf(id);
@@ -220,7 +237,7 @@ export async function build(id, { devKeys = false, configOnly = false, staticOnl
   if (!originMap(cfg, raw).size || !DEPLOY_ORDER.includes(id)) throw new Error(`unknown origin id ${id}; expected one of ${DEPLOY_ORDER.join(", ")}`);
   const port = staticOnly ? { assetsOnly: true, ...(PORTED[id]?.assetsOnly ? PORTED[id] : {}) } : PORTED[id];
   if (!port && !configOnly) throw new Error(`${id} is not ported to Workers yet (see docs/hosting-port-plan.md); use --config-only or --static-only`);
-  const out = outDir ?? path.join(HOSTING_DIR, "dist", id);
+  const out = outDir ?? (cfg.profile ? path.join(HOSTING_DIR, "dist", cfg.profile, id) : path.join(HOSTING_DIR, "dist", id));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const cohort = hostedCohort(cfg, raw);

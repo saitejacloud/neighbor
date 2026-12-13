@@ -316,3 +316,16 @@ different person, it is the AI-assisted build described above.
   local tally CPU unit test failed twice on a loaded box (wall-clock 5-6 ms against a 5 ms bound; passes on
   re-run): its bound is now the 10 ms cap itself, since the live tail check measures real CPU. Evidence in `evidence/workers-live/2026-12-09-03-03Z/` (no account ID, token or raw tail data).
   Sai directing, AI-assisted (Grok Bot executor agent).
+
+- 2026-12-13 11:25-11:45 CT — Per-visitor demo and plain-language asker page, on Sai's OK (relayed by EB-1A
+  Case Lead), on local branch `per-visitor-ux` (not pushed, production untouched). (1) Hosting-layer demo
+  sessions: the asker Worker mints an HMAC-signed session token (`POST /api/demo-session`, caps per day and
+  per connection, IP kept only as a truncated HMAC for the current UTC day); every Worker routes a request
+  carrying `?demo_session=` to its own Durable Object `demo:<sid>` instead of `main`; sandboxes wipe
+  themselves by alarm 10 min after the 1 h token expires. Protocol code unchanged. (2) Hosting profiles:
+  `NEIGHBOR_HOSTING_PROFILE=preview` builds a second set of 11 Workers `neighbor-pv-*` with fresh keys in
+  `/workspace/neighbor-keys/preview/`; deployed (tallies on an 8 s window). (3) Asker page: explainer, a
+  3-step strip, one main button, plain labels, "Show details" toggles, step numbers from CSS counters. Copy is
+  a proposal for Sai. Preview live: flow 35/35, conformance 111/111, spot checks 64/64, two sandbox flow runs
+  back to back 35/35 each, headless Chrome run green in a sandbox (incident QMD-INC-0001 in its own
+  sandbox). axe 0 violations. Sai directing, AI-assisted (Grok Bot executor agent).

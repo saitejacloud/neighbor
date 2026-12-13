@@ -4,5 +4,16 @@
   "workers_dev_subdomain_fallback": "neighbor-agents",
   "use_fallback_subdomain": true,
   "compatibility_date": "2026-11-01",
-  "scenario_now": "2026-12-15T09:15:00Z"
+  "scenario_now": "2026-12-15T09:15:00Z",
+  "profiles": {
+    "preview": {
+      "slug": "neighbor-pv",
+      "demo_sessions": {
+        "enabled": true,
+        "ttl_seconds": 3600,
+        "per_day": 200,
+        "per_ip_per_day": 10
+      }
+    }
+  }
 }

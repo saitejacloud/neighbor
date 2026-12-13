@@ -25,12 +25,18 @@
           <strong>Our FX notional report looks wrong.</strong> Quillon Market Data's status page says
           <span class="pill ok">operational</span>. Our own monitor fired at <b id="own-alert">loading…</b>.
         </p>
+        <p class="explainer" id="explainer">Your data feed looks wrong, but the vendor's status page says everything is fine. <strong>neighbor</strong> privately asks the other companies that use the same feed whether they see it too. You get back only a count, like "4 of 7", never who said yes. If enough of them see it, you file one joint incident with the vendor.</p>
+        <ol class="how" aria-label="How it works in 3 steps">
+          <li><span class="how-n" aria-hidden="true">1</span><span><b>Ask</b> Pick the symptom. It becomes one yes/no question.</span></li>
+          <li><span class="how-n" aria-hidden="true">2</span><span><b>Get a count</b> Other customers answer privately. You see only how many said yes.</span></li>
+          <li><span class="how-n" aria-hidden="true">3</span><span><b>File together</b> Send the vendor one joint incident with the count.</span></li>
+        </ol>
       </div>
       <p class="page-state" id="page-state" role="status">Loading the page's data (cohort, our monitors, settings)…</p>
 
       <article class="step" id="step-1" aria-labelledby="h-step-1">
-        <h2 id="h-step-1" tabindex="-1"><span class="n">1</span> Describe the symptom</h2>
-        <p class="hint" id="mode-note">No-key mode: what you type stays in this browser. Code turns your choice into one fixed yes/no question built from the published schema.</p>
+        <h2 id="h-step-1" tabindex="-1"><span class="n" aria-hidden="true"></span> Describe the problem</h2>
+        <p class="hint" id="mode-note">What you type stays in this browser. The page turns your choice into one fixed yes/no question. No AI is involved.</p>
         <label class="lbl" for="symptom">In your words</label>
         <div class="row">
           <input id="symptom" type="text" autocomplete="off" placeholder="e.g. trade notionals look 1000x too big since this morning">
@@ -45,13 +51,15 @@
           <label>Since (UTC)<select id="f-since"></select></label>
         </div>
         <div class="question" id="question"></div>
-        <details class="bytes"><summary>Exact query bytes (canonical JSON)</summary><pre id="query-bytes" tabindex="0" aria-label="Exact query bytes"></pre><div class="mono small" id="query-hash"></div></details>
+        <div class="fold"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="fold-query">Show details: the exact question sent</button><div class="fold-body" id="fold-query" hidden><pre id="query-bytes" tabindex="0" aria-label="The exact question sent"></pre><div class="mono small" id="query-hash"></div></div></div>
         <div class="row">
-          <button id="ask" class="primary" type="button">Ask the other customers</button>
-          <button id="agent-mode" class="ghost" type="button">Run with the site's agent instead…</button>
+          <button id="ask" class="primary big-cta" type="button">Ask the other customers</button>
+        </div>
+        <div class="row secondary-row">
+          <button id="agent-mode" class="link-btn" type="button">Or run it with your own AI assistant…</button>
         </div>
         <div class="agent-box" id="agent-box" hidden>
-          <p><b>Run with agent (spec runtime).</b> The same question, built by this page's code, is handed to Ashgrove's published agent network in <a href="/assistant.html" target="_blank" rel="noopener">the assistant</a> (<code>/assistant.html</code>). It needs your own LLM key, entered in the assistant's settings; the model only passes the query on and never writes it. The assistant shows its own consent card before each site, and its requests are listed in its own trace (Export), not in this page's ledger.</p>
+          <p><b>Run it with an AI assistant.</b> The same question, built by this page, is handed to Ashgrove's AI assistant in <a href="/assistant.html" target="_blank" rel="noopener">the assistant</a> (<code>/assistant.html</code>). It needs your own LLM key, entered in the assistant's settings; the model only passes the query on and never writes it. The assistant shows its own consent card before each site, and its requests are listed in its own trace (Export), not in this page's ledger.</p>
           <div class="lbl" id="agent-message-label">Message for the assistant (also copied to your clipboard)</div>
           <pre id="agent-message" tabindex="0" aria-labelledby="agent-message-label"></pre>
           <div class="row"><button id="agent-open" class="primary" type="button">Open the assistant with this message filled in</button><span class="small" id="agent-copied" role="status"></span></div>
@@ -59,30 +67,30 @@
       </article>
 
       <article class="step" id="step-2" hidden aria-labelledby="h-step-2">
-        <h2 id="h-step-2" tabindex="-1"><span class="n">2</span> Other customers of the feed</h2>
-        <p class="hint">Each company's site answers with its own monitors and no AI. It splits its yes/no into two shares, one for each tally. This browser gets back a receipt only.</p>
+        <h2 id="h-step-2" tabindex="-1"><span class="n" aria-hidden="true"></span> Other customers answer privately</h2>
+        <p class="hint">Each company's site checks its own monitors (no AI) and answers yes or no. The answer is split into two scrambled halves sent to two separate counters, so neither counter alone can tell what it said. This page gets back only a receipt.</p>
         <div class="peers" id="peers"></div>
         <div class="status" id="tally-status" role="status"></div>
       </article>
 
       <article class="step" id="step-3" hidden aria-labelledby="h-step-3">
-        <h2 id="h-step-3" tabindex="-1"><span class="n">3</span> The count</h2>
+        <h2 id="h-step-3" tabindex="-1"><span class="n" aria-hidden="true"></span> The count</h2>
         <div class="count" id="count" role="status"></div>
-        <details class="bytes"><summary>How the count was combined</summary><pre id="combine-math" tabindex="0" aria-label="How the count was combined"></pre></details>
+        <div class="fold"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="fold-math">Show details: how the count was put together</button><div class="fold-body" id="fold-math" hidden><pre id="combine-math" tabindex="0" aria-label="How the count was put together"></pre></div></div>
       </article>
 
       <article class="step" id="step-4" hidden aria-labelledby="h-step-4">
-        <h2 id="h-step-4" tabindex="-1"><span class="n">4</span> What changed upstream</h2>
+        <h2 id="h-step-4" tabindex="-1"><span class="n" aria-hidden="true"></span> What changed at the vendor</h2>
         <div class="timeline" id="timeline" aria-hidden="true"></div>
         <ol class="timeline-list" id="timeline-list" aria-label="Timeline, earliest first"></ol>
         <div id="changelog"></div>
       </article>
 
       <article class="step" id="step-5" hidden aria-labelledby="h-step-5">
-        <h2 id="h-step-5" tabindex="-1"><span class="n">5</span> File one joint incident</h2>
+        <h2 id="h-step-5" tabindex="-1"><span class="n" aria-hidden="true"></span> File one joint incident</h2>
         <p class="hint">This write cannot be undone. It carries the count only, never which companies said yes. It is sent once; if no answer comes back, the outcome is shown as unknown and nothing is re-sent unless you choose to.</p>
         <dl class="kv" id="draft"></dl>
-        <details class="bytes" open><summary>Arguments</summary><pre id="draft-args" tabindex="0" aria-label="Filing arguments"></pre></details>
+        <div class="fold"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="fold-args">Show details: exactly what will be filed</button><div class="fold-body" id="fold-args" hidden><pre id="draft-args" tabindex="0" aria-label="Exactly what will be filed"></pre></div></div>
         <div class="row"><button id="file" class="primary danger" type="button">Review and file…</button></div>
         <div id="filing" aria-live="polite"></div>
       </article>
@@ -90,18 +98,18 @@
 
     <aside class="ledger" id="ledger-panel" aria-labelledby="ledger-title">
       <div class="ledger-head">
-        <h2 id="ledger-title" tabindex="-1">Disclosure ledger</h2>
-        <button id="export" class="ghost small" type="button" aria-label="Export the ledger as JSON">Export JSON</button>
+        <h2 id="ledger-title" tabindex="-1">What this page sent</h2>
+        <button id="export" class="ghost small" type="button" aria-label="Export the list of requests as JSON">Export JSON</button>
       </div>
-      <p class="hint">Every request this page sent to another site, with its exact bytes. Nothing else left the browser.</p>
-      <p class="ledger-empty" id="ledger-empty">Nothing has left this browser yet. Each request appears here before it is sent, with its exact bytes.</p>
+      <p class="hint">Every request this page sent to another site, with its exact contents. Nothing else left the browser.</p>
+      <p class="ledger-empty" id="ledger-empty">Nothing has left this browser yet. Each request appears here before it is sent.</p>
       <div class="ledger-sum" id="ledger-sum"></div>
-      <ol id="ledger" class="ledger-list"></ol>
+      <div class="fold"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="fold-ledger">Show details: every request, byte for byte</button><div class="fold-body" id="fold-ledger" hidden><ol id="ledger" class="ledger-list"></ol></div></div>
     </aside>
   </main>
 
   <div class="ledger-bar" id="ledger-bar">
-    <button type="button" id="ledger-jump" aria-controls="ledger-panel"><span class="lb-label" id="lb-label">Disclosure ledger</span> <span class="lb-sum" id="lb-sum">no requests yet</span></button>
+    <button type="button" id="ledger-jump" aria-controls="ledger-panel"><span class="lb-label" id="lb-label">What this page sent</span> <span class="lb-sum" id="lb-sum">no requests yet</span></button>
   </div>
 
   <div class="modal" id="consent" hidden role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-purpose">
