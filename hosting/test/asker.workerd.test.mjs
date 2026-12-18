@@ -38,6 +38,21 @@ test("asker page: own CSP listing the hosted origins, no-referrer, frame-ancesto
   assert.equal((await fetch(`${dev.base}/js/app.js`)).headers.get("referrer-policy"), "no-referrer");
 });
 
+test("asker page embeds the BYOK assistant: provider origins in its CSP, mount files served", { skip: SKIP }, async () => {
+  const r = await fetch(`${dev.base}/`);
+  const html = await r.text();
+  assert.match(html, /neighbor-site\/assistant-mount\.js/);
+  assert.match(html, /id="agent-app"/);
+  // workerd also sends the bundle CSP from "/*"; browsers enforce both, so the asker's own (the stricter) governs.
+  const own = r.headers.get("content-security-policy").split(",").map((s) => s.trim()).find((s) => /frame-ancestors 'none'/.test(s));
+  assert.ok(own, "asker CSP present");
+  for (const o of ["https://api.otari.ai", "https://openrouter.ai", "https://api.openai.com"]) assert.ok(new RegExp("connect-src [^;]*" + o.replace(/[.]/g, "[.]")).test(own), o);
+  assert.match(own, /script-src 'self';/);
+  for (const p of ["/neighbor-site/assistant-mount.js", "/neighbor-site/agent-check-marks.js", "/runtime/index.js", "/agent-manifest.json"]) {
+    assert.equal((await fetch(`${dev.base}${p}`)).status, 200, p);
+  }
+});
+
 test("contract files and config: hosted cohort, LLM mode off, shared verifier as a module", { skip: SKIP }, async () => {
   const cohort = await (await fetch(`${dev.base}/contract/cohort.json`)).json();
   assert.equal(cohort.asker.origin, hostedOrigin(cfg, "asker"));

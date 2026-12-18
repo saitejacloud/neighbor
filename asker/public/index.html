@@ -7,8 +7,10 @@
   <link rel="icon" href="data:,">
   <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="/neighbor-site/tokens.css">
+  <link rel="stylesheet" href="/neighbor-site/assistant.css">
   <link rel="stylesheet" href="app.css">
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="/neighbor-site/assistant-mount.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the investigation</a>
@@ -94,6 +96,17 @@
         <div class="row"><button id="file" class="primary danger" type="button">Review and file…</button></div>
         <div id="filing" aria-live="polite"></div>
       </article>
+
+      <section class="assistant-card" id="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading" tabindex="-1">Or ask the AI assistant</h2>
+        <p class="hint">The assistant runs Ashgrove's published agent network in this browser, on your own AI provider key. Your key stays in this browser and goes only to that provider. The assistant asks you before it contacts another site. Its requests are in its own trace (⚙ Developer), not in the list of what this page sent.</p>
+        <p id="assistant-status" class="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
     </section>
 
     <aside class="ledger" id="ledger-panel" aria-labelledby="ledger-title">
@@ -101,8 +114,8 @@
         <h2 id="ledger-title" tabindex="-1">What this page sent</h2>
         <button id="export" class="ghost small" type="button" aria-label="Export the list of requests as JSON">Export JSON</button>
       </div>
-      <p class="hint">Every request this page sent to another site, with its exact contents. Nothing else left the browser.</p>
-      <p class="ledger-empty" id="ledger-empty">Nothing has left this browser yet. Each request appears here before it is sent.</p>
+      <p class="hint">Every request the steps on this page sent to another site, with its exact contents. The AI assistant lists its own requests in its trace (⚙ Developer).</p>
+      <p class="ledger-empty" id="ledger-empty">The steps have sent nothing yet. Each request appears here before it is sent.</p>
       <div class="ledger-sum" id="ledger-sum"></div>
       <div class="fold"><button type="button" class="fold-toggle" aria-expanded="false" aria-controls="fold-ledger">Show details: every request, byte for byte</button><div class="fold-body" id="fold-ledger" hidden><ol id="ledger" class="ledger-list"></ol></div></div>
     </aside>

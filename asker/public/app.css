@@ -187,3 +187,11 @@ dl.kv dd { margin: 0; font-family: var(--font-mono); word-break: break-all; }
 .fold-toggle:focus-visible, .link-btn:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
 .fold-body { margin-top: .5rem; }
 
+
+/* The embedded AI assistant (kit/site/web/assistant-mount.js and assistant.css). It is not a
+   numbered step, so the step counter skips it. The runtime reads its brand colour from --brand,
+   the same colour as on /assistant.html; white text on it is above 4.5:1 in both schemes. */
+.assistant-card { margin-top: var(--sp-6); }
+.assistant-card h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.assistant-status { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); color: var(--c-on-surface-variant); }
+.assistant-card #agent-app { --brand: #22543d; }

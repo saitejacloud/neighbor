@@ -18,6 +18,7 @@ import { pathToFileURL } from "node:url";
 import { HOSTING_DIR, REPO_ROOT, hostedCohort, hostedOrigin, loadHostingConfig, originMap, workerName } from "./lib/config.mjs";
 import { DEPLOY_ORDER, bindingName, peerEntrypoint, peersOf } from "./lib/bindings.mjs";
 import { devVars, responderPublicKeys } from "./scripts/keys.mjs";
+import { askerPageCsp } from "../asker/csp.mjs";
 
 /** Origins ported so far, and how. The rest are listed in docs/hosting-port-plan.md. */
 export const PORTED = {
@@ -73,10 +74,9 @@ export function askerExtras({ cfg, cohort, assetsDir }) {
   // Browser-safe shared verifier owned by tally/ (CONTRACT.md 2.2.1), copied as-is.
   put("shared/verify-result.mjs", readFileSync(path.join(REPO_ROOT, "tally/lib/verify-result.mjs"), "utf8"));
   put("config.json", JSON.stringify({ scenario_now: cfg.scenario_now || null, llm: null, demo_sessions: Boolean(cfg.demo_sessions?.enabled) }));
-  // Same policy as asker/server.mjs, with the hosted origins.
+  // Same policy as asker/server.mjs (asker/csp.mjs), with the hosted origins.
   const others = [...cohort.responders, ...cohort.tallies, cohort.vendor].map((x) => x.origin);
-  const csp = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
-    `connect-src 'self' ${others.join(" ")}`, "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"].join("; ");
+  const csp = askerPageCsp(others);
   const headers = [];
   for (const p of ["/", "/index.html"]) headers.push(p, "  ! Content-Security-Policy", `  Content-Security-Policy: ${csp}`, "");
   for (const p of ["/", "/index.html", "/app.css", "/js/*", "/contract/*", "/data/*", "/shared/*", "/config.json"]) headers.push(p, "  Referrer-Policy: no-referrer", "");

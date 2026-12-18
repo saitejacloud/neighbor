@@ -1,0 +1,120 @@
+{
+ "desktop-light": {
+  "status": "The assistant needs your AI provider key. Add it in AI model settings below.",
+  "marks": [
+   "input=ns-input",
+   "send=ns-send",
+   "key=ns-key",
+   "key-save=ns-apply"
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "smallTargets": [
+   "ns-devtoggle 95x32",
+   "SUMMARY. 578x32",
+   "ns-input 402x39",
+   "ns-send 66x39",
+   "ns-newchat 98x39",
+   "SUMMARY. 860x33",
+   "ns-profile 840x32",
+   "A. 818x32",
+   "ns-key 840x32",
+   "ns-apply 119x33",
+   "ns-connect-otari 150x33",
+   "ns-connect-openrouter 198x33",
+   "SUMMARY. 840x35",
+   "ns-profile-name 840x32",
+   "ns-model 840x32",
+   "ns-router 840x32",
+   "ns-save-profile 98x35",
+   "ns-delete-profile 111x35"
+  ],
+  "tabReach": [
+   "ns-key:yes",
+   "ns-apply:yes",
+   "ns-input:yes",
+   "ns-send:yes"
+  ],
+  "focusRing": "solid 2px none",
+  "axe": []
+ },
+ "mobile-light": {
+  "status": "The assistant needs your AI provider key. Add it in AI model settings below.",
+  "marks": [
+   "input=ns-input",
+   "send=ns-send",
+   "key=ns-key",
+   "key-save=ns-apply"
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "smallTargets": [],
+  "tabReach": [
+   "ns-key:yes",
+   "ns-apply:yes",
+   "ns-input:yes",
+   "ns-send:yes"
+  ],
+  "focusRing": "solid 2px none",
+  "axe": []
+ },
+ "desktop-dark": {
+  "status": "The assistant needs your AI provider key. Add it in AI model settings below.",
+  "marks": [
+   "input=ns-input",
+   "send=ns-send",
+   "key=ns-key",
+   "key-save=ns-apply"
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "smallTargets": [
+   "ns-devtoggle 95x32",
+   "SUMMARY. 578x32",
+   "ns-input 402x39",
+   "ns-send 66x39",
+   "ns-newchat 98x39",
+   "SUMMARY. 860x33",
+   "ns-profile 840x32",
+   "A. 818x32",
+   "ns-key 840x32",
+   "ns-apply 119x33",
+   "ns-connect-otari 150x33",
+   "ns-connect-openrouter 198x33",
+   "SUMMARY. 840x35",
+   "ns-profile-name 840x32",
+   "ns-model 840x32",
+   "ns-router 840x32",
+   "ns-save-profile 98x35",
+   "ns-delete-profile 111x35"
+  ],
+  "tabReach": [
+   "ns-key:yes",
+   "ns-apply:yes",
+   "ns-input:yes",
+   "ns-send:yes"
+  ],
+  "focusRing": "solid 2px none",
+  "axe": []
+ },
+ "mobile-dark": {
+  "status": "The assistant needs your AI provider key. Add it in AI model settings below.",
+  "marks": [
+   "input=ns-input",
+   "send=ns-send",
+   "key=ns-key",
+   "key-save=ns-apply"
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "smallTargets": [],
+  "tabReach": [
+   "ns-key:yes",
+   "ns-apply:yes",
+   "ns-input:yes",
+   "ns-send:yes"
+  ],
+  "focusRing": "solid 2px none",
+  "axe": []
+ }
+}

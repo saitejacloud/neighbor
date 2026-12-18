@@ -345,3 +345,19 @@ different person, it is the AI-assisted build described above.
   `evidence/workers-live/2026-12-13-demo-sessions-rollout/`. The preview Workers (neighbor-pv-*) were left up
   because the CPU criterion was not met cleanly. Test fix: the asker config test now follows the config
   (`demo_sessions`). Sai directing, AI-assisted (Grok Bot executor agent).
+
+- 2026-12-17 13:13-13:45 CT — Stage 1 conformance (official `conformance/check_site.mjs`, agentic-web 295c757), on
+  Sai's request relayed by EB-1A Case Lead, on local branch `stage1-conformance` (not pushed, not deployed, main and
+  production untouched). Baseline: the files all pass, but the checker opens `/`, the asker's own page, finds no
+  chat there and FAILs P1 page.runs; `/assistant.html` already passes. Change: `/` now also carries the runtime
+  assistant (BYOK, Otari by default, as the manifest's `llm_router` already says) in an "Or ask the AI assistant"
+  section below the steps; `kit/site/web/agent-check-marks.js` puts `data-agent-check` key / key-save / input /
+  send on the runtime's controls on every assistant page; the asker page's CSP moves to `asker/csp.mjs`, shared by
+  the Node server and the Workers build, and adds the runtime's model providers (connect-src), the cohort origins
+  (frame-src), `worker-src blob:` and inline styles for the runtime's stylesheet; script-src stays 'self'. The
+  code-built no-key flow is unchanged; the ledger copy now says the assistant keeps its own list. Protocol, wire
+  format, `hosting/config.json`, demo sessions and the 180 s window unchanged. Checks: `npm test` 226/226,
+  `test:hosting` 42/42, `e2e` 35/35, `conformance:all` 111/111, `e2e:browser` green, `e2e:workers` GREEN, live
+  spot checks 64/64 (production, read-only); the official checker on a local build of `/` PASSes (real request
+  skipped, no key) and axe 0 violations; see `evidence/stage1-check/2026-12-17/`. Copy is a proposal for Sai.
+  Sai directing, AI-assisted (Grok Bot executor agent).

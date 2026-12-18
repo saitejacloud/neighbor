@@ -2,6 +2,8 @@
 // The page needs the mount markup (#assistant-status, #agent-app with data-ns-slot
 // children). The runtime loads this origin's agent-manifest.json and network from the
 // page's own folder. The page stays usable if the assistant fails to boot.
+import { markAgentCheckControls } from "./agent-check-marks.js";
+
 const status = document.querySelector("#assistant-status");
 const siteBase = new URL("./", location.href).href;
 // One-click handoff from this site's own asker page: it leaves the message in this tab's
@@ -25,6 +27,7 @@ try {
     sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
   });
   window.ccEngine = booted.engine;
+  markAgentCheckControls(document.querySelector("#agent-app"));
   prefillFromHandoff();
   const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
     && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
@@ -52,6 +55,8 @@ if (appRoot) {
       }
     }
   };
-  new MutationObserver(relabel).observe(appRoot, { childList: true, characterData: true, subtree: true });
-  relabel();
+  // The runtime may re-render its controls (a saved setup, a new turn); keep the marks on them.
+  const refresh = () => { relabel(); markAgentCheckControls(appRoot); };
+  new MutationObserver(refresh).observe(appRoot, { childList: true, characterData: true, subtree: true });
+  refresh();
 }

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { llmConfigFromEnv, proposeWithLlm } from "./llm-proposer.mjs";
+import { askerPageCsp } from "./csp.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "public");
@@ -21,10 +22,7 @@ export function loadCohort() {
 export function createAskerServer({ cohort = loadCohort(), env = process.env, fetchImpl } = {}) {
   const llm = llmConfigFromEnv(env);
   const others = [...cohort.responders, ...cohort.tallies, cohort.vendor].map((x) => x.origin);
-  const csp = [
-    "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
-    "connect-src 'self' " + others.join(" "), "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'",
-  ].join("; ");
+  const csp = askerPageCsp(others);
   const routes = {
     "/contract/cohort.json": async () => JSON.stringify(cohort),
     "/contract/query.schema.json": () => readFile(join(contractDir, "query.schema.json")),
@@ -34,6 +32,11 @@ export function createAskerServer({ cohort = loadCohort(), env = process.env, fe
     // Shared design tokens (kit/site/web/). Behind the site front the front serves /neighbor-site/
     // itself; this route keeps the page styled when the asker server runs alone (tests, stubs).
     "/neighbor-site/tokens.css": () => readFile(join(here, "../kit/site/web/tokens.css")),
+    // The embedded assistant's layout and mount script, for the same reason. Alone, this server has
+    // no /runtime/ or agent bundle, so the assistant shows its could-not-load line and the steps work.
+    "/neighbor-site/assistant.css": () => readFile(join(here, "../kit/site/web/assistant.css")),
+    "/neighbor-site/assistant-mount.js": () => readFile(join(here, "../kit/site/web/assistant-mount.js")),
+    "/neighbor-site/agent-check-marks.js": () => readFile(join(here, "../kit/site/web/agent-check-marks.js")),
     // Public, non-secret page settings. Never includes a key.
     "/config.json": async () => JSON.stringify({ scenario_now: env.NEIGHBOR_NOW || null, llm: llm ? { provider_host: new URL(llm.baseUrl).host, model: llm.model } : null }),
   };

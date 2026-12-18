@@ -1,0 +1,70 @@
+Key: CONFORMANCE_OTARI_API_KEY is not set, so the check skips the real model request to Otari.
+Key: everything else runs, and the result can still PASS, but it won't confirm that a real model accepts the page's requests.
+Page check: try 1 of up to 3.
+Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
+Page check:   the page asked "Contact another site on your behalf Contact Tally A? https://neighbor-tally-a.neighbor-agents.workers.dev register the q…".
+Page check:   the check answered nothing to "Contact another site on your behalf Cont…".
+Page check: try 2 of up to 3.
+Page check: opening the page, with no key.
+Conformance check, published files: https://neighbor-asker.neighbor-agents.workers.dev/
+Read: https://neighbor-asker.neighbor-agents.workers.dev/agent-manifest.json (200)
+Read: https://neighbor-asker.neighbor-agents.workers.dev/links.json (200)
+Read: https://neighbor-asker.neighbor-agents.workers.dev/ashgrove_data_desk.network.json (200)
+
+PASS    S1 site.url: The URL leads to a published agent-manifest.json (§3.2, §3.3)
+          Found https://neighbor-asker.neighbor-agents.workers.dev/agent-manifest.json.
+PASS    S2 site.https: The site uses HTTPS (§3.2, §3.3)
+          Uses https.
+PASS    M1 manifest.read: agent-manifest.json is a public JSON object (§3.3)
+          https://neighbor-asker.neighbor-agents.workers.dev/agent-manifest.json is a JSON object.
+PASS    M2 manifest.cors: Other sites can read agent-manifest.json (CORS) (§3.2, §3.3)
+          agent-manifest.json sends Access-Control-Allow-Origin "*".
+PASS    M3 manifest.networks: The manifest lists each network's name, front_man and hocon (§3.3)
+          Lists ashgrove_data_desk (front_man ashgrove_assistant, hocon ./ashgrove_data_desk.network.json).
+PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
+          Default router: https://api.otari.ai/api/v1.
+          INFO: Neither publisher_funded nor mock is set, so the reference runtime asks the visitor for their own key before it calls the default router.
+PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
+          allowed_peers lists 10 partner origins.
+PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
+          https://neighbor-asker.neighbor-agents.workers.dev/links.json is public JSON.
+PASS    N1 network.read: The network file is public (§3.3)
+          https://neighbor-asker.neighbor-agents.workers.dev/ashgrove_data_desk.network.json (200).
+PASS    N2 network.cors: Other sites can read the network file (CORS) (§3.2, §3.3)
+          The network file sends Access-Control-Allow-Origin "*".
+PASS    N3 network.parse: The network file is a JSON or HOCON object (§2, §3.3)
+          Parses as an object.
+PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
+          No unresolved substitution or local file path.
+PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
+          2 agents: ashgrove_assistant, cohort_agent.
+PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
+          front_man "ashgrove_assistant" is an agent in the network.
+PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
+          Agents with instructions: ashgrove_assistant, cohort_agent.
+PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
+          Every tool is found: 1 agent call, 0 coded tools, 0 toolbox tools, 1 partner network, 0 named links, 10 MCP servers, 0 site actions by name.
+PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
+          Partners: https://neighbor-vendor.neighbor-agents.workers.dev/quillon_feed_desk.
+PASS    N10 network.grounded: The site offers a grounded capability: MCP, a site action, or a coded or toolbox tool (§6)
+          MCP: https://neighbor-tally-a.neighbor-agents.workers.dev/mcp, https://neighbor-tally-b.neighbor-agents.workers.dev/mcp, https://neighbor-r1.neighbor-agents.workers.dev/mcp, https://neighbor-r2.neighbor-agents.workers.dev/mcp, https://neighbor-r3.neighbor-agents.workers.dev/mcp, https://neighbor-r4.neighbor-agents.workers.dev/mcp, https://neighbor-r5.neighbor-agents.workers.dev/mcp, https://neighbor-r6.neighbor-agents.workers.dev/mcp, https://neighbor-r7.neighbor-agents.workers.dev/mcp, https://neighbor-vendor.neighbor-agents.workers.dev/mcp; site actions in the manifest's actions.agentTools: get_partner_links.
+PASS    N11 network.private_context: Private-context allow rules name their fields (§2.1, §3.2, §5)
+          Named fields only. ashgrove_assistant to_downstream: none; ashgrove_assistant to_upstream: none; cohort_agent to_upstream: none.
+PASS    N12 network.coded_tools: Coded tools come with a declared bundle (§2.2, §5)
+          No coded tools.
+PASS    F1 files.secrets: No API key in the public files (§4)
+          No API key found in the 3 files read.
+PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
+          The reference runtime loads it and starts at the front agent.
+
+Page check: https://neighbor-asker.neighbor-agents.workers.dev/ (Chrome/157.0.8103.78, the generic search)
+FAIL    P1 page.runs: The page runs its published network on a model (§3, §6)
+          The check found no message box or start button within 15 seconds. It looked for data-agent-check marks, the reference runtime's chat, a text box labelled ask, message, chat, question, prompt, type, say, write or request, a chat launcher, and a start button, also at phone size. It found 1 text field (best score 1, 2 needed); 16 visible buttons and links, none a chat launcher or start button. Add data-agent-check="input" and "send", or "start", to your controls, in the page, a frame or an open shadow root (the check can't see into a closed one). The check stays on this page and doesn't follow links to other pages, so if your chat is on another page, show it on this page too, or give the check that page's URL. Screenshot: /tmp/stage1-page-check/neighbor-asker.neighbor-agents.workers.dev-1797535795972.png. It also found no key field.
+          INFO: The check drove the page with its generic search.
+          INFO: The check found no key field, so it ran the page without a key, as a site's own default may (§4).
+          Spec rule: https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md#spec-p1
+
+Not checked: P2 page.model, P3 page.grounded, P4 page.asks, P5 page.partner, P6 page.key
+
+Result: FAIL (P1 page.runs)
+exit 1
